@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
-import { addOperativeAction, setJobAccessAction, setOperativeActiveAction, updateOperativeAction } from "@/server/actions/company";
+import { addOperativeAction, resetOperativePasswordAction, setJobAccessAction, setOperativeActiveAction, updateOperativeAction } from "@/server/actions/company";
 import { idle } from "@/lib/action-state";
 import { Field, Input } from "@/components/ui/form";
 import { FormMessage, SubmitButton } from "@/components/ui/form-client";
@@ -92,3 +92,22 @@ export function JobTick({ jobId, userId, on, label, sub, disabled }: { jobId: st
   );
 }
 
+
+/** Forgotten password: the manager makes a new temporary one and tells the lad. */
+export function ResetPasswordButton({ userId, name }: { userId: string; name: string }) {
+  const [state, action] = useActionState(resetOperativePasswordAction, idle);
+  return (
+    <form action={action} onSubmit={(e) => { if (!confirm(`Give ${name} a new password? Their old one will stop working.`)) e.preventDefault(); }} className="grid gap-2">
+      <input type="hidden" name="userId" value={userId} />
+      <SubmitButton variant="secondary" size="lg" pendingText="Resetting…">Reset their password</SubmitButton>
+      {state.error && <p className="text-[13px] font-medium text-danger" role="alert">{state.error}</p>}
+      {state.ok && state.secret && (
+        <div className="rounded-2xl bg-ok-soft p-4 ring-1 ring-ok/30">
+          <p className="text-[14px]">{state.message}</p>
+          <p className="mt-2 select-all font-mono text-[20px] font-bold tracking-wide">{state.secret}</p>
+          <p className="mt-1 text-[13px] text-muted">Shown once. They can change it under Me after signing in.</p>
+        </div>
+      )}
+    </form>
+  );
+}

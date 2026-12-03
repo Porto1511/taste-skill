@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/form";
 import { Card, EmptyState, SectionTitle } from "@/components/ui/card";
 import { AddCard, CardList } from "@/components/company/cards";
-import { ActiveToggle, EditOperativeForm, JobTick } from "@/components/company/people-forms";
+import { ActiveToggle, EditOperativeForm, JobTick, ResetPasswordButton } from "@/components/company/people-forms";
 import { londonToday } from "@/lib/week";
 
 export const metadata: Metadata = { title: "Person" };
@@ -55,6 +55,7 @@ export default async function CompanyPersonPage({ params, searchParams }: { para
           <Card className="p-5"><EditOperativeForm person={p} /></Card>
         </section>
       )}
+      {isLad && p.active && <ResetPasswordButton userId={p.id} name={p.full_name} />}
       {isLad && <ActiveToggle userId={p.id} active={p.active} name={p.full_name} />}
     </div>
   );

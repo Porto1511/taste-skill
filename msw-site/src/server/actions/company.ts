@@ -142,3 +142,33 @@ export async function deleteCardAction(_p: ActionState, f: FormData): Promise<Ac
     return { ok: true, message: "Card removed.", nonce: Date.now() };
   });
 }
+
+/**
+ * A manager gives one of their own lads a new temporary password (forgotten
+ * password).  Nothing is emailed: the manager passes it on.  Old sign-ins end.
+ */
+export async function resetOperativePasswordAction(_p: ActionState, f: FormData): Promise<ActionState> {
+  const viewer = await requireBoss();
+  const id = uuid.parse(str(f, "userId"));
+  return attempt("company.reset_password", async () => {
+    const ok = await withUser(viewer.id, async (tx) =>
+      (await tx.query<{ ok: boolean }>(
+        "select app.is_my_person($1) and exists (select 1 from profiles where id = $1 and role = 'operative' and active) as ok", [id],
+      )).rows[0]?.ok === true,
+    );
+    if (!ok) throw new UserError("You can only reset passwords for your own lads who are switched on.", 403);
+    const { generateTemporaryPassword } = await import("../auth/passwords");
+    const temp = generateTemporaryPassword();
+    if (config.mode === "supabase") {
+      const { supabaseAdmin } = await import("../auth/supabase");
+      const { error } = await supabaseAdmin().auth.admin.updateUserById(id, { password: temp });
+      if (error) throw new UserError(`Could not reset the password: ${error.message}`);
+    } else {
+      const { setLocalPassword, destroyAllLocalSessions } = await import("../auth/local");
+      await setLocalPassword(id, temp);
+      await destroyAllLocalSessions(id);
+    }
+    log.info("company.password_reset", { by: viewer.id, userId: id });
+    return { ok: true, message: "New temporary password — tell them it yourself. Their old password no longer works:", secret: temp, nonce: Date.now() };
+  });
+}

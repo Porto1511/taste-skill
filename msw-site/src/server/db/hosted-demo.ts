@@ -24,6 +24,17 @@ export async function createHostedDemoDriver(): Promise<Driver> {
   await driver.transaction(async (lock) => {
     await lock.query("select pg_advisory_xact_lock(7311)");
     const ran = await migrateLocal(driver);
+    if (config.live) {
+      const { email, name, password } = config.liveAdmin;
+      if (!email || !password || password.length < 12) {
+        // Never wipe without a way back in.
+        throw new Error("MSW_LIVE=1 needs MSW_ADMIN_EMAIL and MSW_ADMIN_INITIAL_PASSWORD (12+ characters)");
+      }
+      const [{ setupLive }, { localAuthUserFactory }] = await Promise.all([import("../seed/live"), import("../seed/local-auth")]);
+      const outcome = await setupLive(driver, localAuthUserFactory(driver), { email, name, password });
+      log.info("db.connect", { mode: "hosted-live", setup: outcome, migrationsApplied: ran.length, ms: Date.now() - started });
+      return;
+    }
     const [{ seedOrRebuildDemo }, { localAuthUserFactory }, { createDbStore }, { DEMO_PASSWORD }, { seedExtras, patchDemoTimesheets, patchDemoHandovers, patchDemoRoles, patchDemoIan }] = await Promise.all([
       import("../seed/rebuild"), import("../seed/local-auth"), import("../storage/db-store"), import("../seed/demo-data"), import("../seed/seed"),
     ]);

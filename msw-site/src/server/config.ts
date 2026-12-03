@@ -33,13 +33,19 @@ export const config = (() => {
   const demoDatabaseUrl = env("DEMO_DATABASE_URL") ?? env("NETLIFY_DB_URL");
   const onNetlify = Boolean(env("NETLIFY") || env("NETLIFY_DB_URL") || env("SITE_ID"));
 
+  // Real use: no demo data is ever loaded and quick sign-in is off.
+  const live = env("MSW_LIVE") === "1";
+
   const dataDir = path.resolve(env("MSW_DATA_DIR") ?? path.join(process.cwd(), ".data"));
 
   return {
     mode,
     isDemo: mode === "demo",
-    /** One-tap "Try it as someone else" sign-in. Set MSW_QUICK_SIGNIN=off before real drawings go in. */
-    quickSignIn: mode === "demo" && env("MSW_QUICK_SIGNIN") !== "off",
+    /** Real use: never seed demo data; on first start, wipe the demo and create just the administrator. */
+    live,
+    liveAdmin: { email: env("MSW_ADMIN_EMAIL"), name: env("MSW_ADMIN_NAME") ?? "Damian Pendleton", password: env("MSW_ADMIN_INITIAL_PASSWORD") },
+    /** One-tap "Try it as someone else" sign-in (demo only; always off for real use). */
+    quickSignIn: mode === "demo" && !live && env("MSW_QUICK_SIGNIN") !== "off",
     supabaseUrl,
     supabaseAnonKey,
     serviceRoleKey,

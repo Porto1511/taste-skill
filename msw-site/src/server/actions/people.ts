@@ -125,7 +125,7 @@ export async function invitePersonAction(_p: ActionState, f: FormData): Promise<
     // Shown once on screen; never put in a URL or log.
     return {
       ok: true,
-      message: `${p.fullName} has been added. Demo mode does not send email — give them this temporary password securely. They can change it under Account.`,
+      message: `${p.fullName} has been added. Nothing is emailed — give them their email address and this temporary password yourself (text or phone). They can change it under Me.`,
       secret,
       href: `/office/people/${newId}`,
       nonce: Date.now(),
@@ -211,6 +211,6 @@ export async function resetPasswordAction(_p: ActionState, f: FormData): Promise
     await setLocalPassword(id, temp);
     await destroyAllLocalSessions(id);
     log.info("people.password_reset", { by: viewer.id, userId: id });
-    return { ok: true, message: "Temporary password created (demo mode — no email is sent). Pass it on securely:", secret: temp, nonce: Date.now() };
+    return { ok: true, message: "New temporary password — nothing is emailed, so pass it on yourself. Their old password no longer works:", secret: temp, nonce: Date.now() };
   });
 }

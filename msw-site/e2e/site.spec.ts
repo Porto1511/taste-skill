@@ -315,6 +315,22 @@ test.describe("operative mobile experience", () => {
     expect((await page.request.get("/company/invoices")).status()).toBe(404);
     expect((await page.request.get(href!)).status()).toBe(404);
   });
+
+  test("a manager resets one of their lad's passwords; the lad signs in with the new one", async ({ page }) => {
+    await signIn(page, "dave.clarke@derbydecking.example");
+    await page.goto("/company");
+    await page.locator('a[href^="/company/people/"]').filter({ hasText: "Paul Brown" }).last().click();
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Reset their password" }).click();
+    const temp = (await page.locator(".select-all").innerText()).trim();
+    expect(temp.length).toBeGreaterThanOrEqual(10);
+    await signOut(page);
+    await page.goto("/login");
+    await page.getByLabel("Email").fill("paul.brown@derbydecking.example");
+    await page.getByLabel("Password").fill(temp);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).not.toHaveURL(/\/login/);
+  });
 });
 
 async function draw(page: import("@playwright/test").Page, index: number) {
