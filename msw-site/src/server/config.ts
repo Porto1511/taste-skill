@@ -59,7 +59,8 @@ export const config = (() => {
     storageDir: path.join(dataDir, "storage"),
     forceSecureCookies: env("MSW_SECURE_COOKIES") === "1",
     /** Phone notifications (Web Push). The private key is a secret; the public one is given to browsers. */
-    vapid: { publicKey: env("MSW_VAPID_PUBLIC_KEY"), privateKey: env("MSW_VAPID_PRIVATE_KEY"), subject: env("MSW_VAPID_SUBJECT") ?? "mailto:damian.pendleton@mswukltd.com" },
+    // Only offered to browsers once both keys are set, so nobody switches on something that can't send.
+    vapid: { publicKey: env("MSW_VAPID_PRIVATE_KEY") ? env("MSW_VAPID_PUBLIC_KEY") : undefined, privateKey: env("MSW_VAPID_PRIVATE_KEY"), subject: env("MSW_VAPID_SUBJECT") ?? "mailto:damian.pendleton@mswukltd.com" },
     maxPdfBytes: 50 * 1024 * 1024,
     maxPhotoBytes: 15 * 1024 * 1024,
     maxPhotosPerReport: 8,
