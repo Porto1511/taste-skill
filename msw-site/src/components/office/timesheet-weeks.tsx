@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { TimesheetReview } from "@/components/office/timesheet-review";
 import { fmtMinutes, formatShortDate } from "@/lib/format";
 import { summariseDay, workLabel } from "@/lib/timesheet";
+import { MswLogo } from "@/components/ui/logo";
 
 export const dayName = (d: string) => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 const span = (a: string | null, b: string | null) => (a ? `${a}${b ? `–${b}` : "–…"}` : "—");
@@ -25,10 +26,13 @@ export function TimesheetWeeks({ people, monday, showNames, approve = true }: { 
         const waiting = p.days.filter((d) => d.status !== "approved").map((d) => d.id);
         return (
           <section key={p.user_id} className="mb-10 break-after-page">
-            <div className="mb-3 hidden print:block">
-              <p className="text-[12px] font-bold uppercase tracking-[0.1em]">MSW UK Ltd · Timesheet</p>
-              <h1 className="text-[22px] font-bold">{p.full_name}</h1>
-              <p>Week of {formatShortDate(monday)} – {formatShortDate(addDays(monday, 6))}</p>
+            <div className="mb-3 hidden items-start justify-between border-b-2 border-black pb-2 print:flex">
+              <div>
+                <p className="text-[12px] font-bold uppercase tracking-[0.1em]">Timesheet</p>
+                <h1 className="text-[22px] font-bold">{p.full_name}</h1>
+                <p>Week of {formatShortDate(monday)} – {formatShortDate(addDays(monday, 6))}</p>
+              </div>
+              <div className="text-right text-[11px]"><MswLogo className="ml-auto h-9" /><p className="mt-1">MSW UK Ltd</p></div>
             </div>
             {showNames && <h2 className="mb-2 text-[20px] font-semibold print:hidden">{p.full_name}</h2>}
             <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">

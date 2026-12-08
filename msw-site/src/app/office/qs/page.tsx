@@ -12,6 +12,9 @@ import { DAYS, tradeLabel } from "@/lib/handover";
 import { formatDate, formatShortDate, labels } from "@/lib/format";
 import { hrs, parseQsParams, qsPresets } from "@/lib/qs";
 import { cn } from "@/lib/cn";
+import { PrintButton } from "@/components/office/print-button";
+import { MswLogo } from "@/components/ui/logo";
+import { COMPANY } from "@/lib/company";
 import { listInvoices } from "@/server/queries/invoices";
 import { InvoiceStatus, money } from "@/components/office/invoice-status";
 
@@ -40,12 +43,24 @@ export default async function QsPage({ searchParams }: { searchParams: Promise<P
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6 print:gap-4">
+      {/* Printed copy: MSW letterhead, the job and the dates. */}
+      <div className="hidden items-start justify-between border-b-2 border-black pb-3 print:flex">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em]">QS check</p>
+          <p className="text-[20px] font-bold">{job ? `${job.job_number} — ${job.name}` : "All jobs"}</p>
+          <p className="text-[12px]">{formatDate(f.from)} to {formatDate(f.to)}{f.companyId ? ` · ${opts.companies.find((c) => c.id === f.companyId)?.name ?? ""}` : ""}</p>
+        </div>
+        <div className="text-right text-[11px]"><MswLogo className="ml-auto h-9" /><p className="mt-1">{COMPANY.name}</p></div>
+      </div>
+      <div className="print:hidden">
       <PageHeader title="QS check"
         description="What was signed off on site for the dates below — handovers, daywork, variations and site issues — to check against subcontractor invoices."
-        actions={<ButtonLink href={`/api/qs/export?${qs({})}`} external><DownloadSimple className="size-5" /> Export CSV</ButtonLink>} />
+        actions={<div className="flex flex-wrap gap-2">{job && <PrintButton label="Print this job" />}
+          <ButtonLink href={`/api/qs/export?${qs({})}`} external><DownloadSimple className="size-5" /> Export CSV</ButtonLink></div>} />
+      </div>
 
-      <Card className="grid gap-3 p-4">
+      <Card className="grid gap-3 p-4 print:hidden">
         <div className="flex flex-wrap gap-2">
           {qsPresets(today).map((p) => (
             <Link key={p.label} href={`/office/qs?${qs({ from: p.from, to: p.to })}`}
@@ -69,7 +84,7 @@ export default async function QsPage({ searchParams }: { searchParams: Promise<P
       </Card>
 
       {job && (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 print:hidden">
           <Link href={`/office/qs?${qs({ job: "" })}`} className="text-[14px] font-semibold underline">← All jobs</Link>
           <h2 className="text-[20px] font-semibold"><span className="font-mono text-[16px] text-muted">{job.job_number}</span> {job.name}</h2>
         </div>
@@ -203,6 +218,11 @@ export default async function QsPage({ searchParams }: { searchParams: Promise<P
           </Card>
         ) : <Empty>No site issues in these dates.</Empty>}
       </section>
+      <div className="mt-6 hidden grid-cols-3 gap-10 print:grid">
+        <p className="border-t border-black pt-1 text-[11px]">Checked by (print name)</p>
+        <p className="border-t border-black pt-1 text-[11px]">Signature</p>
+        <p className="border-t border-black pt-1 text-[11px]">Date</p>
+      </div>
         </>
       ) : (
       <section>
