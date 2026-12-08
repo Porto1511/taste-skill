@@ -15,10 +15,11 @@ type Company = { id: string; name: string; is_msw: boolean };
 
 function RoleSelect({ defaultValue }: { defaultValue?: string }) {
   return (
-    <Select id="role" name="role" defaultValue={defaultValue ?? "operative"}>
-      <option value="operative">Operative — sees only jobs you allocate</option>
-      <option value="manager">Subcontractor manager — sees only jobs you allocate</option>
-      <option value="office">MSW office — all jobs, cannot change access</option>
+    <Select id="role" name="role" defaultValue={defaultValue ?? ""} required>
+      {!defaultValue && <option value="" disabled>Choose their role…</option>}
+      <option value="manager">Subcontractor manager — runs their company&apos;s lads; sees every job you give the company</option>
+      <option value="operative">Operative — sees only the jobs they&apos;re put on</option>
+      <option value="office">MSW office — sees everything; can&apos;t change who sees what</option>
       <option value="admin">MSW administrator — full control</option>
     </Select>
   );

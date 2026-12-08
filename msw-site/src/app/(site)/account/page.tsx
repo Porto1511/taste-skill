@@ -7,6 +7,7 @@ import { Card, SectionTitle } from "@/components/ui/card";
 import { PasswordForm } from "@/components/layout/password-form";
 import { labels } from "@/lib/format";
 import { signOutAction } from "@/app/login/actions";
+import { PushToggle } from "@/components/layout/push-toggle";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -46,6 +47,10 @@ export default async function AccountPage() {
         <span>Company certificates<span className="block text-[13px] font-normal text-muted">Print or send them to a client</span></span>
         <span aria-hidden>→</span>
       </Link>
+      <section>
+        <SectionTitle>Notifications</SectionTitle>
+        <Card className="p-4"><PushToggle publicKey={config.vapid.publicKey ?? null} /></Card>
+      </section>
       <section>
         <SectionTitle>Change password</SectionTitle>
         <Card className="p-4"><PasswordForm needsCurrent={config.mode === "demo"} /></Card>

@@ -12,8 +12,8 @@ export default async function OfficeLayout({ children }: { children: React.React
   const viewer = await requireStaff();
   const counts = await countActiveReports(viewer);
   return (
-    <div className="min-h-[100dvh] lg:grid lg:grid-cols-[280px_1fr]">
-      <div className="sticky top-0 z-30 p-2 lg:h-[100dvh] lg:p-3">
+    <div className="min-h-[100dvh] lg:grid lg:grid-cols-[280px_1fr] print:block">
+      <div className="sticky top-0 z-30 p-2 lg:h-[100dvh] lg:p-3 print:hidden">
         <aside aria-label="Office menu" className="glass-dark relative flex flex-col rounded-[1.25rem] text-white lg:h-full lg:rounded-[1.75rem]">
           <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"><span className="orb -left-16 -top-16 size-48 bg-brand/30" /></span>
           <div className="relative flex h-16 items-center justify-between pl-5 pr-2 lg:h-20 lg:pr-5">
@@ -34,8 +34,8 @@ export default async function OfficeLayout({ children }: { children: React.React
         </aside>
       </div>
       <div className="min-w-0">
-        <DemoStrip />
-        <main className="mx-auto max-w-[1320px] px-4 pb-20 pt-4 sm:px-6 lg:px-10 lg:pt-6">{children}</main>
+        <div className="print:hidden"><DemoStrip /></div>
+        <main className="mx-auto max-w-[1320px] px-4 pb-20 pt-4 sm:px-6 lg:px-10 lg:pt-6 print:max-w-none print:p-0">{children}</main>
       </div>
     </div>
   );

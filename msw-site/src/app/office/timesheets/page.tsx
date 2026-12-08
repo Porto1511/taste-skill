@@ -24,7 +24,8 @@ export default async function OfficeTimesheetsPage({ searchParams }: { searchPar
   return (
     <div>
       <PageHeader title="Timesheets" description="Daily entries from MSW's own operatives: each job they went to, travel and driving, time on site and the work done. Hours only — no rates or pay."
-        actions={<ButtonLink href={`/api/timesheets/export?week=${monday}`} external><DownloadSimple className="size-5" /> Export CSV</ButtonLink>} />
+        actions={<div className="flex flex-wrap gap-2"><ButtonLink href={`/office/timesheets/week/all?week=${monday}`} variant="dark">Everyone&apos;s week, to print</ButtonLink>
+          <ButtonLink href={`/api/timesheets/export?week=${monday}`} external><DownloadSimple className="size-5" /> Export CSV</ButtonLink></div>} />
       <div className="mb-4 flex items-center gap-2">
         <Link href={`/office/timesheets?week=${addDays(monday, -7)}`} className="grid size-10 place-items-center rounded-xl border border-line bg-card" aria-label="Previous week"><CaretLeft className="size-5" /></Link>
         <p className="font-semibold">Week of {formatShortDate(monday)} – {formatShortDate(addDays(monday, 6))}</p>
@@ -45,7 +46,9 @@ export default async function OfficeTimesheetsPage({ searchParams }: { searchPar
               const drive = p.days.reduce((s, d) => s + d.driving_minutes, 0);
               return (
                 <tr key={p.user_id}>
-                  <td className="px-4 py-2.5"><span className="font-semibold">{p.full_name}</span><span className="block text-[12px] text-muted">{p.job_title}</span></td>
+                  <td className="px-4 py-2.5"><Link href={`/office/timesheets/week/${p.user_id}?week=${monday}`} className="font-semibold text-brand hover:underline">{p.full_name}</Link>
+                    <span className="block text-[12px] text-muted">{p.job_title}</span>
+                    {p.days.length > 0 && <Link href={`/office/timesheets/week/${p.user_id}?week=${monday}`} className="text-[12px] font-semibold hover:underline">See the whole week →</Link>}</td>
                   {days.map((d) => {
                     const entries = p.days.filter((x) => x.work_date === d);
                     const r = entries.length ? summariseDay(entries) : null;

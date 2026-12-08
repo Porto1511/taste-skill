@@ -14,6 +14,7 @@ export function JobTabs({ jobId, counts }: { jobId: string; counts: { documents:
     { href: `${base}/access`, label: "People & access", count: counts.people },
     { href: `${base}/reports`, label: "Site reports", count: counts.issues, alert: counts.issues > 0 },
     { href: `${base}/handovers`, label: "Sign-offs" },
+    { href: `${base}/diary`, label: "Site diary" },
     { href: `${base}/activity`, label: "Activity" },
   ];
   const current = tabs.find((t) => (t.exact ? path === t.href : path.startsWith(t.href))) ?? tabs[0];

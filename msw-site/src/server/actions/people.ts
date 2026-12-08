@@ -77,7 +77,7 @@ export async function invitePersonAction(_p: ActionState, f: FormData): Promise<
   const viewer = await requireAdmin();
   const parsed = personInput.safeParse({
     fullName: str(f, "fullName"), email: str(f, "email"), phone: str(f, "phone"),
-    jobTitle: str(f, "jobTitle"), companyId: str(f, "companyId"), role: str(f, "role") ?? "operative",
+    jobTitle: str(f, "jobTitle"), companyId: str(f, "companyId"), role: str(f, "role"),
   });
   if (!parsed.success) return { error: "Check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   const p = parsed.data;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   Phone, NavigationArrow, WarningOctagon, Signature, Certificate, ArrowSquareOut, ShieldWarning, MapPin, UserCircle,
-  Buildings, CalendarBlank, TrendUp, Camera, CaretLeft, CaretRight, Timer, Truck, Swap,
+  Buildings, CalendarBlank, TrendUp, Camera, CaretLeft, CaretRight, Timer, Truck, Swap, NotePencil,
 } from "@phosphor-icons/react/dist/ssr";
 import { requireViewer } from "@/server/auth/viewer";
 import { getSiteJob } from "@/server/queries/site";
@@ -179,6 +179,7 @@ export default async function SiteJobPage({ params }: Props) {
                   <Link href={`/jobs/${job.id}/report?kind=progress`} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-card text-[14px] font-semibold"><TrendUp className="size-5" weight="bold" /> Progress update</Link>
                   <Link href={`/jobs/${job.id}/report?kind=photo`} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-card text-[14px] font-semibold"><Camera className="size-5" /> Upload photos</Link>
                   <Link href={`/jobs/${job.id}/daywork`} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-card text-[14px] font-semibold"><Timer className="size-5" /> Daywork sheet</Link>
+                  <Link href={`/jobs/${job.id}/diary`} className="col-span-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-ink text-[14px] font-semibold text-white"><NotePencil className="size-5" /> Site diary — today</Link>
                   <Link href={`/jobs/${job.id}/variation`} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-card text-[14px] font-semibold"><Swap className="size-5" /> Variation</Link>
                   {viewer.isMswEmployee && <Link href={`/deliveries/new?job=${job.id}`} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-card text-[14px] font-semibold"><Truck className="size-5" /> Delivery note</Link>}
                 </div>

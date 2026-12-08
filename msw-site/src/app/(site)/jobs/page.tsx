@@ -7,6 +7,8 @@ import { EmptyState } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
 import { telHref } from "@/lib/format";
 import { requestNow } from "@/lib/now";
+import { PushToggle } from "@/components/layout/push-toggle";
+import { config } from "@/server/config";
 
 export const metadata: Metadata = { title: "Your jobs" };
 
@@ -24,6 +26,7 @@ export default async function MyJobsPage() {
       <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">{greeting}, {viewer.fullName.split(" ")[0]} · {today}</p>
       <h1 className="text-[28px] font-bold tracking-tight">Your jobs</h1>
       <p className="mb-4 text-[15px] text-muted">{jobs.length ? `You're on ${jobs.length} live job${jobs.length === 1 ? "" : "s"}. Tap one for drawings, RAMS and sign-offs.` : "Nothing allocated to you yet."}</p>
+      <div className="mb-4"><PushToggle publicKey={config.vapid.publicKey ?? null} compact /></div>
       {viewer.canSiteVisit && !viewer.isStaff && (
         <ButtonLink href="/site-visits" variant="dark" className="mb-4 w-full"><Binoculars className="size-5" /> Site visits</ButtonLink>
       )}

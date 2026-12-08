@@ -48,7 +48,10 @@ export function setDriverForTesting(driver: Driver) {
  * This is the ONLY way application code reads or writes business data.
  */
 export async function withUser<T>(userId: string, fn: (tx: Queryable) => Promise<T>): Promise<T> {
-  return runAsUser(await getDriver(), userId, fn);
+  const result = await runAsUser(await getDriver(), userId, fn);
+  // Anything the user just did may have raised alerts: send them to phones.
+  import("../push").then((m) => m.schedulePushFlush()).catch(() => {});
+  return result;
 }
 
 /**

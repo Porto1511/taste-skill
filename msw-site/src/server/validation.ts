@@ -96,7 +96,7 @@ export const personInput = z.object({
   phone: optionalText(40),
   jobTitle: optionalText(120),
   companyId: uuid,
-  role: z.enum(["admin", "office", "operative", "manager"]),
+  role: z.enum(["admin", "office", "operative", "manager"], { message: "Choose their role" }),
 });
 
 /** Turn zod issues into { field: message } for inline form errors. */

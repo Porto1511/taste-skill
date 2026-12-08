@@ -4,7 +4,7 @@
   confidential documents must not persist on devices outside access control,
   and operatives must never work from a stale cached revision.
 */
-const SHELL = "msw-shell-v1";
+const SHELL = "msw-shell-v2";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (e) => {
@@ -19,4 +19,28 @@ self.addEventListener("fetch", (e) => {
   if (e.request.mode === "navigate") {
     e.respondWith(fetch(e.request).catch(() => caches.match(OFFLINE)));
   }
+});
+
+// Phone notifications: show the alert, and open the right page when it's tapped.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: e.data ? e.data.text() : "MSW Site" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "MSW Site", {
+    body: d.body || "",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: d.tag,
+    data: { url: d.url || "/notifications" },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/notifications", self.location.origin).href;
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of all) {
+      if (c.url.startsWith(self.location.origin) && "focus" in c) { await c.focus(); return c.navigate(url); }
+    }
+    return self.clients.openWindow(url);
+  })());
 });

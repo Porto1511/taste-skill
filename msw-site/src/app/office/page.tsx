@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus, Buildings, WarningCircle, Siren, ClockCounterClockwise, FileDashed, UsersThree } from "@phosphor-icons/react/dist/ssr";
+import { Plus, Buildings, WarningCircle, Siren, ClockCounterClockwise, FileDashed, UsersThree, Bell, ClockClockwise, Receipt, CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { openNotificationAction } from "@/server/actions/notifications";
+import { PushToggle } from "@/components/layout/push-toggle";
+import { config } from "@/server/config";
+import { relativeTime } from "@/lib/format";
 import { requireStaff } from "@/server/auth/viewer";
 import { getDashboard } from "@/server/queries/office";
 import { Card, SectionTitle, Stat } from "@/components/ui/card";
@@ -41,6 +45,49 @@ export default async function OfficeDashboard() {
         </div>
       </section>
 
+      <section className="mb-6" aria-labelledby="attention">
+        <SectionTitle id="attention" action={<Link href="/office/notifications" className={more}>All alerts →</Link>}>Needs your attention</SectionTitle>
+        <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+          <Card className="overflow-hidden">
+            {d.unread.length ? (
+              <ul className="divide-y divide-line">
+                {d.unread.map((n) => (
+                  <li key={n.id}>
+                    <form action={openNotificationAction}>
+                      <input type="hidden" name="id" value={n.id} />
+                      <button className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-paper">
+                        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand"><Bell className="size-4" weight="fill" /></span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold leading-snug">{n.title}</span>
+                          {n.body && <span className="block truncate text-[13px] text-muted">{n.body}</span>}
+                          <span className="block text-[12px] text-subtle">{relativeTime(n.created_at, now)}</span>
+                        </span>
+                        <CaretRight className="mt-2 size-4 shrink-0 text-subtle" />
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="px-4 py-6 text-center text-[14px] text-muted">You&apos;re all caught up — nothing new.</p>}
+          </Card>
+          <div className="grid content-start gap-3">
+            <PushToggle publicKey={config.vapid.publicKey ?? null} compact />
+            {([
+              ["Timesheets to approve", s.timesheets_waiting, "/office/timesheets", ClockClockwise, "days waiting"],
+              ["Invoices to check", s.invoices_waiting, "/office/invoices", Receipt, "sent by subcontractors"],
+              ["Open site issues", s.open_issues, "/office/reports?status=active", WarningCircle, s.urgent_open ? `${s.urgent_open} urgent` : "none urgent"],
+              ["Drawings to approve", s.drafts_pending, "/office/jobs", FileDashed, "not on site yet"],
+            ] as const).map(([label, n, href, Icon, hint]) => (
+              <Link key={label} href={href} className={`flex items-center gap-3 rounded-[var(--radius-card)] px-4 py-3 ring-1 transition-colors ${n ? "bg-signal-soft ring-signal/50 hover:bg-signal/20" : "bg-card ring-line hover:bg-paper"}`}>
+                <Icon className="size-6 shrink-0" />
+                <span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className="block text-[13px] text-muted">{hint}</span></span>
+                <span className="tabular text-[26px] font-semibold">{n}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Live jobs" value={s.live_jobs} icon={<Buildings />} href="/office/jobs?status=live" />
         <Stat label="Open issues" value={s.open_issues} icon={<WarningCircle />} tone={s.open_issues ? "warn" : undefined} href="/office/reports?status=active" />
@@ -57,7 +104,7 @@ export default async function OfficeDashboard() {
 
       <div className="mt-8 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <section>
-          <SectionTitle action={<Link href="/office/reports?status=active" className={more}>All open issues →</Link>}>Needs attention</SectionTitle>
+          <SectionTitle action={<Link href="/office/reports?status=active" className={more}>All open issues →</Link>}>Open issues</SectionTitle>
           <Card className="overflow-hidden"><ReportTable reports={d.openIssues} now={now} /></Card>
         </section>
         <section>

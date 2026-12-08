@@ -136,3 +136,10 @@
   .orb { position: absolute; border-radius: 9999px; filter: blur(60px); pointer-events: none; }
   .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 }
+
+/* Printing (e.g. a timesheet week for approval): landscape A4, plain white. */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  html, body { background: #fff !important; }
+  .break-after-page { break-after: page; }
+}

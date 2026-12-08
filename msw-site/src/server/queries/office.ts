@@ -9,7 +9,9 @@ import type { SiteReportSummary } from "./site";
 export type JobStatus = "planned" | "live" | "on_hold" | "complete";
 
 export interface DashboardData {
-  stats: { live_jobs: number; open_issues: number; urgent_open: number; reports_24h: number; drafts_pending: number; people_on_live_jobs: number };
+  stats: { live_jobs: number; open_issues: number; urgent_open: number; reports_24h: number; drafts_pending: number; people_on_live_jobs: number;
+    timesheets_waiting: number; invoices_waiting: number };
+  unread: { id: string; kind: string; title: string; body: string | null; created_at: string; job_number: string | null }[];
   openIssues: (SiteReportSummary & { job_id: string; job_number: string; job_name: string })[];
   jobs: JobSummary[];
   activity: ActivityRow[];
@@ -51,7 +53,7 @@ const activitySql = `
 
 export async function getDashboard(viewer: Viewer): Promise<DashboardData> {
   return withUser(viewer.id, async (tx) => {
-    const [stats, openIssues, jobs, activity] = await Promise.all([
+    const [stats, openIssues, jobs, activity, unread] = await Promise.all([
       tx.query<DashboardData["stats"]>(
         `select
            (select count(*)::int from jobs where status = 'live') as live_jobs,
@@ -60,7 +62,9 @@ export async function getDashboard(viewer: Viewer): Promise<DashboardData> {
            (select count(*)::int from reports where created_at > now() - interval '24 hours') as reports_24h,
            (select count(*)::int from document_revisions where status = 'draft') as drafts_pending,
            (select count(distinct a.user_id)::int from job_assignments a join jobs j on j.id = a.job_id and j.status = 'live'
-              join profiles p on p.id = a.user_id and p.active where a.revoked_at is null) as people_on_live_jobs`,
+              join profiles p on p.id = a.user_id and p.active where a.revoked_at is null) as people_on_live_jobs,
+           (select count(*)::int from (select distinct user_id, work_date from timesheets where status = 'submitted') x) as timesheets_waiting,
+           (select count(*)::int from subcontractor_invoices where status = 'submitted') as invoices_waiting`,
       ),
       tx.query<DashboardData["openIssues"][number]>(
         `select r.id, r.kind, r.category, r.priority, r.title, r.status, r.author_id, r.author_name, r.author_company_name,
@@ -76,9 +80,12 @@ export async function getDashboard(viewer: Viewer): Promise<DashboardData> {
       ),
       tx.query<JobSummary>(`${jobSummarySql} where j.status in ('live', 'planned', 'on_hold')
         order by case j.status when 'live' then 0 when 'planned' then 1 else 2 end, j.job_number desc limit 50`),
-      tx.query<ActivityRow>(`${activitySql} order by l.created_at desc, l.id desc limit 16`),
+      tx.query<ActivityRow>(`${activitySql} where l.action not in ('document.viewed', 'document.downloaded') order by l.created_at desc, l.id desc limit 16`),
+      tx.query<DashboardData["unread"][number]>(
+        `select n.id, n.kind, n.title, n.body, n.created_at, j.job_number from notifications n left join jobs j on j.id = n.job_id
+          where n.user_id = auth.uid() and n.read_at is null order by n.created_at desc limit 10`),
     ]);
-    return { stats: stats.rows[0], openIssues: openIssues.rows, jobs: jobs.rows, activity: activity.rows };
+    return { stats: stats.rows[0], openIssues: openIssues.rows, jobs: jobs.rows, activity: activity.rows, unread: unread.rows };
   });
 }
 
