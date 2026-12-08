@@ -11,6 +11,7 @@ import { TimesheetForm } from "@/components/timesheet/timesheet-form";
 import { summariseDay, workLabel } from "@/lib/timesheet";
 import { fmtMinutes } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { ConfirmButton } from "@/components/ui/edit-lock";
 
 export const metadata: Metadata = { title: "Timesheet" };
 
@@ -43,7 +44,7 @@ export default async function TimesheetDayPage({ params, searchParams }: {
           <form action={deleteTimesheetEntryAction} className="mt-2 text-center">
             <input type="hidden" name="entryId" value={editing.id} />
             <input type="hidden" name="workDate" value={date} />
-            <button className="py-3 text-[14px] font-semibold text-danger">Delete this job from the day</button>
+            <ConfirmButton message="Delete this job from the day?" className="py-3 text-[14px] font-semibold text-danger">Delete this job from the day</ConfirmButton>
           </form>
         )}
       </div>

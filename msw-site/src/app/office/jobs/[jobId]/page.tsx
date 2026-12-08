@@ -8,6 +8,7 @@ import { Card, SectionTitle, Stat } from "@/components/ui/card";
 import { Alert } from "@/components/ui/form";
 import { JobForm } from "@/components/office/job-form";
 import { AreasManager } from "@/components/office/areas-manager";
+import { EditLock } from "@/components/ui/edit-lock";
 
 export default async function JobOverview({ params, searchParams }: { params: Promise<{ jobId: string }>; searchParams: Promise<{ created?: string }> }) {
   const viewer = await requireStaff();
@@ -20,7 +21,7 @@ export default async function JobOverview({ params, searchParams }: { params: Pr
     <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
       <div className="order-2 xl:order-1">
         {created && <Alert tone="ok" className="mb-4" title="Job created">Next: add floors or phases on the right, upload drawings, then allocate people.</Alert>}
-        {viewer.isAdmin ? <JobForm job={data.job} staff={data.staff} /> : (
+        {viewer.isAdmin ? <EditLock label="Edit job details"><JobForm job={data.job} staff={data.staff} /></EditLock> : (
           <fieldset disabled className="grid gap-3">
             <p className="text-[14px] text-muted">Only an MSW administrator can change job details.</p>
             <JobForm job={data.job} staff={data.staff} />
@@ -49,7 +50,7 @@ export default async function JobOverview({ params, searchParams }: { params: Pr
         </section>
         <section>
           <SectionTitle>Floors, phases &amp; areas</SectionTitle>
-          <Card className="p-4">{viewer.isAdmin ? <AreasManager jobId={jobId} areas={data.areas} /> : <fieldset disabled><AreasManager jobId={jobId} areas={data.areas} /></fieldset>}</Card>
+          <Card className="p-4">{viewer.isAdmin ? <EditLock label="Edit floors"><AreasManager jobId={jobId} areas={data.areas} /></EditLock> : <fieldset disabled><AreasManager jobId={jobId} areas={data.areas} /></fieldset>}</Card>
         </section>
       </aside>
     </div>

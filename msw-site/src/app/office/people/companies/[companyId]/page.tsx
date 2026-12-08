@@ -8,6 +8,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { PeopleTable } from "@/components/office/people-table";
 import { CompanyActiveToggle, CompanyForm } from "@/components/office/people-forms";
 import { requestNow } from "@/lib/now";
+import { EditLock } from "@/components/ui/edit-lock";
 
 export default async function CompanyPage({ params }: { params: Promise<{ companyId: string }> }) {
   const viewer = await requireStaff();
@@ -28,8 +29,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ compan
         </section>
         {viewer.isAdmin && (
           <aside className="grid content-start gap-6">
-            <section><SectionTitle>Company details</SectionTitle><Card className="p-5"><CompanyForm company={company} /></Card></section>
-            {!company.is_msw && <section><Card className="p-5"><CompanyActiveToggle companyId={company.id} active={company.active} /></Card></section>}
+            <section><SectionTitle>Company details</SectionTitle><Card className="p-5"><EditLock label="Edit company"><CompanyForm company={company} /></EditLock></Card></section>
+            {!company.is_msw && <section><Card className="p-5"><EditLock label="Switch on / off"><CompanyActiveToggle companyId={company.id} active={company.active} /></EditLock></Card></section>}
           </aside>
         )}
       </div>

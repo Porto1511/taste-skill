@@ -102,7 +102,7 @@ export function PersonAccountControls({ userId, active, isSelf, demo }: { userId
         <button disabled={isSelf} className={buttonClass(active ? "danger" : "success", "md", "justify-self-start")}>{active ? "Deactivate account" : "Reactivate account"}</button>
         <FormMessage state={activeState} />
       </form>
-      <form action={reset} className="grid gap-2">
+      <form action={reset} onSubmit={(e) => { if (!confirm("Make a new temporary password? Their current password will stop working.")) e.preventDefault(); }} className="grid gap-2">
         <input type="hidden" name="userId" value={userId} />
         <button className={buttonClass("secondary", "md", "justify-self-start")}>{demo ? "Create temporary password" : "Send password reset email"}</button>
         <FormMessage state={resetState} />
@@ -134,7 +134,7 @@ export function CompanyForm({ company }: { company?: { id: string; name: string;
 export function CompanyActiveToggle({ companyId, active }: { companyId: string; active: boolean }) {
   const [state, action] = useActionState(setCompanyActiveAction, idle);
   return (
-    <form action={action} className="grid gap-2">
+    <form action={action} onSubmit={(e) => { if (active && !confirm("Switch this company off? Its people keep any access you gave them individually — check them afterwards.")) e.preventDefault(); }} className="grid gap-2">
       <input type="hidden" name="companyId" value={companyId} />
       <input type="hidden" name="active" value={active ? "0" : "1"} />
       <button className={buttonClass(active ? "danger" : "success", "sm", "justify-self-start")}>{active ? "Deactivate company" : "Reactivate company"}</button>

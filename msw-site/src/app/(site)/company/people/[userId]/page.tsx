@@ -8,6 +8,7 @@ import { Card, EmptyState, SectionTitle } from "@/components/ui/card";
 import { AddCard, CardList } from "@/components/company/cards";
 import { ActiveToggle, EditOperativeForm, JobTick, ResetPasswordButton } from "@/components/company/people-forms";
 import { londonToday } from "@/lib/week";
+import { EditLock } from "@/components/ui/edit-lock";
 
 export const metadata: Metadata = { title: "Person" };
 
@@ -52,11 +53,17 @@ export default async function CompanyPersonPage({ params, searchParams }: { para
       {isLad && (
         <section>
           <SectionTitle>Details</SectionTitle>
-          <Card className="p-5"><EditOperativeForm person={p} /></Card>
+          <Card className="p-5"><EditLock label="Edit details"><EditOperativeForm person={p} /></EditLock></Card>
         </section>
       )}
-      {isLad && p.active && <ResetPasswordButton userId={p.id} name={p.full_name} />}
-      {isLad && <ActiveToggle userId={p.id} active={p.active} name={p.full_name} />}
+      {isLad && (
+        <EditLock label="Password / switch off">
+          <div className="grid gap-3">
+            {p.active && <ResetPasswordButton userId={p.id} name={p.full_name} />}
+            <ActiveToggle userId={p.id} active={p.active} name={p.full_name} />
+          </div>
+        </EditLock>
+      )}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import { requestNow } from "@/lib/now";
 import { listCards } from "@/server/queries/company";
 import { AddCard, CardList } from "@/components/company/cards";
 import { londonToday } from "@/lib/week";
+import { EditLock } from "@/components/ui/edit-lock";
 
 export default async function PersonPage({ params, searchParams }: { params: Promise<{ userId: string }>; searchParams: Promise<{ invited?: string }> }) {
   const viewer = await requireStaff();
@@ -86,8 +87,8 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           </Card>
           {viewer.isAdmin ? (
             <>
-              <section><SectionTitle>Details</SectionTitle><Card className="p-5"><EditPersonForm person={p} companies={companies} isSelf={p.id === viewer.id} /></Card></section>
-              <section><SectionTitle>Account</SectionTitle><Card className="p-5"><PersonAccountControls userId={p.id} active={p.active} isSelf={p.id === viewer.id} demo={config.isDemo} /></Card></section>
+              <section><SectionTitle>Details</SectionTitle><Card className="p-5"><EditLock label="Edit details"><EditPersonForm person={p} companies={companies} isSelf={p.id === viewer.id} /></EditLock></Card></section>
+              <section><SectionTitle>Account</SectionTitle><Card className="p-5"><EditLock label="Password / switch off"><PersonAccountControls userId={p.id} active={p.active} isSelf={p.id === viewer.id} demo={config.isDemo} /></EditLock></Card></section>
             </>
           ) : <Alert tone="info">Only MSW administrators can edit people.</Alert>}
         </aside>

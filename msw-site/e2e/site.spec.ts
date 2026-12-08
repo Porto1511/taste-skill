@@ -320,6 +320,7 @@ test.describe("operative mobile experience", () => {
     await signIn(page, "dave.clarke@derbydecking.example");
     await page.goto("/company");
     await page.locator('a[href^="/company/people/"]').filter({ hasText: "Paul Brown" }).last().click();
+    await page.getByRole("button", { name: "Password / switch off" }).click(); // locked until Edit is pressed
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Reset their password" }).click();
     const temp = (await page.locator(".select-all").innerText()).trim();

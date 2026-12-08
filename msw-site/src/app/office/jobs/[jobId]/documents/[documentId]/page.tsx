@@ -11,6 +11,7 @@ import { DocumentUploadForm } from "@/components/office/document-upload-form";
 import { DocumentDetailsForm } from "@/components/office/document-details-form";
 import { formatBytes, formatDate, formatDateTime, relativeTime } from "@/lib/format";
 import { requestNow } from "@/lib/now";
+import { EditLock } from "@/components/ui/edit-lock";
 
 export default async function OfficeDocumentPage({ params }: { params: Promise<{ jobId: string; documentId: string }> }) {
   const viewer = await requireStaff();
@@ -58,7 +59,7 @@ export default async function OfficeDocumentPage({ params }: { params: Promise<{
                       {r.withdrawn_at && ` · Withdrawn ${formatDate(r.withdrawn_at)}`}
                     </p>
                   </div>
-                  <RevisionActions revisionId={r.id} status={r.status} hasCurrent={Boolean(current)} canEdit={viewer.isAdmin} />
+                  {viewer.isAdmin ? <EditLock label="Change"><RevisionActions revisionId={r.id} status={r.status} hasCurrent={Boolean(current)} canEdit /></EditLock> : <RevisionActions revisionId={r.id} status={r.status} hasCurrent={Boolean(current)} canEdit={false} />}
                 </div>
               ))}
             </Card>
@@ -96,7 +97,7 @@ export default async function OfficeDocumentPage({ params }: { params: Promise<{
           </section>
           <section>
             <SectionTitle>Details &amp; areas</SectionTitle>
-            <Card className="p-5"><DocumentDetailsForm doc={doc} jobAreas={jobAreas} /></Card>
+            <Card className="p-5"><EditLock label="Edit details"><DocumentDetailsForm doc={doc} jobAreas={jobAreas} /></EditLock></Card>
           </section>
         </aside> : (
           <aside><Card className="p-5 text-[14px] text-muted">Only an MSW administrator can upload, issue or delete drawings.</Card></aside>

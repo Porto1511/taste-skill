@@ -11,6 +11,7 @@ test.describe("office workflows", () => {
 
     await signIn(page, "damian.pendleton@msw.example");
     await page.goto(`/office/jobs/${BM}/access`);
+    await page.getByRole("button", { name: "Change who sees this job" }).click(); // locked until Edit is pressed
     await page.getByRole("button", { name: "Derby Decking" }).click();
     await page.getByRole("checkbox", { name: /Steve Wilson/ }).check();
     await page.locator("#grant-form").getByRole("checkbox", { name: "Level 3", exact: true }).check();
@@ -56,6 +57,8 @@ test.describe("office workflows", () => {
   test("approving a draft drawing issues it to site and supersedes the previous revision", async ({ page }) => {
     await signIn(page, "damian.pendleton@msw.example");
     await page.goto(`/office/jobs/${BM}/documents/${demoId("doc:bm-dk3")}`);
+    await expect(page.getByRole("button", { name: "Approve for use" })).toBeDisabled(); // locked until Edit is pressed
+    await page.getByRole("button", { name: "Change" }).first().click();
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Approve for use" }).click();
     await expect(page.getByText("Rev C02 is current on site")).toBeVisible();
@@ -238,6 +241,7 @@ test.describe("office workflows", () => {
     await signIn(page, "damian.pendleton@msw.example");
     await page.goto(`/office/jobs/${demoId("job:riverside")}/access`);
     await expect(page.getByRole("heading", { name: "Subcontractors on this job" })).toBeVisible();
+    await page.getByRole("button", { name: "Change who sees this job" }).click();
     await page.getByLabel("Company to give the job to").selectOption({ label: "SOS" });
     await page.getByRole("button", { name: "Give job" }).click();
     await expect(page.getByText("Job given to the company")).toBeVisible();
