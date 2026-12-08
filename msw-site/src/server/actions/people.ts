@@ -147,17 +147,35 @@ async function insertProfile(adminId: string, id: string, p: z.infer<typeof pers
 export async function updatePersonAction(_p: ActionState, f: FormData): Promise<ActionState> {
   const viewer = await requireAdmin();
   const id = uuid.parse(str(f, "userId"));
-  const parsed = personInput.omit({ email: true }).safeParse({
-    fullName: str(f, "fullName"), phone: str(f, "phone"), jobTitle: str(f, "jobTitle"),
+  const parsed = personInput.safeParse({
+    fullName: str(f, "fullName"), email: str(f, "email"), phone: str(f, "phone"), jobTitle: str(f, "jobTitle"),
     companyId: str(f, "companyId"), role: str(f, "role"),
   });
   if (!parsed.success) return { error: "Check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   if (id === viewer.id && parsed.data.role !== "admin") return { error: "You can't remove your own administrator role." };
   const p = parsed.data;
   return attempt("people.update", async () => {
+    const oldEmail = await withUser(viewer.id, async (tx) =>
+      (await tx.query<{ email: string }>("select email from profiles where id = $1", [id])).rows[0]?.email);
+    if (!oldEmail) throw new UserError("Person not found.", 404);
+    const emailChanged = oldEmail !== p.email;
+    if (emailChanged) {
+      // Fixing a typo: the sign-in email changes too. Their password stays the same.
+      const taken = await withUser(viewer.id, async (tx) => (await tx.query("select public.email_taken($1) as t", [p.email])).rows[0]?.t === true);
+      if (taken) throw new UserError("Someone with that email address already has an account.");
+      if (config.mode === "supabase") {
+        const { supabaseAdmin } = await import("../auth/supabase");
+        const { error } = await supabaseAdmin().auth.admin.updateUserById(id, { email: p.email, email_confirm: true });
+        if (error) throw new UserError(`The email could not be changed: ${error.message}`);
+      } else {
+        const { setLocalEmail } = await import("../auth/local");
+        await setLocalEmail(id, p.email);
+      }
+      log.info("people.email_changed", { by: viewer.id, userId: id });
+    }
     await withUser(viewer.id, (tx) =>
-      tx.query("update profiles set full_name=$1, phone=$2, job_title=$3, company_id=$4, role=$5 where id=$6",
-        [p.fullName, p.phone, p.jobTitle, p.companyId, p.role, id]),
+      tx.query("update profiles set full_name=$1, phone=$2, job_title=$3, company_id=$4, role=$5, email=$6 where id=$7",
+        [p.fullName, p.phone, p.jobTitle, p.companyId, p.role, p.email, id]),
     );
     refresh();
     return { ok: true, message: "Saved.", nonce: Date.now() };

@@ -250,4 +250,20 @@ test.describe("office workflows", () => {
     await row.getByRole("button", { name: "Take off job" }).click();
     await expect(row).toHaveCount(0); // SOS no longer holds the job
   });
+
+  test("the administrator fixes a mistyped email; the person signs in with the new one and the same password", async ({ page }) => {
+    await signIn(page, "damian.pendleton@msw.example");
+    await page.goto(`/office/people/${demoId("user:luke")}`);
+    await page.getByRole("button", { name: "Edit details" }).click();
+    await page.getByLabel("Email", { exact: true }).fill("luke.bennett.fixed@msw.example");
+    await page.getByRole("button", { name: "Save" }).first().click();
+    await expect(page.getByText("Saved.")).toBeVisible();
+    await signOut(page);
+    await page.goto("/login");
+    await page.getByLabel("Email").fill("luke.bennett@msw.example");
+    await page.getByLabel("Password").fill("SiteDemo!2026");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/login/); // old email no longer works
+    await signIn(page, "luke.bennett.fixed@msw.example");
+  });
 });

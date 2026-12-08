@@ -84,3 +84,8 @@ export async function createLocalAuthUser(id: string, email: string, password: s
 export async function deleteLocalAuthUser(id: string) {
   await withSystem((tx) => tx.query("delete from auth.users where id = $1", [id]));
 }
+
+/** Change the email someone signs in with (an administrator fixing a typo). */
+export async function setLocalEmail(userId: string, email: string) {
+  await withSystem((tx) => tx.query("update auth.users set email = $1 where id = $2", [email.toLowerCase(), userId]));
+}

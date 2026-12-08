@@ -68,7 +68,7 @@ export function InvitePersonForm({ companies, defaultCompanyId, demo }: { compan
 }
 
 export function EditPersonForm({ person, companies, isSelf }: {
-  person: { id: string; full_name: string; phone: string | null; job_title: string | null; company_id: string; role: string };
+  person: { id: string; full_name: string; email: string; phone: string | null; job_title: string | null; company_id: string; role: string };
   companies: Company[]; isSelf: boolean;
 }) {
   const [state, action] = useActionState(updatePersonAction, idle);
@@ -78,6 +78,9 @@ export function EditPersonForm({ person, companies, isSelf }: {
       <input type="hidden" name="userId" value={person.id} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" htmlFor="fullName" error={e.fullName}><Input id="fullName" name="fullName" defaultValue={person.full_name} /></Field>
+        <Field label="Email" htmlFor="email" error={e.email} hint="What they sign in with. Change it to fix a typo — their password stays the same.">
+          <Input id="email" name="email" type="email" defaultValue={person.email} required />
+        </Field>
         <Field label="Mobile" htmlFor="phone" optional><Input id="phone" name="phone" defaultValue={person.phone ?? ""} /></Field>
         <Field label="Job title" htmlFor="jobTitle" optional><Input id="jobTitle" name="jobTitle" defaultValue={person.job_title ?? ""} /></Field>
         <Field label="Employer" htmlFor="companyId">
