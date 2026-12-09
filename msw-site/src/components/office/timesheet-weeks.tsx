@@ -1,7 +1,7 @@
 import { addDays, type OfficeTimesheetPerson, type TimesheetRow } from "@/server/queries/timesheets";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { TimesheetReview } from "@/components/office/timesheet-review";
+import { TimesheetReview, UndoApproval } from "@/components/office/timesheet-review";
 import { fmtMinutes, formatShortDate } from "@/lib/format";
 import { summariseDay, workLabel } from "@/lib/timesheet";
 import { MswLogo } from "@/components/ui/logo";
@@ -86,6 +86,11 @@ export function TimesheetWeeks({ people, monday, showNames, approve = true }: { 
               <Card className="mt-4 max-w-xl p-4 print:hidden">
                 <p className="mb-2 font-semibold">{waiting.length ? `Approve ${p.full_name.split(" ")[0]}'s week` : "Every day this week is approved"}</p>
                 {waiting.length > 0 && <TimesheetReview ids={waiting} label="Approve whole week" />}
+                {p.days.some((d) => d.status !== "submitted") && (
+                  <div className={waiting.length ? "mt-3 border-t border-line pt-3" : ""}>
+                    <UndoApproval ids={p.days.filter((d) => d.status !== "submitted").map((d) => d.id)} label="Undo approval for this week" />
+                  </div>
+                )}
               </Card>
             )}
           </section>

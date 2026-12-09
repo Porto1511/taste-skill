@@ -87,13 +87,15 @@ export async function deleteTimesheetEntryAction(f: FormData) {
 export async function reviewTimesheetAction(_p: ActionState, f: FormData): Promise<ActionState> {
   const viewer = await requireStaff();
   const ids = f.getAll("ids").map(String).filter((v) => /^[0-9a-f-]{36}$/i.test(v));
-  const status = z.enum(["approved", "query"]).parse(str(f, "status"));
+  // "submitted" = undo an approval or a query: back to waiting.
+  const status = z.enum(["approved", "query", "submitted"]).parse(str(f, "status"));
   const note = (str(f, "note") ?? "").trim().slice(0, 500) || null;
   if (!ids.length) return { error: "Nothing selected.", nonce: Date.now() };
   if (status === "query" && !note) return { error: "Say what needs checking so the operative knows what to fix.", nonce: Date.now() };
   return attempt("timesheets.review", async () => {
-    await withUser(viewer.id, (tx) => tx.query("update timesheets set status = $1, office_note = $2 where id = any($3::uuid[])", [status, note, ids]));
+    await withUser(viewer.id, (tx) => tx.query("update timesheets set status = $1, office_note = $2 where id = any($3::uuid[])",
+      [status, status === "submitted" ? null : note, ids]));
     refresh();
-    return { ok: true, message: status === "approved" ? "Approved." : "Query sent to the operative.", nonce: Date.now() };
+    return { ok: true, message: status === "approved" ? "Approved." : status === "submitted" ? "Approval undone — back to waiting for approval." : "Query sent to the operative.", nonce: Date.now() };
   });
 }

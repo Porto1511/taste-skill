@@ -4,7 +4,7 @@ import { officeTimesheetDay, weekStart } from "@/server/queries/timesheets";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { TimesheetReview } from "@/components/office/timesheet-review";
+import { TimesheetReview, UndoApproval } from "@/components/office/timesheet-review";
 import { fmtMinutes, formatDateTime } from "@/lib/format";
 import { summariseDay, workLabel } from "@/lib/timesheet";
 
@@ -64,6 +64,7 @@ export default async function OfficeTimesheetDayPage({ params }: { params: Promi
         </div>
         {reviewed?.office_note && <p className="mb-3 rounded-lg bg-paper p-3 text-[14px]">“{reviewed.office_note}”</p>}
         <TimesheetReview ids={entries.map((e) => e.id)} label="Approve day" />
+        {day.status !== "submitted" && <div className="mt-3 border-t border-line pt-3"><UndoApproval ids={entries.map((e) => e.id)} label="Undo — back to waiting" /></div>}
       </Card>
     </div>
   );

@@ -266,4 +266,16 @@ test.describe("office workflows", () => {
     await expect(page).toHaveURL(/\/login/); // old email no longer works
     await signIn(page, "luke.bennett.fixed@msw.example");
   });
+
+  test("timesheets: the whole week shows on one page; approve it, then undo by mistake", async ({ page }) => {
+    await signIn(page, "damian.pendleton@msw.example");
+    await page.goto("/office/timesheets");
+    const sheet = page.locator("section").filter({ has: page.getByRole("heading", { name: "Chris Dawson" }) });
+    await expect(sheet.getByText("Week total")).toBeVisible();
+    await sheet.getByRole("button", { name: "Approve whole week" }).click();
+    await expect(sheet.getByText("Every day this week is approved")).toBeVisible();
+    page.once("dialog", (d) => d.accept());
+    await sheet.getByRole("button", { name: "Undo approval for this week" }).click();
+    await expect(sheet.getByRole("button", { name: "Approve whole week" })).toBeVisible();
+  });
 });
