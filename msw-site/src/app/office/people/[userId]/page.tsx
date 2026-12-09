@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/server/auth/viewer";
-import { getPerson } from "@/server/queries/office";
+import { getPerson, listJobOptions } from "@/server/queries/office";
+import { GiveJobs } from "@/components/office/give-jobs";
 import { config } from "@/server/config";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, SectionTitle } from "@/components/ui/card";
@@ -28,12 +29,15 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const active = assignments.filter((a) => !a.revoked_at);
   const past = assignments.filter((a) => a.revoked_at);
   const staff = p.role === "admin" || p.role === "office";
+  const canGive = viewer.isAdmin && !staff && p.active;
+  const haveJob = new Set(active.map((a) => a.job_id));
+  const jobsToGive = canGive ? (await listJobOptions(viewer)).filter((j) => j.status !== "complete" && !haveJob.has(j.id)) : [];
   return (
     <div>
       <PageHeader back={{ href: `/office/people/companies/${p.company_id}`, label: p.company_name }} title={p.full_name}
         eyebrow={<span className="flex items-center gap-2">{labels.role[p.role]}{!p.active && <Badge tone="danger">Deactivated</Badge>}</span>}
         description={<>{p.job_title ? `${p.job_title} · ` : ""}{p.email}{p.phone && <> · <a className="font-medium text-ink hover:underline" href={telHref(p.phone)}>{p.phone}</a></>}</>} />
-      {invited && <Alert tone="ok" className="mb-4" title="Invitation sent">Allocate them to jobs below via each job&apos;s People &amp; access tab.</Alert>}
+      {invited && <Alert tone="ok" className="mb-4" title="Invitation sent">Tick the jobs to give them under Job access below.</Alert>}
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <div className="grid content-start gap-6">
           <section>
@@ -55,6 +59,12 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
                     <div className="text-right text-[13px] text-muted"><JobStatusBadge status={a.job_status} /><p className="mt-1">{dateRange(a.attendance_from, a.attendance_to) ?? `Since ${formatDate(a.granted_at)}`}</p></div>
                   </Link>
                 ))}
+              </Card>
+            )}
+            {canGive && (
+              <Card className="mt-3 p-4">
+                <p className="mb-2 font-semibold">Give them jobs</p>
+                <GiveJobs userId={p.id} jobs={jobsToGive} />
               </Card>
             )}
             {past.length > 0 && (

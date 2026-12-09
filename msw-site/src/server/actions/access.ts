@@ -77,3 +77,22 @@ export async function takeJobFromCompanyAction(_p: ActionState, f: FormData): Pr
     return { ok: true, message: "Taken off. Nobody from that company can see the job now.", nonce: Date.now() };
   });
 }
+
+/** From a person's page: give them several jobs at once (whole job, every area). */
+export async function giveJobsToPersonAction(_p: ActionState, f: FormData): Promise<ActionState> {
+  const viewer = await requireAdmin();
+  const userId = z.string().uuid().safeParse(str(f, "userId"));
+  const jobIds = z.array(z.string().uuid()).safeParse(strs(f, "jobIds"));
+  if (!userId.success) return { error: "Person not found.", nonce: Date.now() };
+  if (!jobIds.success || jobIds.data.length === 0) return { error: "Tick at least one job.", nonce: Date.now() };
+  return attempt("access.give_jobs", async () => {
+    await withUser(viewer.id, async (tx) => {
+      for (const jobId of jobIds.data) {
+        await tx.query("select public.grant_job_access($1, $2::uuid[], true, '{}'::uuid[], null, null, null, false)", [jobId, [userId.data]]);
+      }
+    });
+    refresh();
+    const n = jobIds.data.length;
+    return { ok: true, message: `Given ${n} ${n === 1 ? "job" : "jobs"}. They'll see ${n === 1 ? "it" : "them"} next time they open the app.`, nonce: Date.now() };
+  });
+}

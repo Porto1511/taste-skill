@@ -251,6 +251,18 @@ test.describe("office workflows", () => {
     await expect(row).toHaveCount(0); // SOS no longer holds the job
   });
 
+  test("the administrator ticks jobs on a person's page; they see them straight away", async ({ page }) => {
+    await signIn(page, "damian.pendleton@msw.example");
+    await page.goto(`/office/people/${demoId("user:chris")}`);
+    await page.getByRole("checkbox", { name: /MSW-2611/ }).check();
+    await page.getByRole("button", { name: /Give 1 job/ }).click();
+    await expect(page.getByText(/Given 1 job/)).toBeVisible();
+    await signOut(page);
+    await signIn(page, "chris.dawson@msw.example");
+    await page.goto("/jobs");
+    await expect(page.getByText("MSW-2611").first()).toBeVisible();
+  });
+
   test("the administrator fixes a mistyped email; the person signs in with the new one and the same password", async ({ page }) => {
     await signIn(page, "damian.pendleton@msw.example");
     await page.goto(`/office/people/${demoId("user:luke")}`);
