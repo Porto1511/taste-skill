@@ -10,11 +10,21 @@ export interface SignaturePadHandle {
 }
 
 /** Finger/stylus/mouse signature capture on a transparent canvas. */
-export const SignaturePad = forwardRef<SignaturePadHandle, { onChange?: (hasInk: boolean) => void }>(function SignaturePad({ onChange }, ref) {
+export const SignaturePad = forwardRef<SignaturePadHandle, {
+  onChange?: (hasInk: boolean) => void;
+  /** A signature already drawn (kept when going back a step or coming back to the form). */
+  initial?: Blob | null;
+  /** Called with the signature as an image after each stroke, or null when cleared. */
+  onSigned?: (sig: Blob | null) => void;
+}>(function SignaturePad({ onChange, initial, onSigned }, ref) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const last = useRef<{ x: number; y: number } | null>(null);
   const [hasInk, setHasInk] = useState(false);
+  const initialRef = useRef(initial);
+  const onSignedRef = useRef(onSigned);
+  useEffect(() => { initialRef.current = initial; onSignedRef.current = onSigned; });
+  const emit = () => { const f = onSignedRef.current; if (f) canvas.current!.toBlob((b) => f(b), "image/png"); };
 
   useEffect(() => {
     const c = canvas.current!;
@@ -31,6 +41,17 @@ export const SignaturePad = forwardRef<SignaturePadHandle, { onChange?: (hasInk:
       ctx.lineWidth = 2.6;
       setHasInk(false);
       onChange?.(false);
+      if (initialRef.current) {
+        const img = new Image();
+        img.onload = () => {
+          const fit = Math.min(width / img.width, height / img.height, 1);
+          ctx.drawImage(img, (width - img.width * fit) / 2, (height - img.height * fit) / 2, img.width * fit, img.height * fit);
+          URL.revokeObjectURL(img.src);
+          setHasInk(true);
+          onChange?.(true);
+        };
+        img.src = URL.createObjectURL(initialRef.current);
+      }
     };
     resize();
     window.addEventListener("resize", resize);
@@ -49,6 +70,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, { onChange?: (hasInk:
       c.getContext("2d")!.clearRect(0, 0, c.width, c.height);
       setHasInk(false);
       onChange?.(false);
+      onSignedRef.current?.(null);
     },
     toBlob: () => new Promise((resolve) => canvas.current!.toBlob(resolve, "image/png")),
   }), [hasInk, onChange]);
@@ -82,14 +104,14 @@ export const SignaturePad = forwardRef<SignaturePadHandle, { onChange?: (hasInk:
           last.current = p;
           if (!hasInk) { setHasInk(true); onChange?.(true); }
         }}
-        onPointerUp={() => { drawing.current = false; last.current = null; }}
+        onPointerUp={() => { drawing.current = false; last.current = null; emit(); }}
         onPointerCancel={() => { drawing.current = false; last.current = null; }}
       />
       {!hasInk && <span className="pointer-events-none absolute inset-0 grid place-items-center text-[15px] font-medium text-subtle">Sign here</span>}
       <span className="pointer-events-none absolute inset-x-6 bottom-10 border-b border-ink/15" aria-hidden />
       {hasInk && (
         <button type="button" onClick={() => {
-          const c = canvas.current!; c.getContext("2d")!.clearRect(0, 0, c.width, c.height); setHasInk(false); onChange?.(false);
+          const c = canvas.current!; c.getContext("2d")!.clearRect(0, 0, c.width, c.height); setHasInk(false); onChange?.(false); onSigned?.(null);
         }} className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg bg-paper px-2.5 py-1.5 text-[13px] font-semibold">
           <ArrowCounterClockwise className="size-4" /> Clear
         </button>

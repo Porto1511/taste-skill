@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Camera, ImageSquare, X, WarningOctagon, TrendUp, Images, Clock, Door, Barricade, Package, FileMagnifyingGlass,
   FirstAidKit, DotsThree, Phone,
@@ -10,6 +10,8 @@ import { cn } from "@/lib/cn";
 import { compressImage as compress } from "@/lib/compress-image";
 import { telHref } from "@/lib/format";
 import { Alert, Field, Input, Select, Textarea } from "@/components/ui/form";
+import { useFormDraft } from "@/lib/form-draft";
+import { DraftNotice } from "@/components/handover/draft-notice";
 
 type Kind = "issue" | "progress" | "photo";
 type Photo = { key: string; file: Blob; name: string; preview: string; caption: string };
@@ -35,6 +37,9 @@ export function ReportForm({ jobId, jobName, initialKind, areas, defaultAreaId, 
   const [category, setCategory] = useState<string>("");
   const [priority, setPriority] = useState<"normal" | "high" | "urgent">("normal");
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [areaId, setAreaId] = useState(defaultAreaId ?? (areas.length === 1 ? areas[0].id : ""));
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +47,19 @@ export function ReportForm({ jobId, jobName, initialKind, areas, defaultAreaId, 
   const cameraRef = useRef<HTMLInputElement>(null);
   const libraryRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+
+  // Everything typed or photographed stays on the phone until it's sent.
+  type Draft = { kind: Kind; category: string; priority: "normal" | "high" | "urgent"; areaId: string; title: string; description: string; photos: { key: string; file: Blob; name: string; caption: string }[] };
+  const snapshot = useMemo<Draft>(() => ({ kind, category, priority, areaId, title, description, photos: photos.map(({ key, file, name, caption }) => ({ key, file, name, caption })) }), [kind, category, priority, areaId, title, description, photos]);
+  const draft = useFormDraft<Draft>(`report:${jobId}`, snapshot, (d) => {
+    setKind(d.kind); setCategory(d.category); setPriority(d.priority); setAreaId(d.areaId); setTitle(d.title); setDescription(d.description);
+    setPhotos(d.photos.map((x) => ({ ...x, preview: URL.createObjectURL(x.file) })));
+  });
+  function startAgain() {
+    void draft.discard();
+    photos.forEach((p) => URL.revokeObjectURL(p.preview));
+    setKind(initialKind); setCategory(""); setPriority("normal"); setAreaId(defaultAreaId ?? (areas.length === 1 ? areas[0].id : "")); setTitle(""); setDescription(""); setPhotos([]);
+  }
 
   useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.preview)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -101,6 +119,7 @@ export function ReportForm({ jobId, jobName, initialKind, areas, defaultAreaId, 
       let body: { href?: string; error?: string; fieldErrors?: Record<string, string> } = {};
       try { body = JSON.parse(xhr.responseText); } catch { /* ignore */ }
       if (xhr.status === 201 && body.href) {
+        void draft.discard();
         router.push(`${body.href}?sent=1`);
         router.refresh();
         return;
@@ -127,6 +146,7 @@ export function ReportForm({ jobId, jobName, initialKind, areas, defaultAreaId, 
 
   return (
     <form ref={formRef} onSubmit={submit} className="grid gap-6" noValidate>
+      <DraftNotice show={draft.restored} onStartAgain={startAgain} />
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-ink/[0.06] p-1" role="radiogroup" aria-label="Report type">
         {kinds.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" role="radio" aria-checked={kind === id} onClick={() => setKind(id)}
@@ -183,7 +203,7 @@ export function ReportForm({ jobId, jobName, initialKind, areas, defaultAreaId, 
       )}
 
       <Field label="Where?" htmlFor="areaId" hint={`On ${jobName}`}>
-        <Select id="areaId" name="areaId" defaultValue={defaultAreaId ?? (areas.length === 1 ? areas[0].id : "")}>
+        <Select id="areaId" name="areaId" value={areaId} onChange={(e) => setAreaId(e.target.value)}>
           <option value="">Whole job / not area-specific</option>
           {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </Select>
@@ -191,16 +211,16 @@ export function ReportForm({ jobId, jobName, initialKind, areas, defaultAreaId, 
 
       {kind === "issue" && (
         <Field label="Short title" htmlFor="title" error={fieldErrors.title} hint="e.g. “Barrier missing at grid C4”">
-          <Input id="title" name="title" maxLength={160} autoComplete="off" aria-invalid={Boolean(fieldErrors.title)} />
+          <Input id="title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} autoComplete="off" aria-invalid={Boolean(fieldErrors.title)} />
         </Field>
       )}
       {kind !== "issue" && (
         <Field label="Title" htmlFor="title" optional>
-          <Input id="title" name="title" maxLength={160} autoComplete="off" placeholder={kind === "progress" ? "e.g. Level 1 bays A1–D3 decked" : "e.g. Level 2 handover photos"} />
+          <Input id="title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} autoComplete="off" placeholder={kind === "progress" ? "e.g. Level 1 bays A1–D3 decked" : "e.g. Level 2 handover photos"} />
         </Field>
       )}
       <Field label={kind === "progress" ? "What's been done?" : "Details"} htmlFor="description" error={fieldErrors.description} optional={kind !== "progress"}>
-        <Textarea id="description" name="description" maxLength={4000} rows={4} aria-invalid={Boolean(fieldErrors.description)}
+        <Textarea id="description" name="description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={4000} rows={4} aria-invalid={Boolean(fieldErrors.description)}
           placeholder={kind === "issue" ? "What, where, and what you've done about it" : kind === "progress" ? "Bays completed, what's next, anything holding you up" : "Optional note"} />
       </Field>
 

@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useMemo, useState } from "react";
+import { useFormDraft, useFormSteps } from "@/lib/form-draft";
+import { DraftNotice } from "./draft-notice";
 import { Check, Plus, Trash, PenNib, HandArrowDown } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import { Alert, Field, Input, Textarea } from "@/components/ui/form";
@@ -22,7 +24,7 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
   jobId: string; week: string; me: { name: string; trade: string }; myHours: Partial<Record<DayId, number>>; defaultClient: Client;
 }) {
   const router = useRouter();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const { step, go } = useFormSteps<1 | 2 | 3>(1);
   const [weekCommencing, setWeek] = useState(week);
   const [workers, setWorkers] = useState<Worker[]>([{
     name: me.name, trade: me.trade,
@@ -39,12 +41,19 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [clientSig, setClientSig] = useState<Blob | null>(null);
+  const snapshot = useMemo(() => ({ step, weekCommencing, workers, description, materials, complete, client, mswPrint, mswSig, clientSig, confirmed }), [step, weekCommencing, workers, description, materials, complete, client, mswPrint, mswSig, clientSig, confirmed]);
+  const draft = useFormDraft(`daywork:${jobId}`, snapshot, (d) => {
+    setWeek(d.weekCommencing); setWorkers(d.workers); setDescription(d.description); setMaterials(d.materials); setComplete(d.complete);
+    setClient(d.client); setMswPrint(d.mswPrint); setMswSig(d.mswSig); setClientSig(d.clientSig); setConfirmed(d.confirmed);
+    if (d.step > 1) go(d.step);
+  });
   const mswPad = useRef<SignaturePadHandle>(null);
   const clientPad = useRef<SignaturePadHandle>(null);
 
   const filled = workers.filter((w) => !isBlank(w));
   const setWorker = (i: number, patch: Partial<Worker>) => setWorkers((all) => all.map((w, j) => (j === i ? { ...w, ...patch } : w)));
-  const goTo = (n: 1 | 2 | 3) => { setError(null); setStep(n); window.scrollTo({ top: 0 }); };
+  const goTo = (n: 1 | 2 | 3) => { setError(null); go(n); };
 
   function nextFromDetails() {
     if (!filled.length) return setError("Enter who worked and their hours.");
@@ -93,7 +102,7 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
       const res = await fetch("/api/dayworks", { method: "POST", body: fd });
       const body = await res.json().catch(() => ({}));
       if (res.status === 201 && body.href) {
-        router.push(`${body.href}?signed=1`);
+        await draft.discard(); router.push(`${body.href}?signed=1`);
         router.refresh();
         return;
       }
@@ -106,6 +115,7 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
 
   return (
     <div className="grid gap-5">
+      <DraftNotice show={draft.restored} onStartAgain={async () => { await draft.discard(); location.reload(); }} />
       <ol className="grid grid-cols-3 gap-1.5 text-[12.5px] font-semibold">
         {["Details", "MSW signs", "Client signs"].map((s, i) => (
           <li key={s} className={cn("flex items-center gap-1.5 rounded-xl px-2.5 py-2", step === i + 1 ? "bg-ink text-white" : "bg-ink/[0.06] text-muted")}>
@@ -180,7 +190,7 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
           <div>
             <PrintName id="mswname" label="Signed for MSW — print name" value={mswPrint} onChange={setMswPrint} />
             <p className="mb-2 mt-3 text-sm font-semibold">Signature</p>
-            <SignaturePad ref={mswPad} onChange={setMswInk} />
+            <SignaturePad ref={mswPad} onChange={setMswInk} initial={mswSig} onSigned={setMswSig} />
           </div>
           {error && <Alert>{error}</Alert>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
@@ -207,7 +217,7 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
           <div>
             <PrintName id="cname" label="Client — print name" value={client.name} onChange={(v) => setClient({ ...client, name: v })} />
             <p className="mb-2 mt-3 text-sm font-semibold">Signature</p>
-            <SignaturePad ref={clientPad} onChange={setClientInk} />
+            <SignaturePad ref={clientPad} onChange={setClientInk} initial={clientSig} onSigned={setClientSig} />
           </div>
           <label className="flex items-start gap-3 rounded-2xl border border-line bg-card p-4">
             <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-6 shrink-0 accent-ink" />

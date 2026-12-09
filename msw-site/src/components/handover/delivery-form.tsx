@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useMemo, useState } from "react";
+import { useFormDraft, useFormSteps } from "@/lib/form-draft";
+import { DraftNotice } from "./draft-notice";
 import { Check, Plus, Trash, PenNib, HandArrowDown } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import { Alert, Field, Input, Textarea } from "@/components/ui/form";
@@ -26,7 +28,7 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
     setJob({ jobId: known.id, number: known.job_number, name: known.name, address: known.address });
     setReceiver((r) => ({ ...r, name: r.name || known.site_contact_name || "", company: r.company || (known.main_contractor ?? "").replace(/ \(fictional\)$/, "") }));
   };
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const { step, go } = useFormSteps<1 | 2 | 3>(1);
   const [items, setItems] = useState<Item[]>([{ description: "", quantity: "" }]);
   const [deliveredBy, setDeliveredBy] = useState(me.name);
   const [vehicleReg, setVehicleReg] = useState("");
@@ -38,10 +40,17 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [receiverSig, setReceiverSig] = useState<Blob | null>(null);
+  const snapshot = useMemo(() => ({ step, job, items, deliveredBy, vehicleReg, notes, receiver, driverSig, receiverSig, confirmed }), [step, job, items, deliveredBy, vehicleReg, notes, receiver, driverSig, receiverSig, confirmed]);
+  const draft = useFormDraft(`delivery:${defaultJob.jobId ?? "new"}`, snapshot, (d) => {
+    setJob(d.job); setItems(d.items); setDeliveredBy(d.deliveredBy); setVehicleReg(d.vehicleReg); setNotes(d.notes);
+    setReceiver(d.receiver); setDriverSig(d.driverSig); setReceiverSig(d.receiverSig); setConfirmed(d.confirmed);
+    if (d.step > 1) go(d.step);
+  });
   const driverPad = useRef<SignaturePadHandle>(null);
   const receiverPad = useRef<SignaturePadHandle>(null);
   const filled = items.filter((i) => i.description.trim());
-  const goTo = (n: 1 | 2 | 3) => { setError(null); setStep(n); window.scrollTo({ top: 0 }); };
+  const goTo = (n: 1 | 2 | 3) => { setError(null); go(n); };
   const setItem = (i: number, patch: Partial<Item>) => setItems((all) => all.map((x, j) => (j === i ? { ...x, ...patch } : x)));
 
   async function submit() {
@@ -72,7 +81,7 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
     try {
       const res = await fetch("/api/deliveries", { method: "POST", body: fd });
       const body = await res.json().catch(() => ({}));
-      if (res.status === 201 && body.href) { router.push(`${body.href}?signed=1`); router.refresh(); return; }
+      if (res.status === 201 && body.href) { await draft.discard(); router.push(`${body.href}?signed=1`); router.refresh(); return; }
       setError(body.error ?? "The delivery note could not be saved.");
     } catch {
       setError("No connection — nothing has been saved yet. Move to better signal and tap Sign & submit again.");
@@ -95,6 +104,7 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
 
   return (
     <div className="grid gap-5">
+      <DraftNotice show={draft.restored} onStartAgain={async () => { await draft.discard(); location.reload(); }} />
       <ol className="grid grid-cols-3 gap-1.5 text-[12.5px] font-semibold">
         {["Delivery", "Driver signs", "Receiver signs"].map((s, i) => (
           <li key={s} className={cn("flex items-center gap-1.5 rounded-xl px-2.5 py-2", step === i + 1 ? "bg-ink text-white" : "bg-ink/[0.06] text-muted")}>
@@ -159,7 +169,7 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
       {step === 2 && (
         <>
           {summary}
-          <div><PrintName id="dname" label="Driver — print name" value={deliveredBy} onChange={setDeliveredBy} /><p className="mb-2 mt-3 text-sm font-semibold">Signature</p><SignaturePad ref={driverPad} onChange={setDriverInk} /></div>
+          <div><PrintName id="dname" label="Driver — print name" value={deliveredBy} onChange={setDeliveredBy} /><p className="mb-2 mt-3 text-sm font-semibold">Signature</p><SignaturePad ref={driverPad} onChange={setDriverInk} initial={driverSig} onSigned={setDriverSig} /></div>
           {error && <Alert>{error}</Alert>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <button type="button" onClick={() => goTo(1)} className="h-14 rounded-xl border border-line-strong bg-card px-5 font-semibold">Back</button>
@@ -186,7 +196,7 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
             <Field label="Company" htmlFor="rcomp"><Input id="rcomp" value={receiver.company} onChange={(e) => setReceiver({ ...receiver, company: e.target.value })} /></Field>
             <Field label="Email for your copy" htmlFor="rmail" optional><Input id="rmail" type="email" value={receiver.email} onChange={(e) => setReceiver({ ...receiver, email: e.target.value })} /></Field>
           </div>
-          <div><PrintName id="rname" label="Received by — print name" value={receiver.name} onChange={(v) => setReceiver({ ...receiver, name: v })} /><p className="mb-2 mt-3 text-sm font-semibold">Signature</p><SignaturePad ref={receiverPad} onChange={setReceiverInk} /></div>
+          <div><PrintName id="rname" label="Received by — print name" value={receiver.name} onChange={(v) => setReceiver({ ...receiver, name: v })} /><p className="mb-2 mt-3 text-sm font-semibold">Signature</p><SignaturePad ref={receiverPad} onChange={setReceiverInk} initial={receiverSig} onSigned={setReceiverSig} /></div>
           <label className="flex items-start gap-3 rounded-2xl border border-line bg-card p-4">
             <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-6 shrink-0 accent-ink" />
             <span className="text-[14px] leading-snug">{DELIVERY_DECLARATION}</span>

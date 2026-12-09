@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useFormDraft, useFormSteps } from "@/lib/form-draft";
+import { DraftNotice } from "./draft-notice";
 import { Camera, ImageSquare, X, Check, HandArrowDown, PenNib } from "@phosphor-icons/react";
 import { compressImage } from "@/lib/compress-image";
 import { cn } from "@/lib/cn";
@@ -19,7 +21,8 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
 }) {
   const router = useRouter();
   const today = londonToday();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [error, setError] = useState<string | null>(null);
+  const { step, go } = useFormSteps<1 | 2 | 3>(1);
   const [scopes, setScopes] = useState<string[]>([]);
   const [areaId, setAreaId] = useState(areas.length === 1 ? areas[0].id : "");
   const [details, setDetails] = useState<Record<string, Record<string, string>>>({});
@@ -33,7 +36,16 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
   const [clientInk, setClientInk] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [clientSig, setClientSig] = useState<Blob | null>(null);
+  const draftKey = `handover:${jobId}`;
+  const snapshot = useMemo(() => ({ step, scopes, areaId, details, days, week, photos: photos.map((p) => ({ key: p.key, blob: p.blob })),
+    client, mswPrint, mswSig, clientSig, confirmed }), [step, scopes, areaId, details, days, week, photos, client, mswPrint, mswSig, clientSig, confirmed]);
+  const draft = useFormDraft(draftKey, snapshot, (d) => {
+    setScopes(d.scopes); setAreaId(d.areaId); setDetails(d.details); setDays(d.days); setWeek(d.week);
+    setPhotos(d.photos.map((p) => ({ ...p, preview: URL.createObjectURL(p.blob) })));
+    setClient(d.client); setMswPrint(d.mswPrint); setMswSig(d.mswSig); setClientSig(d.clientSig); setConfirmed(d.confirmed);
+    if (d.step > 1) go(d.step);
+  });
   const mswPad = useRef<SignaturePadHandle>(null);
   const clientPad = useRef<SignaturePadHandle>(null);
   const camera = useRef<HTMLInputElement>(null);
@@ -67,8 +79,7 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
 
   function goTo(n: 1 | 2 | 3) {
     setError(null);
-    setStep(n);
-    window.scrollTo({ top: 0 });
+    go(n);
   }
 
   function nextFromWork() {
@@ -121,6 +132,7 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
       const res = await fetch("/api/handovers", { method: "POST", body: fd });
       const body = await res.json().catch(() => ({}));
       if (res.status === 201 && body.href) {
+        await draft.discard();
         router.push(`${body.href}?signed=1`);
         router.refresh();
         return;
@@ -136,6 +148,7 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
 
   return (
     <div className="grid gap-5">
+      <DraftNotice show={draft.restored} onStartAgain={async () => { await draft.discard(); location.reload(); }} />
       <ol className="grid grid-cols-3 gap-1.5 text-[12.5px] font-semibold">
         {steps.map((s, i) => (
           <li key={s} className={cn("flex items-center gap-1.5 rounded-xl px-2.5 py-2", step === i + 1 ? "bg-ink text-white" : "bg-ink/[0.06] text-muted")}>
@@ -253,7 +266,7 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
           <div>
             <PrintName id="mswname" label="Signed for MSW — print name" value={mswPrint} onChange={setMswPrint} />
             <p className="mb-2 mt-3 text-sm font-semibold">Signature</p>
-            <SignaturePad ref={mswPad} onChange={setMswInk} />
+            <SignaturePad ref={mswPad} onChange={setMswInk} initial={mswSig} onSigned={setMswSig} />
           </div>
           {error && <Alert>{error}</Alert>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
@@ -280,7 +293,7 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
           <div>
             <PrintName id="cname" label="Client — print name" value={client.name} onChange={(v) => setClient({ ...client, name: v })} />
             <p className="mb-2 mt-3 text-sm font-semibold">Signature</p>
-            <SignaturePad ref={clientPad} onChange={setClientInk} />
+            <SignaturePad ref={clientPad} onChange={setClientInk} initial={clientSig} onSigned={setClientSig} />
           </div>
           <label className="flex items-start gap-3 rounded-2xl border border-line bg-card p-4">
             <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-6 shrink-0 accent-ink" />

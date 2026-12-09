@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Camera, Images, Plus, Trash, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import { compressImage } from "@/lib/compress-image";
 import { Alert, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { buttonClass } from "@/components/ui/button";
+import { useFormDraft } from "@/lib/form-draft";
+import { DraftNotice } from "@/components/handover/draft-notice";
 import {
   ANSWERS, AREA_STATUS, BLOCKER_OWNERS, BLOCKER_SEVERITY, CHECKLIST, READY_OUTCOMES, VISIT_TYPES,
   type Answer, type VisitAction, type VisitArea, type VisitBlocker,
@@ -59,6 +61,24 @@ export function SiteVisitForm({ knownJobs, today, defaultJobId }: { knownJobs: K
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const camera = useRef<HTMLInputElement>(null);
+
+  // Everything entered stays on the phone until the visit is saved.
+  const snapshot = useMemo(() => ({
+    job, visitDate, visitType, met, areas, checklist, blockers, ready, outcome, actions, notes,
+    photos: photos.map(({ key, file, caption }) => ({ key, file, caption })),
+  }), [job, visitDate, visitType, met, areas, checklist, blockers, ready, outcome, actions, notes, photos]);
+  const draft = useFormDraft<typeof snapshot>(`site-visit:${defaultJobId ?? "new"}`, snapshot, (d) => {
+    setJob(d.job); setVisitDate(d.visitDate); setVisitType(d.visitType); setMet(d.met); setAreas(d.areas); setChecklist(d.checklist);
+    setBlockers(d.blockers); setReady(d.ready); setOutcome(d.outcome); setActions(d.actions); setNotes(d.notes);
+    setPhotos(d.photos.map((x) => ({ ...x, url: URL.createObjectURL(x.file) })));
+  });
+  function startAgain() {
+    void draft.discard();
+    setJob({ id: start?.id ?? null, number: start?.job_number ?? "", name: start?.name ?? "", address: start?.address ?? "" });
+    setVisitDate(today); setVisitType("pre_start"); setMet({ name: "", phone: "" });
+    setAreas((start?.areas ?? []).map((name) => ({ name, status: "not_ready", note: "", expected: "" })));
+    setChecklist({}); setBlockers([]); setPhotos([]); setReady(null); setOutcome({ conditions: "", proposedStart: "", men: "", plant: "" }); setActions([]); setNotes("");
+  }
   const gallery = useRef<HTMLInputElement>(null);
 
   const onJobNumber = (number: string) => {
@@ -115,11 +135,13 @@ export function SiteVisitForm({ knownJobs, today, defaultJobId }: { knownJobs: K
       const r = await fetch(`/api/site-visits/${body.id}/photos`, { method: "POST", body: pf }).catch(() => null);
       if (!r || r.status !== 201) failed++;
     }
+    await draft.discard();
     router.push(failed ? `${body.href}?photosFailed=${failed}` : body.href);
   }
 
   return (
     <div className="grid gap-4">
+      <DraftNotice show={draft.restored} onStartAgain={startAgain} />
       <Card title="Job & visit">
         <Field label="Job number" htmlFor="jobNumber" hint={job.id ? "Matched to a job we already have." : "A new job that isn't set up yet is fine."}>
           <Input id="jobNumber" value={job.number} onChange={(e) => onJobNumber(e.target.value)} list="visit-jobs" autoComplete="off" className="font-mono uppercase" maxLength={40} />

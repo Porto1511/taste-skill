@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useMemo, useState } from "react";
+import { useFormDraft, useFormSteps } from "@/lib/form-draft";
+import { DraftNotice } from "./draft-notice";
 import { Camera, Check, HandArrowDown, Images, PenNib, Plus, Trash, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import { compressImage } from "@/lib/compress-image";
@@ -19,7 +21,7 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
   jobId: string; areas: { id: string; name: string }[]; me: string; defaultClient: Client;
 }) {
   const router = useRouter();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const { step, go } = useFormSteps<1 | 2 | 3>(1);
   const [areaId, setAreaId] = useState("");
   const [description, setDescription] = useState("");
   const [requestedBy, setRequestedBy] = useState(defaultClient.name);
@@ -33,13 +35,21 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [clientSig, setClientSig] = useState<Blob | null>(null);
+  const snapshot = useMemo(() => ({ step, areaId, description, requestedBy, operatives, photos: photos.map((p) => ({ key: p.key, blob: p.blob, caption: p.caption })), client, opPrint, opSig, clientSig, confirmed }), [step, areaId, description, requestedBy, operatives, photos, client, opPrint, opSig, clientSig, confirmed]);
+  const draft = useFormDraft(`variation:${jobId}`, snapshot, (d) => {
+    setAreaId(d.areaId); setDescription(d.description); setRequestedBy(d.requestedBy); setOperatives(d.operatives);
+    setPhotos(d.photos.map((p) => ({ ...p, url: URL.createObjectURL(p.blob) })));
+    setClient(d.client); setOpPrint(d.opPrint); setOpSig(d.opSig); setClientSig(d.clientSig); setConfirmed(d.confirmed);
+    if (d.step > 1) go(d.step);
+  });
   const opPad = useRef<SignaturePadHandle>(null);
   const clientPad = useRef<SignaturePadHandle>(null);
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
 
   const names = operatives.map((n) => n.trim()).filter(Boolean);
-  const goTo = (n: 1 | 2 | 3) => { setError(null); setStep(n); window.scrollTo({ top: 0 }); };
+  const goTo = (n: 1 | 2 | 3) => { setError(null); go(n); };
 
   async function addPhotos(list: FileList | null) {
     if (!list) return;
@@ -85,7 +95,7 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
     try {
       const res = await fetch("/api/variations", { method: "POST", body: fd });
       const body = await res.json().catch(() => ({}));
-      if (res.status === 201 && body.href) { router.push(`${body.href}?signed=1`); router.refresh(); return; }
+      if (res.status === 201 && body.href) { await draft.discard(); router.push(`${body.href}?signed=1`); router.refresh(); return; }
       setError(res.status === 413 ? "Too much to send in one go — remove a photo or two and try again." : body.error ?? "The variation could not be saved.");
     } catch {
       setError("No connection — nothing has been saved yet. Move to better signal and tap Sign & submit again.");
@@ -110,6 +120,7 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
 
   return (
     <div className="grid gap-5">
+      <DraftNotice show={draft.restored} onStartAgain={async () => { await draft.discard(); location.reload(); }} />
       <ol className="grid grid-cols-3 gap-1.5 text-[12.5px] font-semibold">
         {["Details", "Operative signs", "Client signs"].map((s, i) => (
           <li key={s} className={cn("flex items-center gap-1.5 rounded-xl px-2.5 py-2", step === i + 1 ? "bg-ink text-white" : "bg-ink/[0.06] text-muted")}>
@@ -185,7 +196,7 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
           <div>
             <PrintName id="opname" label="Operative — print name" value={opPrint} onChange={setOpPrint} />
             <p className="mb-2 mt-3 text-sm font-semibold">Signature</p>
-            <SignaturePad ref={opPad} onChange={setOpInk} />
+            <SignaturePad ref={opPad} onChange={setOpInk} initial={opSig} onSigned={setOpSig} />
           </div>
           {error && <Alert>{error}</Alert>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
@@ -212,7 +223,7 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
           <div>
             <PrintName id="cname" label="Client — print name" value={client.name} onChange={(v) => setClient({ ...client, name: v })} />
             <p className="mb-2 mt-3 text-sm font-semibold">Signature</p>
-            <SignaturePad ref={clientPad} onChange={setClientInk} />
+            <SignaturePad ref={clientPad} onChange={setClientInk} initial={clientSig} onSigned={setClientSig} />
           </div>
           <label className="flex items-start gap-3 rounded-2xl border border-line bg-card p-4">
             <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-6 shrink-0 accent-ink" />
