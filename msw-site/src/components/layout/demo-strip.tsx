@@ -1,6 +1,8 @@
 import { config } from "@/server/config";
 import { BUILT_BY } from "@/lib/company";
 import { requestNow } from "@/lib/now";
+import { DEMO_VIEWS } from "@/server/demo-account";
+import { demoSignInAction } from "@/app/login/actions";
 
 // Shown only on the hosted showcase build, for the big reveal.
 const LINES = [
@@ -11,7 +13,27 @@ const LINES = [
   `Please direct all complaints to the hoist`,
 ];
 
-export function DemoStrip() {
+/** Demo account: says so on every page, with one-tap switching between what each person sees. */
+function DemoAccountStrip({ current }: { current?: "site" | "manager" | "office" }) {
+  return (
+    <aside aria-label="Demo account" className="mx-auto mt-3 flex w-fit max-w-[calc(100%-1.5rem)] flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-signal px-2 py-1.5 text-[13px] font-semibold text-ink shadow-[var(--shadow-card)] print:hidden">
+      <span className="px-2 uppercase tracking-[0.12em]">Demo account</span>
+      <span className="text-ink/60">See it as:</span>
+      {DEMO_VIEWS.map((v) => (
+        <form key={v.id} action={demoSignInAction}>
+          <input type="hidden" name="view" value={v.id} />
+          <button type="submit" aria-pressed={current === v.id}
+            className={current === v.id ? "min-h-9 rounded-xl bg-ink px-3 text-white" : "min-h-9 rounded-xl bg-white/70 px-3 hover:bg-white"}>
+            {v.label}
+          </button>
+        </form>
+      ))}
+    </aside>
+  );
+}
+
+export function DemoStrip({ current }: { current?: "site" | "manager" | "office" } = {}) {
+  if (config.demoAccount) return <DemoAccountStrip current={current} />;
   if (!config.isDemo) return null;
   const line = LINES[Math.floor(requestNow() / 864e5) % LINES.length]; // a new one each day
   return (

@@ -46,6 +46,10 @@ export const config = (() => {
     liveAdmin: { email: env("MSW_ADMIN_EMAIL"), name: env("MSW_ADMIN_NAME") ?? "Damian Pendleton", password: env("MSW_ADMIN_INITIAL_PASSWORD") },
     /** One-tap "Try it as someone else" sign-in (demo only; always off for real use). */
     quickSignIn: mode === "demo" && !live && env("MSW_QUICK_SIGNIN") !== "off",
+    /** Demo account for showing people round: "Demo account" strip, Site / Manager / Office buttons, and Next never blocks. */
+    demoAccount: mode === "demo" && !live && env("MSW_DEMO_ACCOUNT") === "1",
+    /** Optional code asked for once before the demo buttons work, so only the owner gets in. */
+    demoPasscode: env("MSW_DEMO_PASSCODE"),
     supabaseUrl,
     supabaseAnonKey,
     serviceRoleKey,

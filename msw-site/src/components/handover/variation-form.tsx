@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useMemo, useState } from "react";
+import { useWalkthrough } from "@/lib/walkthrough";
 import { useFormDraft, useFormSteps } from "@/lib/form-draft";
 import { DraftNotice } from "./draft-notice";
 import { Camera, Check, HandArrowDown, Images, PenNib, Plus, Trash, X } from "@phosphor-icons/react";
@@ -21,6 +22,7 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
   jobId: string; areas: { id: string; name: string }[]; me: string; defaultClient: Client;
 }) {
   const router = useRouter();
+  const walk = useWalkthrough(); // demo account: Next never blocks
   const { step, go } = useFormSteps<1 | 2 | 3>(1);
   const [areaId, setAreaId] = useState("");
   const [description, setDescription] = useState("");
@@ -62,6 +64,7 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
   }
 
   function nextFromDetails() {
+    if (walk) return goTo(2);
     if (description.trim().length < 3) return setError("Say what the client has asked for.");
     if (requestedBy.trim().length < 2) return setError("Who asked for it?");
     if (!names.length) return setError("Put the names of the lads doing it.");
@@ -70,6 +73,7 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
   }
 
   async function nextFromOperative() {
+    if (walk) return goTo(3);
     if (opPrint.trim().length < 2) return setError("Print your name.");
     if (!opPad.current || opPad.current.isEmpty()) return setError("Sign in the box.");
     setOpSig(await opPad.current.toBlob());
@@ -83,7 +87,8 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
     if (!clientPad.current || clientPad.current.isEmpty()) return setError("The client needs to sign in the box.");
     if (!confirmed) return setError("Tick the confirmation.");
     const sig = await clientPad.current.toBlob();
-    if (!sig || !opSig) return setError("A signature could not be captured. Please try again.");
+    if (!opSig) return setError("Go back a step and sign first.");
+    if (!sig) return setError("A signature could not be captured. Please try again.");
     const fd = new FormData();
     fd.set("jobId", jobId); fd.set("areaId", areaId); fd.set("description", description); fd.set("requestedBy", requestedBy);
     fd.set("operatives", JSON.stringify(names)); fd.set("operativeName", opPrint);
@@ -201,7 +206,7 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
           {error && <Alert>{error}</Alert>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <button type="button" onClick={() => goTo(1)} className="h-14 rounded-xl border border-line-strong bg-card px-5 font-semibold">Back</button>
-            <button type="button" onClick={nextFromOperative} disabled={!opInk} className="flex h-14 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)] disabled:opacity-40">
+            <button type="button" onClick={nextFromOperative} disabled={!walk && !opInk} className="flex h-14 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)] disabled:opacity-40">
               <HandArrowDown className="size-6" weight="bold" /> Next: client signs
             </button>
           </div>
@@ -232,7 +237,7 @@ export function VariationForm({ jobId, areas, me, defaultClient }: {
           {error && <Alert>{error}</Alert>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <button type="button" onClick={() => goTo(2)} className="h-14 rounded-xl border border-line-strong bg-card px-5 font-semibold">Back</button>
-            <button type="button" onClick={submit} disabled={busy || !clientInk || !confirmed} className="h-14 rounded-xl bg-ok text-[17px] font-bold text-white disabled:opacity-40">
+            <button type="button" onClick={submit} disabled={busy || (!walk && (!clientInk || !confirmed))} className="h-14 rounded-xl bg-ok text-[17px] font-bold text-white disabled:opacity-40">
               {busy ? "Saving…" : "Sign & submit"}
             </button>
           </div>

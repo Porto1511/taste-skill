@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useMemo, useState } from "react";
+import { useWalkthrough } from "@/lib/walkthrough";
 import { useFormDraft, useFormSteps } from "@/lib/form-draft";
 import { DraftNotice } from "./draft-notice";
 import { Check, Plus, Trash, PenNib, HandArrowDown } from "@phosphor-icons/react";
@@ -21,6 +22,7 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
   defaultJob: Job; knownJobs: KnownJob[]; me: { name: string }; defaultReceiver: Receiver;
 }) {
   const router = useRouter();
+  const walk = useWalkthrough(); // demo account: Next never blocks
   const [job, setJob] = useState<Job>(defaultJob);
   const onJobNumber = (number: string) => {
     const known = knownJobs.find((k) => k.job_number.toLowerCase() === number.trim().toLowerCase());
@@ -60,7 +62,8 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
     if (!receiverPad.current || receiverPad.current.isEmpty()) return setError("The receiver needs to sign in the box.");
     if (!confirmed) return setError("Tick the confirmation.");
     const sig = await receiverPad.current.toBlob();
-    if (!sig || !driverSig) return setError("A signature could not be captured. Please try again.");
+    if (!driverSig) return setError("Go back a step and get the driver to sign first.");
+    if (!sig) return setError("A signature could not be captured. Please try again.");
     const fd = new FormData();
     if (job.jobId) fd.set("jobId", job.jobId);
     fd.set("jobNumber", job.number);
@@ -155,6 +158,7 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
           </Field>
           {error && <Alert>{error}</Alert>}
           <button type="button" onClick={() => {
+            if (walk) return goTo(2);
             if (!job.number.trim()) return setError("Enter the job number.");
             if (job.address.trim().length < 3) return setError("Enter the delivery address.");
             if (!filled.length) return setError("Add what's been delivered.");
@@ -173,7 +177,8 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
           {error && <Alert>{error}</Alert>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <button type="button" onClick={() => goTo(1)} className="h-14 rounded-xl border border-line-strong bg-card px-5 font-semibold">Back</button>
-            <button type="button" disabled={!driverInk} onClick={async () => {
+            <button type="button" disabled={!walk && !driverInk} onClick={async () => {
+              if (walk) return goTo(3);
               if (deliveredBy.trim().length < 2) return setError("Print the driver's name.");
               if (!driverPad.current || driverPad.current.isEmpty()) return setError("Sign in the box.");
               setDriverSig(await driverPad.current.toBlob()); goTo(3);
@@ -204,7 +209,7 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
           {error && <Alert>{error}</Alert>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <button type="button" onClick={() => goTo(2)} className="h-14 rounded-xl border border-line-strong bg-card px-5 font-semibold">Back</button>
-            <button type="button" onClick={submit} disabled={busy || !receiverInk || !confirmed} className="h-14 rounded-xl bg-ok text-[17px] font-bold text-white disabled:opacity-40">
+            <button type="button" onClick={submit} disabled={busy || (!walk && (!receiverInk || !confirmed))} className="h-14 rounded-xl bg-ok text-[17px] font-bold text-white disabled:opacity-40">
               {busy ? "Saving…" : "Sign & submit"}
             </button>
           </div>

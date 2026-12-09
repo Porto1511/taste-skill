@@ -34,7 +34,7 @@ export default async function OfficeLayout({ children }: { children: React.React
         </aside>
       </div>
       <div className="min-w-0">
-        <div className="print:hidden"><DemoStrip /></div>
+        <div className="print:hidden"><DemoStrip current="office" /></div>
         <main className="mx-auto max-w-[1320px] px-4 pb-20 pt-4 sm:px-6 lg:px-10 lg:pt-6 print:max-w-none print:p-0">{children}</main>
       </div>
     </div>

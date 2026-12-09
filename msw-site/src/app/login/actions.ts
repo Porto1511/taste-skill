@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { config } from "@/server/config";
 import { signIn, signOut } from "@/server/auth/session";
-import { DEMO_PASSWORD } from "@/server/seed/demo-data";
+import { DEMO_PASSWORD, demoEmail, demoUsers } from "@/server/seed/demo-data";
+import { DEMO_VIEWS, demoUnlocked, unlockDemo } from "@/server/demo-account";
 import type { ActionState } from "@/lib/action-state";
 
 const schema = z.object({
@@ -36,7 +37,14 @@ export async function signInAction(_prev: ActionState, form: FormData): Promise<
 /** Demo mode only: one-tap sign-in for the listed demonstration accounts. */
 export async function demoSignInAction(form: FormData) {
   if (!config.quickSignIn) redirect("/login?error=" + encodeURIComponent("Quick sign-in is switched off. Use your email and password."));
-  const email = String(form.get("email") ?? "");
+  if (config.demoAccount && !(await demoUnlocked())) {
+    if (!(await unlockDemo(String(form.get("passcode") ?? "")))) redirect("/login?error=" + encodeURIComponent("That code isn't right."));
+  }
+  // Demo account: "Site lad", "Manager" or "Office".
+  const view = DEMO_VIEWS.find((v) => v.id === form.get("view"));
+  const viewUser = view && demoUsers.find((u) => u.key === view.key);
+  if (viewUser) await signOut();
+  const email = viewUser ? demoEmail(viewUser) : String(form.get("email") ?? "");
   if (!email.endsWith(".example")) throw new Error("Not a demo account");
   const result = await signIn(email, DEMO_PASSWORD);
   if (!result.ok) redirect(`/login?error=${encodeURIComponent(result.error)}`);

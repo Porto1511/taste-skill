@@ -3,6 +3,8 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/layout/sw-register";
+import { WalkthroughProvider } from "@/lib/walkthrough";
+import { config } from "@/server/config";
 
 export const metadata: Metadata = {
   title: { default: "MSW Site", template: "%s · MSW Site" },
@@ -22,7 +24,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-GB" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body className="min-h-[100dvh] antialiased">{children}<ServiceWorkerRegister /></body>
+      <body className="min-h-[100dvh] antialiased"><WalkthroughProvider on={config.demoAccount}>{children}</WalkthroughProvider><ServiceWorkerRegister /></body>
     </html>
   );
 }

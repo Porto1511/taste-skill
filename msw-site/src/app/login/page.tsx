@@ -10,6 +10,8 @@ import { ArrowRight, CaretDown, UsersThree } from "@phosphor-icons/react/dist/ss
 import { COMPANY } from "@/lib/company";
 import { telHref } from "@/lib/format";
 import { demoSignInAction } from "./actions";
+import { DEMO_VIEWS, demoUnlocked } from "@/server/demo-account";
+import { HardHat, Briefcase, Buildings } from "@phosphor-icons/react/dist/ssr";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -37,6 +39,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const viewer = await getViewer();
   if (viewer) redirect(homePathFor(viewer));
   const { next, error } = await searchParams;
+  const needCode = config.demoAccount && !(await demoUnlocked());
+  const viewIcons = { site: HardHat, manager: Briefcase, office: Buildings } as const;
+  const viewHints = { site: "What the lads see on their phone", manager: "A subcontractor's manager", office: "The MSW office" } as const;
 
   return (
     <main className="flex min-h-[100dvh] flex-col lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -55,6 +60,26 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <Logo tone="dark" />
             <h1 className="mt-7 text-[30px] font-semibold tracking-[-0.025em]">Sign in</h1>
             <p className="mt-1.5 text-[15px] text-muted">For MSW staff and approved subcontractors.</p>
+            {config.demoAccount && (
+              <form action={demoSignInAction} className="mt-7 grid gap-2.5">
+                <p className="w-fit rounded-lg bg-signal px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.12em] text-ink">Demo account</p>
+                {needCode && (
+                  <input name="passcode" type="password" inputMode="numeric" autoComplete="off" placeholder="Demo code" aria-label="Demo code"
+                    className="h-12 rounded-xl border border-line-strong bg-card px-4 text-[16px] focus:border-ink focus:outline-none" />
+                )}
+                {DEMO_VIEWS.map((v) => {
+                  const Icon = viewIcons[v.id];
+                  return (
+                    <button key={v.id} type="submit" name="view" value={v.id}
+                      className="flex min-h-16 items-center gap-3 rounded-2xl bg-ink px-4 text-left text-white transition-transform active:scale-[0.99]">
+                      <Icon className="size-7 shrink-0" weight="duotone" />
+                      <span className="min-w-0 flex-1"><span className="block text-[17px] font-bold">{v.label}</span><span className="block text-[13px] text-white/70">{viewHints[v.id]}</span></span>
+                      <ArrowRight className="size-5 shrink-0" weight="bold" />
+                    </button>
+                  );
+                })}
+              </form>
+            )}
             <div className="mt-7 grid gap-4">
               {error && <Alert>{error}</Alert>}
               <LoginForm next={next} />
@@ -64,7 +89,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </p>
             </div>
 
-            {config.quickSignIn && (
+            {config.quickSignIn && !needCode && (
               <details className="group mt-8 rounded-[1.25rem] bg-card ring-1 ring-line shadow-[var(--shadow-card)]">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-[14px] font-semibold text-ink">
                   <span className="flex items-center gap-2"><UsersThree className="size-5 text-muted" /> Try it as someone else</span>

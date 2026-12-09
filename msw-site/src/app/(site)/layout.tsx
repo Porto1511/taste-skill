@@ -20,7 +20,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </Link>
         </div>
       </header>
-      <DemoStrip />
+      <DemoStrip current={viewer.role === "manager" ? "manager" : viewer.role === "admin" || viewer.role === "office" ? "office" : "site"} />
       <main className="mx-auto max-w-2xl px-4 pt-5">{children}</main>
       <BottomNav unread={viewer.unreadNotifications} timesheet={viewer.keepsTimesheet} deliveries={viewer.isMswEmployee} company={viewer.isBoss} />
     </div>

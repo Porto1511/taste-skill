@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useMemo, useState } from "react";
+import { useWalkthrough } from "@/lib/walkthrough";
 import { useFormDraft, useFormSteps } from "@/lib/form-draft";
 import { DraftNotice } from "./draft-notice";
 import { Check, Plus, Trash, PenNib, HandArrowDown } from "@phosphor-icons/react";
@@ -24,6 +25,7 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
   jobId: string; week: string; me: { name: string; trade: string }; myHours: Partial<Record<DayId, number>>; defaultClient: Client;
 }) {
   const router = useRouter();
+  const walk = useWalkthrough(); // demo account: Next never blocks
   const { step, go } = useFormSteps<1 | 2 | 3>(1);
   const [weekCommencing, setWeek] = useState(week);
   const [workers, setWorkers] = useState<Worker[]>([{
@@ -56,6 +58,7 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
   const goTo = (n: 1 | 2 | 3) => { setError(null); go(n); };
 
   function nextFromDetails() {
+    if (walk) return goTo(2);
     if (!filled.length) return setError("Enter who worked and their hours.");
     if (filled.some((w) => w.name.trim().length < 2)) return setError("Enter the name for each person with hours.");
     const noHours = filled.find((w) => total(w) === 0);
@@ -68,6 +71,7 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
   }
 
   async function nextFromMsw() {
+    if (walk) return goTo(3);
     if (mswPrint.trim().length < 2) return setError("Print the name of the MSW person signing.");
     if (!mswPad.current || mswPad.current.isEmpty()) return setError("Sign in the box for MSW.");
     setMswSig(await mswPad.current.toBlob());
@@ -81,7 +85,8 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
     if (!clientPad.current || clientPad.current.isEmpty()) return setError("The client needs to sign in the box.");
     if (!confirmed) return setError("Tick the confirmation.");
     const sig = await clientPad.current.toBlob();
-    if (!sig || !mswSig) return setError("A signature could not be captured. Please try again.");
+    if (!mswSig) return setError("Go back a step and sign for MSW first.");
+    if (!sig) return setError("A signature could not be captured. Please try again.");
     const fd = new FormData();
     fd.set("jobId", jobId);
     fd.set("weekCommencing", weekCommencing);
@@ -195,7 +200,7 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
           {error && <Alert>{error}</Alert>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <button type="button" onClick={() => goTo(1)} className="h-14 rounded-xl border border-line-strong bg-card px-5 font-semibold">Back</button>
-            <button type="button" onClick={nextFromMsw} disabled={!mswInk} className="flex h-14 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)] disabled:opacity-40">
+            <button type="button" onClick={nextFromMsw} disabled={!walk && !mswInk} className="flex h-14 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)] disabled:opacity-40">
               <HandArrowDown className="size-6" weight="bold" /> Next: client signs
             </button>
           </div>
@@ -226,7 +231,7 @@ export function DayworkForm({ jobId, week, me, myHours, defaultClient }: {
           {error && <Alert>{error}</Alert>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <button type="button" onClick={() => goTo(2)} className="h-14 rounded-xl border border-line-strong bg-card px-5 font-semibold">Back</button>
-            <button type="button" onClick={submit} disabled={busy || !clientInk || !confirmed} className="h-14 rounded-xl bg-ok text-[17px] font-bold text-white disabled:opacity-40">
+            <button type="button" onClick={submit} disabled={busy || (!walk && (!clientInk || !confirmed))} className="h-14 rounded-xl bg-ok text-[17px] font-bold text-white disabled:opacity-40">
               {busy ? "Saving…" : "Sign & submit"}
             </button>
           </div>
