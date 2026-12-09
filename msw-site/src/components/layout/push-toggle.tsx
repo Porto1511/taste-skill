@@ -21,6 +21,15 @@ async function registration() {
 export function PushToggle({ publicKey, compact = false }: { publicKey: string | null; compact?: boolean }) {
   const [state, setState] = useState<State>("loading");
   const [error, setError] = useState<string | null>(null);
+  const [tested, setTested] = useState<string | null>(null);
+
+  async function sendTest() {
+    setError(null); setTested("Sending…");
+    const res = await fetch("/api/push/test", { method: "POST" }).catch(() => null);
+    const body = res ? await res.json().catch(() => ({})) : {};
+    if (!res || !res.ok) { setTested(null); return setError(body.error ?? "The test couldn't be sent."); }
+    setTested(body.sent ? "Sent — it should pop up in a few seconds." : "The server couldn't reach this device. Turn notifications off and on again.");
+  }
 
   useEffect(() => {
     (async () => {
@@ -60,7 +69,8 @@ export function PushToggle({ publicKey, compact = false }: { publicKey: string |
   }
 
   if (state === "loading") return null;
-  if (compact && state !== "off") return null;
+  // The prompt on the dashboard/jobs page: shown until it's on, including why it can't be (iPhone not installed, blocked).
+  if (compact && (state === "on" || state === "unsupported" || state === "busy")) return null;
   const msg: Partial<Record<State, string>> = {
     unsupported: "This browser can't show notifications. On a phone, use Chrome (Android) or Safari (iPhone).",
     "ios-install": "On iPhone, add MSW Site to your Home Screen first (Safari → Share → Add to Home Screen), open it from there, then come back here.",
@@ -72,6 +82,7 @@ export function PushToggle({ publicKey, compact = false }: { publicKey: string |
       {state === "on" ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="flex items-center gap-2 font-semibold text-ok"><BellRinging className="size-5" weight="fill" /> Notifications are on for this device</span>
+          <button type="button" onClick={sendTest} className={buttonClass("secondary", "sm")}>Send me a test</button>
           <button type="button" onClick={turnOff} className={buttonClass("ghost", "sm")}>Turn off</button>
         </div>
       ) : msg[state] ? (
@@ -82,6 +93,7 @@ export function PushToggle({ publicKey, compact = false }: { publicKey: string |
         </button>
       )}
       {!compact && <p className="text-[13px] text-muted">A ping on this phone or computer whenever there&apos;s something for you: issues, sign-offs, replies, jobs and more. Do it on each device you use.</p>}
+      {tested && <p className="text-[13px] font-medium text-ok" role="status">{tested}</p>}
       {error && <p className="text-[13px] font-medium text-danger" role="alert">{error}</p>}
     </div>
   );
