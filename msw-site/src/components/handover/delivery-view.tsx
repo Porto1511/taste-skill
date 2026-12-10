@@ -16,6 +16,17 @@ export function DeliveryView({ d }: { d: DeliveryDetail }) {
         {d.items.map((it, i) => <li key={i} className="flex justify-between gap-3 px-4 py-3 text-[14px]"><span>{it.description}</span><span className="tabular font-semibold">{it.quantity}</span></li>)}
       </ul>
       <p className="rounded-2xl border border-line bg-card p-4 text-[14px]">Delivered by <span className="font-semibold">{d.delivered_by}</span>{d.vehicle_reg ? ` · ${d.vehicle_reg}` : ""}</p>
+      {d.photos.length > 0 && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {d.photos.map((p, i) => (
+            <a key={p.id} href={`/api/files/delivery-photos/${p.id}`} target="_blank" rel="noopener noreferrer" className="block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/files/delivery-photos/${p.id}?thumb=1`} alt={p.caption ?? `Delivery photo ${i + 1}`} className="aspect-[4/3] w-full rounded-2xl object-cover ring-1 ring-line" loading="lazy" />
+              {p.caption && <span className="mt-1 block text-[12px] text-muted">{p.caption}</span>}
+            </a>
+          ))}
+        </div>
+      )}
       {d.notes && <p className="rounded-2xl bg-warn-soft p-4 text-[14px] text-[#6b3300]"><span className="font-semibold">Notes: </span>{d.notes}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-line bg-card p-4">

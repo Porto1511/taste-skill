@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
+import { PDFDocument } from "pdf-lib";
 import { BM, signIn, signOut } from "./helpers";
 import { demoId } from "../src/server/seed/demo-data";
 
@@ -123,6 +124,11 @@ test.describe("operative mobile experience", () => {
     await page.getByLabel("Item 1").fill("MD60 deck sheets");
     await page.getByLabel("Quantity 1").fill("40");
     await expect(page.getByLabel("Delivered by")).toHaveValue("Gareth Evans");
+    // Photos for proof, straight from the phone.
+    const shot = await sharp({ create: { width: 1600, height: 1200, channels: 3, background: "#8a8" } }).jpeg().toBuffer();
+    await page.getByLabel("Choose photos").setInputFiles([1, 2].map((n) => ({ name: `load-${n}.jpg`, mimeType: "image/jpeg", buffer: shot })));
+    await expect(page.locator("img[src^='blob:']")).toHaveCount(2);
+    await page.getByLabel("Caption for photo 1").fill("Sheets on the pallet");
     await page.getByRole("button", { name: /Next: driver signs/ }).click();
     await draw(page, 0);
     await page.getByRole("button", { name: /Next: receiver signs/ }).click();
@@ -136,6 +142,11 @@ test.describe("operative mobile experience", () => {
     await expect(page.getByText(/Delivered by Gareth Evans/)).toBeVisible();
     const pdf = await page.request.get(await page.getByRole("link", { name: /Open PDF/ }).getAttribute("href") as string);
     expect(pdf.headers()["content-type"]).toBe("application/pdf");
+    await expect(page.locator("img[src*='/api/files/delivery-photos/']")).toHaveCount(2);
+    await expect(page.getByText("Sheets on the pallet")).toBeVisible();
+    const thumb = await page.request.get(await page.locator("img[src*='/api/files/delivery-photos/']").first().getAttribute("src") as string);
+    expect(thumb.headers()["content-type"]).toBe("image/jpeg");
+    expect((await PDFDocument.load(await pdf.body())).getPageCount()).toBe(2); // the note, then a page of photos
   });
 
   test("a daywork sheet starts with four rows; spare rows are left blank", async ({ page }) => {

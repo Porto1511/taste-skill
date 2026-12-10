@@ -195,7 +195,14 @@ export const deliveryInput = z.object({
   receiverEmail: email,
 });
 
-export async function createDelivery(viewer: Viewer, input: z.infer<typeof deliveryInput>, signatures: { receiver: IncomingFile; driver: IncomingFile }) {
+export const MAX_DELIVERY_PHOTOS = 8;
+
+export async function createDelivery(
+  viewer: Viewer, input: z.infer<typeof deliveryInput>, signatures: { receiver: IncomingFile; driver: IncomingFile },
+  photos: { bytes: Buffer; caption: string | null }[] = [],
+) {
+  if (photos.length > MAX_DELIVERY_PHOTOS) throw new UserError(`Up to ${MAX_DELIVERY_PHOTOS} photos.`);
+  const processed = await Promise.all(photos.map(async (p, i) => ({ ...(await processPhoto(p.bytes, `Photo ${i + 1}`)), caption: p.caption })));
   const receiverSig = await processSignature(signatures.receiver.bytes, "receiver's");
   const driverSig = await processSignature(signatures.driver.bytes, "driver's");
   const store = getFileStore();
@@ -217,7 +224,15 @@ export async function createDelivery(viewer: Viewer, input: z.infer<typeof deliv
       track(receiverPath);
       await store.put(driverPath, driverSig, "image/png");
       track(driverPath);
-      log.info("delivery.signed", { deliveryId: id, jobId: saved.job_id, userId: viewer.id });
+      for (const ph of processed) {
+        const photoId = randomUUID();
+        const path = storagePaths.deliveryPhoto(id, photoId);
+        await store.put(path, ph.data, "image/jpeg");
+        track(path);
+        await tx.query("insert into delivery_photos (id, delivery_id, storage_path, caption, file_size, width, height) values ($1,$2,$3,$4,$5,$6,$7)",
+          [photoId, id, path, ph.caption, ph.data.length, ph.width, ph.height]);
+      }
+      log.info("delivery.signed", { deliveryId: id, jobId: saved.job_id, userId: viewer.id, photos: processed.length });
       return { id, jobId: saved.job_id };
     }),
   );

@@ -79,7 +79,7 @@ export async function servePhoto(viewerId: string, photoId: string, thumb: boole
 /** Handover photos and signatures (client / MSW), and daywork signatures: visible to whoever can see the record (RLS). */
 export async function serveHandoverFile(
   viewerId: string, id: string,
-  kind: "photo" | "signature" | "msw-signature" | "daywork-client" | "daywork-msw" | "delivery-receiver" | "delivery-driver"
+  kind: "photo" | "signature" | "msw-signature" | "daywork-client" | "daywork-msw" | "delivery-receiver" | "delivery-driver" | "delivery-photo"
     | "variation-client" | "variation-operative" | "variation-photo", thumb = false,
 ): Promise<Response> {
   if (!UUID.test(id)) return notFound();
@@ -94,12 +94,13 @@ export async function serveHandoverFile(
     "variation-client": "select client_signature_path as p from variations where id = $1",
     "variation-operative": "select operative_signature_path as p from variations where id = $1",
     "variation-photo": "select storage_path as p from variation_photos where id = $1",
+    "delivery-photo": "select storage_path as p from delivery_photos where id = $1",
   };
   const path = await withUser(viewerId, async (tx) => (await tx.query<{ p: string | null }>(sql[kind], [id])).rows[0]?.p);
   if (!path) return notFound();
   const data = await getFileStore().get(path);
   if (!data) return notFound();
-  const isPhoto = kind === "photo" || kind === "variation-photo";
+  const isPhoto = kind === "photo" || kind === "variation-photo" || kind === "delivery-photo";
   const body = isPhoto && thumb ? await makeThumbnail(data) : data;
   return new Response(new Uint8Array(body), {
     headers: { ...baseHeaders, "Content-Type": isPhoto ? "image/jpeg" : "image/png", "Content-Length": String(body.length) },

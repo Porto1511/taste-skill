@@ -96,6 +96,7 @@ test.describe("office workflows", () => {
     const pdf = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF");
     await signIn(page, "damian.pendleton@msw.example");
     await page.goto(`/office/jobs/${BM}/documents`);
+    await page.waitForLoadState("networkidle"); // the drop box only reacts once the page has fully loaded
     await page.getByLabel("Choose PDFs").setInputFiles([
       { name: "MSW-2611-DK-105_C01_Level 2 Deck Infill.pdf", mimeType: "application/pdf", buffer: pdf },
       { name: "MSW-2611-DK-101 C03.pdf", mimeType: "application/pdf", buffer: pdf },

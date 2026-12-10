@@ -288,7 +288,7 @@ export async function buildDayworkSheet(d: DayworkDetail, signatures: { client: 
   return Buffer.from(await pdf.save());
 }
 
-export async function buildDeliveryNote(d: DeliveryDetail, signatures: { receiver: Buffer; driver: Buffer }): Promise<Buffer> {
+export async function buildDeliveryNote(d: DeliveryDetail, signatures: { receiver: Buffer; driver: Buffer }, photos: Buffer[] = []): Promise<Buffer> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${d.job_number} delivery note — ${ukDate(d.signed_at)}`);
   pdf.setAuthor(COMPANY.name);
@@ -339,7 +339,22 @@ export async function buildDeliveryNote(d: DeliveryDetail, signatures: { receive
   txt(p, [d.receiver_position, d.receiver_company].filter(Boolean).join(", "), 566, y - 12, 7.5, f.reg, grey);
   y -= 28;
   txt(p, "Print Name", M, y, 10.5, f.reg); dots(M + 90, y - 2, 190); txt(p, d.delivered_by.toUpperCase(), M + 96, y + 1, 10.5, f.bold);
+  if (photos.length) txt(p, `${photos.length} photo${photos.length === 1 ? "" : "s"} of the delivery attached on the following page${photos.length > 4 ? "s" : ""}.`, M, y - 22, 9, f.reg, grey);
   footer(p, f, `Signed electronically on site via MSW Site, ${ukDateTime(d.signed_at)} (UK). Ref ${d.id.slice(0, 8)}. MSW copy and receiver copy are identical.`);
+  // Photos of what arrived, four to a page.
+  for (let i = 0; i < photos.length; i += 4) {
+    const pp = pdf.addPage([W, H]);
+    txt(pp, `${d.job_number} delivery — photos`, M, H - M, 12, f.bold);
+    const cellW = (W - 2 * M - 20) / 2, cellH = (H - 2 * M - 50) / 2;
+    for (let k = 0; k < 4 && i + k < photos.length; k++) {
+      const img = await pdf.embedJpg(photos[i + k]);
+      const s2 = Math.min(cellW / img.width, (cellH - 16) / img.height);
+      const cx = M + (k % 2) * (cellW + 20), cy = H - M - 30 - (Math.floor(k / 2) + 1) * cellH;
+      pp.drawImage(img, { x: cx, y: cy + 16, width: img.width * s2, height: img.height * s2 });
+      const cap = d.photos?.[i + k]?.caption;
+      txt(pp, clean(`Photo ${i + k + 1}${cap ? ` — ${cap}` : ""}`).slice(0, 90), cx, cy + 4, 8.5, f.reg, grey);
+    }
+  }
   return Buffer.from(await pdf.save());
 }
 

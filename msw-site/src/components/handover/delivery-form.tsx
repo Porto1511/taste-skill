@@ -5,12 +5,15 @@ import { useRef, useMemo, useState } from "react";
 import { useWalkthrough } from "@/lib/walkthrough";
 import { useFormDraft, useFormSteps } from "@/lib/form-draft";
 import { DraftNotice } from "./draft-notice";
-import { Check, Plus, Trash, PenNib, HandArrowDown } from "@phosphor-icons/react";
+import { Check, Plus, Trash, PenNib, HandArrowDown, Camera, Images, X } from "@phosphor-icons/react";
+import { compressImage } from "@/lib/compress-image";
 import { cn } from "@/lib/cn";
 import { Alert, Field, Input, Textarea } from "@/components/ui/form";
 import { PrintName, SignaturePad, type SignaturePadHandle } from "./signature-pad";
 
 type Item = { description: string; quantity: string };
+type Photo = { key: string; blob: Blob; url: string; caption: string };
+const MAX_PHOTOS = 8;
 type Receiver = { name: string; position: string; company: string; email: string };
 export const DELIVERY_DECLARATION = "I confirm the goods listed above have been received, subject to any notes recorded.";
 
@@ -43,16 +46,30 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receiverSig, setReceiverSig] = useState<Blob | null>(null);
-  const snapshot = useMemo(() => ({ step, job, items, deliveredBy, vehicleReg, notes, receiver, driverSig, receiverSig, confirmed }), [step, job, items, deliveredBy, vehicleReg, notes, receiver, driverSig, receiverSig, confirmed]);
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const camera = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
+  const snapshot = useMemo(() => ({ step, job, items, deliveredBy, vehicleReg, notes, receiver, driverSig, receiverSig, confirmed, photos: photos.map((p) => ({ key: p.key, blob: p.blob, caption: p.caption })) }), [step, job, items, deliveredBy, vehicleReg, notes, receiver, driverSig, receiverSig, confirmed, photos]);
   const draft = useFormDraft(`delivery:${defaultJob.jobId ?? "new"}`, snapshot, (d) => {
     setJob(d.job); setItems(d.items); setDeliveredBy(d.deliveredBy); setVehicleReg(d.vehicleReg); setNotes(d.notes);
     setReceiver(d.receiver); setDriverSig(d.driverSig); setReceiverSig(d.receiverSig); setConfirmed(d.confirmed);
+    setPhotos((d.photos ?? []).map((p) => ({ ...p, url: URL.createObjectURL(p.blob) })));
     if (d.step > 1) go(d.step);
   });
   const driverPad = useRef<SignaturePadHandle>(null);
   const receiverPad = useRef<SignaturePadHandle>(null);
   const filled = items.filter((i) => i.description.trim());
   const goTo = (n: 1 | 2 | 3) => { setError(null); go(n); };
+  // Photos are shrunk on the phone before they're sent.
+  async function addPhotos(list: FileList | null) {
+    if (!list) return;
+    const files = Array.from(list).slice(0, MAX_PHOTOS - photos.length);
+    const added = await Promise.all(files.map(async (f, i) => {
+      const blob = await compressImage(f);
+      return { key: `${Date.now()}-${i}`, blob, url: URL.createObjectURL(blob), caption: "" };
+    }));
+    setPhotos((p) => [...p, ...added]);
+  }
   const setItem = (i: number, patch: Partial<Item>) => setItems((all) => all.map((x, j) => (j === i ? { ...x, ...patch } : x)));
 
   async function submit() {
@@ -80,12 +97,13 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
     fd.set("confirmed", "1");
     fd.set("signature", sig, "receiver.png");
     fd.set("driverSignature", driverSig, "driver.png");
+    photos.forEach((p, i) => { fd.append("photos", p.blob, `photo-${i + 1}.jpg`); fd.append("captions", p.caption); });
     setBusy(true);
     try {
       const res = await fetch("/api/deliveries", { method: "POST", body: fd });
       const body = await res.json().catch(() => ({}));
       if (res.status === 201 && body.href) { await draft.discard(); router.push(`${body.href}?signed=1`); router.refresh(); return; }
-      setError(body.error ?? "The delivery note could not be saved.");
+      setError(res.status === 413 ? "Too much to send in one go — remove a photo or two and try again." : body.error ?? "The delivery note could not be saved.");
     } catch {
       setError("No connection — nothing has been saved yet. Move to better signal and tap Sign & submit again.");
     }
@@ -156,6 +174,24 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
           <Field label="Notes (shortages / damage)" htmlFor="notes" optional>
             <Textarea id="notes" rows={2} className="min-h-0" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />
           </Field>
+          <div className="grid gap-2">
+            <p className="text-sm font-semibold">Photos of the delivery <span className="font-normal text-muted">{photos.length}/{MAX_PHOTOS} · for proof</span></p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" disabled={photos.length >= MAX_PHOTOS} onClick={() => camera.current?.click()} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-ink text-[15px] font-semibold text-white disabled:opacity-40"><Camera className="size-5" weight="fill" /> Take photo</button>
+              <button type="button" disabled={photos.length >= MAX_PHOTOS} onClick={() => gallery.current?.click()} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-card text-[15px] font-semibold disabled:opacity-40"><Images className="size-5" /> From gallery</button>
+              <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Take a photo" onChange={(e) => { addPhotos(e.target.files); e.target.value = ""; }} />
+              <input ref={gallery} type="file" accept="image/*" multiple className="sr-only" aria-label="Choose photos" onChange={(e) => { addPhotos(e.target.files); e.target.value = ""; }} />
+            </div>
+            {photos.map((p, i) => (
+              <div key={p.key} className="grid grid-cols-[4rem_1fr_auto] items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.url} alt="" className="size-16 rounded-xl object-cover" />
+                <Input aria-label={`Caption for photo ${i + 1}`} placeholder={`Caption for photo ${i + 1} (optional)`} value={p.caption} maxLength={300}
+                  onChange={(e) => setPhotos((all) => all.map((x) => (x.key === p.key ? { ...x, caption: e.target.value } : x)))} />
+                <button type="button" onClick={() => setPhotos((all) => all.filter((x) => x.key !== p.key))} className="grid size-11 place-items-center rounded-xl text-danger" aria-label={`Remove photo ${i + 1}`}><X className="size-5" /></button>
+              </div>
+            ))}
+          </div>
           {error && <Alert>{error}</Alert>}
           <button type="button" onClick={() => {
             if (walk) return goTo(2);

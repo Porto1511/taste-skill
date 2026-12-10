@@ -91,6 +91,7 @@ export interface DeliverySummary {
 export interface DeliveryDetail extends DeliverySummary {
   items: { description: string; quantity: string }[]; notes: string | null;
   receiver_signature_path: string; driver_signature_path: string; site_address: string; postcode: string | null; main_contractor: string | null;
+  photos: { id: string; caption: string | null }[];
 }
 
 // Job number/name/address come from the delivery itself, so the MSW driver who raised it can
@@ -107,12 +108,16 @@ export async function listDeliveries(viewer: Viewer, jobId?: string) {
 }
 
 export async function getDelivery(viewer: Viewer, id: string): Promise<DeliveryDetail | null> {
-  return withUser(viewer.id, async (tx) =>
-    (await tx.query<DeliveryDetail>(
+  return withUser(viewer.id, async (tx) => {
+    const d = (await tx.query<Omit<DeliveryDetail, "photos">>(
       `select s.*, d.items, d.notes, d.receiver_signature_path, d.driver_signature_path, d.job_address as site_address, null::text as postcode, j.main_contractor
        from (${dlSummary} where d.id = $1) s join deliveries d on d.id = s.id left join jobs j on j.id = s.job_id`, [id],
-    )).rows[0] ?? null,
-  );
+    )).rows[0];
+    if (!d) return null;
+    const photos = (await tx.query<{ id: string; caption: string | null }>(
+      "select id, caption from delivery_photos where delivery_id = $1 order by created_at", [id])).rows;
+    return { ...d, photos };
+  });
 }
 
 export interface DeliveryJob { id: string; job_number: string; name: string; site_address: string; postcode: string | null; main_contractor: string | null; site_contact_name: string | null }
