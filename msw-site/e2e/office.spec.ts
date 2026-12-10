@@ -264,6 +264,20 @@ test.describe("office workflows", () => {
     await expect(page.getByText("MSW-2611").first()).toBeVisible();
   });
 
+  test("ticking a subcontractor's manager onto a job their company hasn't got gives them both the job (no 'already exists')", async ({ page }) => {
+    await signIn(page, "damian.pendleton@msw.example");
+    await page.goto(`/office/jobs/${demoId("job:wharf")}/access`);
+    await page.getByRole("button", { name: "Change who sees this job" }).click();
+    await expect(page.getByRole("group", { name: "Derby Decking", exact: true })).toHaveCount(0); // Derby Decking hasn't got this job
+    await page.getByRole("button", { name: "Derby Decking", exact: true }).click();
+    await page.getByRole("checkbox", { name: /Dave Clarke/ }).first().check();
+    await page.getByRole("button", { name: "All areas" }).click();
+    await page.getByRole("button", { name: /Give access to 1 person/ }).click();
+    await expect(page.getByText(/Access saved for 1 person/)).toBeVisible();
+    await expect(page.getByText("That record already exists")).toHaveCount(0);
+    await expect(page.getByRole("group", { name: "Derby Decking", exact: true })).toBeVisible(); // company now holds the job
+  });
+
   test("the administrator fixes a mistyped email; the person signs in with the new one and the same password", async ({ page }) => {
     await signIn(page, "damian.pendleton@msw.example");
     await page.goto(`/office/people/${demoId("user:luke")}`);
