@@ -7,6 +7,7 @@ import { ResponseForm } from "@/components/reports/response-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/form";
+import { ShareCopy } from "@/components/handover/share-copy";
 
 export const metadata: Metadata = { title: "Report" };
 
@@ -25,6 +26,7 @@ export default async function SiteReportPage({ params, searchParams }: {
       <PageHeader back={{ href: `/jobs/${jobId}`, label: data.job.name }} title={<span className="sr-only">Report</span>} />
       {sent && <Alert tone="ok" className="mb-4" title="Sent to the MSW office">You&apos;ll get a notification when they respond.</Alert>}
       <ReportThread data={data}>
+        <Card className="p-4"><ShareCopy url={`/api/reports/${reportId}/pdf`} fileName={`MSW_report_${data.job.job_number}_${data.report.created_at.slice(0, 10)}.pdf`} title={`MSW site report — ${data.job.job_number}: ${data.report.title}`} /></Card>
         {(isAuthor || viewer.isStaff) && (
           <Card className="p-4">
             <ResponseForm reportId={reportId} canSetStatus={viewer.isStaff} currentStatus={data.report.status} isIssue={data.report.kind === "issue"} />

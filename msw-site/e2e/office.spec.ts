@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PDFDocument } from "pdf-lib";
 import sharp from "sharp";
 import { BM, signIn, signOut } from "./helpers";
 import { demoId } from "../src/server/seed/demo-data";
@@ -43,7 +44,7 @@ test.describe("office workflows", () => {
     await page.goto(`/office/reports/${reportId}`);
     await page.getByLabel("Respond to site").fill("Engineer has fixed the hoist — carry on.");
     await page.getByLabel("Change status").selectOption("resolved");
-    await page.getByRole("button", { name: "Send" }).click();
+    await page.getByRole("button", { name: "Send", exact: true }).click();
     await expect(page.getByText("Response sent.")).toBeVisible();
     await signOut(page);
 
@@ -276,6 +277,27 @@ test.describe("office workflows", () => {
     await expect(page.getByText(/Access saved for 1 person/)).toBeVisible();
     await expect(page.getByText("That record already exists")).toHaveCount(0);
     await expect(page.getByRole("group", { name: "Derby Decking", exact: true })).toBeVisible(); // company now holds the job
+  });
+
+  test("a site report goes to the client as a branded PDF with its photos; only people who can see the report can get it", async ({ page }) => {
+    await signIn(page, "damian.pendleton@msw.example");
+    const id = demoId("report:bm-edge");
+    await page.goto(`/office/reports/${id}`);
+    await expect(page.getByRole("button", { name: /Send copy to client/ })).toBeVisible();
+    const href = await page.getByRole("link", { name: /Open PDF/ }).getAttribute("href") as string;
+    expect(href).toBe(`/api/reports/${id}/pdf`);
+    const res = await page.request.get(href);
+    expect(res.headers()["content-type"]).toBe("application/pdf");
+    const doc = await PDFDocument.load(await res.body());
+    expect(doc.getTitle()).toContain("Edge protection missing");
+    expect((await res.body()).length).toBeGreaterThan(20_000); // the photo is in it
+    // John wrote it, so he can send it too; Liam (another company) can't see it, so he can't get it.
+    await signOut(page);
+    await signIn(page, "john.smith@derbydecking.example");
+    expect((await page.request.get(href)).headers()["content-type"]).toBe("application/pdf");
+    await signOut(page);
+    await signIn(page, "liam.turner@sos.example");
+    expect((await page.request.get(href)).status()).toBe(404);
   });
 
   test("the administrator fixes a mistyped email; the person signs in with the new one and the same password", async ({ page }) => {

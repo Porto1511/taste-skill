@@ -3,6 +3,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFP
 import type { DayworkDetail, DeliveryDetail, HandoverDetail } from "../queries/handovers";
 import type { SiteVisitDetail } from "../queries/site-visits";
 import type { VariationDetail } from "../queries/variations";
+import type { ReportDetail } from "../queries/site";
 import { ANSWERS, AREA_STATUS, BLOCKER_OWNERS, BLOCKER_SEVERITY, CHECKLIST, READY_OUTCOMES, VISIT_TYPES, labelOf } from "@/lib/site-visit";
 import { COMPANY, MSW_LOGO_PATHS, MSW_LOGO_VIEWBOX } from "@/lib/company";
 import { DAYS, HANDOVER_TRADES, NOTES_FIELD, townFrom } from "@/lib/handover";
@@ -482,5 +483,80 @@ export async function buildVariationSheet(v: VariationDetail, signatures: { clie
       txt(pp, clean(`Photo ${i + k + 1}${cap ? ` — ${cap}` : ""}`).slice(0, 90), cx, cy + 4, 8.5, f.reg, grey);
     }
   }
+  return Buffer.from(await pdf.save());
+}
+
+
+const REPORT_KIND: Record<string, string> = { issue: "SITE ISSUE REPORT", progress: "PROGRESS REPORT", photo: "SITE PHOTO REPORT" };
+const CATEGORY: Record<string, string> = {
+  delay: "Delay", access: "Access problem", edge_protection: "Missing edge protection", materials: "Materials problem",
+  drawing_query: "Drawing query", safety: "Safety concern", other: "Other",
+};
+const STATUS: Record<string, string> = { open: "Open", in_progress: "In progress", resolved: "Resolved", closed: "Closed" };
+
+/**
+ * A site report to send to the client: what was reported, where, when and by whom,
+ * with its photos.  The office's own replies are left out (they're internal).
+ */
+export async function buildSiteReportPdf(
+  d: ReportDetail, job: { site_address: string | null; main_contractor: string | null }, photos: Buffer[],
+): Promise<Buffer> {
+  const r = d.report;
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(`${d.job.job_number} — ${r.title}`);
+  pdf.setAuthor(COMPANY.name);
+  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const fullW = W - 2 * M;
+  let p = pdf.addPage([W, H]);
+  letterhead(p, f);
+  let y = refTable(p, f, REPORT_KIND[r.kind] ?? "SITE REPORT", [
+    ["Our Ref No:", d.job.job_number], ["Contract Title", d.job.name], ["Site Address", job.site_address ?? ""],
+    ["Customer", job.main_contractor?.replace(/ \(fictional\)$/, "") ?? ""],
+  ]) - 12;
+  const footerText = `MSW site report, ${ukDateTime(r.created_at)} (UK). Ref ${r.id.slice(0, 8)}.`;
+  const ensure = (space: number) => {
+    if (y - space > 40) return;
+    footer(p, f, footerText);
+    p = pdf.addPage([W, H]);
+    y = H - M;
+  };
+  const facts: [string, string][] = [
+    ["Reported", `${ukDateTime(r.created_at)} by ${r.author_name}${r.author_company_name ? `, ${r.author_company_name}` : ""}`],
+    ["Where", r.area_name ?? "Whole job"],
+    ...(r.kind === "issue" ? [["Type of issue", CATEGORY[r.category ?? ""] ?? "—"], ["Priority", (r.priority ?? "normal").replace(/^./, (c) => c.toUpperCase())]] as [string, string][] : []),
+    ["Status", r.status ? STATUS[r.status] ?? r.status : "—"],
+  ];
+  for (const [label, value] of facts) {
+    box(p, M, y - 18, 140, 18); box(p, M + 140, y - 18, fullW - 140, 18);
+    txt(p, label, M + 6, y - 13, 9.5, f.reg);
+    txt(p, clean(value).slice(0, 120), M + 146, y - 13, 9.5, f.bold);
+    y -= 18;
+  }
+  y -= 22;
+  txt(p, clean(r.title).slice(0, 110), M, y, 13, f.bold);
+  y -= 20;
+  if (r.description) {
+    for (const ln of wrap(r.description, f.reg, 10, fullW)) { ensure(16); txt(p, ln, M, y, 10, f.reg); y -= 14; }
+    y -= 6;
+  }
+  if (photos.length) {
+    ensure(40);
+    y -= 6;
+    txt(p, `PHOTOS (${photos.length})`, M, y, 10.5, f.bold, red);
+    y -= 14;
+    const cellW = (fullW - 20) / 2, cellH = 210;
+    for (let i = 0; i < photos.length; i++) {
+      const col = i % 2;
+      if (col === 0) ensure(cellH + 24);
+      const img = await pdf.embedJpg(photos[i]);
+      const s = Math.min(cellW / img.width, cellH / img.height);
+      const x = M + col * (cellW + 20);
+      p.drawImage(img, { x, y: y - img.height * s, width: img.width * s, height: img.height * s });
+      const cap = d.photos[i]?.caption;
+      txt(p, clean(`Photo ${i + 1}${cap ? ` — ${cap}` : ""}`).slice(0, 90), x, y - cellH - 12, 8.5, f.reg, grey);
+      if (col === 1 || i === photos.length - 1) y -= cellH + 26;
+    }
+  }
+  footer(p, f, footerText);
   return Buffer.from(await pdf.save());
 }
