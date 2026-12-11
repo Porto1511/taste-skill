@@ -62,5 +62,6 @@ export async function flushPush(): Promise<number> {
     }
   }
   if (gone.length) await withSystem((tx) => tx.query("delete from public.push_subscriptions where id = any($1::uuid[])", [gone]));
+  if (batch.rows.length) log.info("push.flush", { alerts: batch.rows.length, devices: batch.subs.length, sent, gone: gone.length });
   return sent;
 }

@@ -8,11 +8,14 @@ import { PasswordForm } from "@/components/layout/password-form";
 import { labels } from "@/lib/format";
 import { signOutAction } from "@/app/login/actions";
 import { PushToggle } from "@/components/layout/push-toggle";
+import { AlertSettings } from "@/components/office/alert-settings";
+import { getAlertSettings } from "@/server/queries/alerts";
 
 export const metadata: Metadata = { title: "Account" };
 
 export default async function AccountPage() {
   const viewer = await requireViewer();
+  const alerts = await getAlertSettings(viewer);
   return (
     <div className="grid gap-6">
       <PageHeader title="Account" />
@@ -49,7 +52,7 @@ export default async function AccountPage() {
       </Link>
       <section>
         <SectionTitle>Notifications</SectionTitle>
-        <Card className="p-4"><PushToggle publicKey={config.vapid.publicKey ?? null} /></Card>
+        <Card className="grid gap-3 p-4"><PushToggle publicKey={config.vapid.publicKey ?? null} />{viewer.isStaff && <AlertSettings allJobs={alerts.all_jobs} devices={alerts.devices} lastWeek={alerts.last_week} />}</Card>
       </section>
       <section>
         <SectionTitle>Change password</SectionTitle>

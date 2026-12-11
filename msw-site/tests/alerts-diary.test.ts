@@ -62,6 +62,29 @@ describe("phone notifications", () => {
   });
 });
 
+describe("who gets office alerts", () => {
+  const recipients = async (job: string) =>
+    (await system(db)<{ id: string }>("select app.office_recipients($1, false) as id", [ids.job(job)])).map((r) => r.id);
+
+  it("the administrator hears about every job, even one someone else manages; office staff only their own", async () => {
+    const r = await recipients("northgate"); // Richard is the contracts manager here
+    expect(r).toContain(ids.user("claire"));   // admin: every job
+    expect(r).toContain(ids.user("richard"));  // the job's contracts manager
+    expect(r).not.toContain(ids.user("sam"));  // office, not his job
+  });
+
+  it("each office person chooses: every job, or only the jobs they manage", async () => {
+    await asUser(db, "sam").query("select public.set_my_alert_scope(true)");
+    expect(await recipients("northgate")).toContain(ids.user("sam"));
+    await asUser(db, "claire").query("select public.set_my_alert_scope(false)");
+    expect(await recipients("northgate")).not.toContain(ids.user("claire"));
+    // Nobody can change it for anyone else, and site people can't use it.
+    await asUser(db, "john").query("select public.set_my_alert_scope(true)");
+    expect((await system(db)<{ a: boolean | null }>("select alerts_all_jobs a from profiles where id = $1", [ids.user("john")]))[0].a).toBeNull();
+    await asUser(db, "claire").query("select public.set_my_alert_scope(true)");
+  });
+});
+
 describe("timesheet alert", () => {
   it("the administrator is told once when a lad's day comes in", async () => {
     const day = new Date().toISOString().slice(0, 10);

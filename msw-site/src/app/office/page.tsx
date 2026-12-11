@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Plus, Buildings, WarningCircle, Siren, ClockCounterClockwise, FileDashed, UsersThree, Bell, ClockClockwise, Receipt, CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { openNotificationAction } from "@/server/actions/notifications";
 import { PushToggle } from "@/components/layout/push-toggle";
+import { AlertSettings } from "@/components/office/alert-settings";
+import { getAlertSettings } from "@/server/queries/alerts";
 import { config } from "@/server/config";
 import { relativeTime } from "@/lib/format";
 import { requireStaff } from "@/server/auth/viewer";
@@ -20,6 +22,7 @@ const more = "text-sm font-semibold text-brand hover:underline";
 
 export default async function OfficeDashboard() {
   const viewer = await requireStaff();
+  const alerts = await getAlertSettings(viewer);
   const d = await getDashboard(viewer);
   const now = requestNow();
   const s = d.stats;
@@ -71,7 +74,10 @@ export default async function OfficeDashboard() {
             ) : <p className="px-4 py-6 text-center text-[14px] text-muted">You&apos;re all caught up — nothing new.</p>}
           </Card>
           <div className="grid content-start gap-3">
-            <PushToggle publicKey={config.vapid.publicKey ?? null} compact />
+            <Card className="grid gap-3 p-4">
+              <PushToggle publicKey={config.vapid.publicKey ?? null} />
+              <AlertSettings allJobs={alerts.all_jobs} devices={alerts.devices} lastWeek={alerts.last_week} />
+            </Card>
             {([
               ["Timesheets to approve", s.timesheets_waiting, "/office/timesheets", ClockClockwise, "days waiting"],
               ["Invoices to check", s.invoices_waiting, "/office/invoices", Receipt, "sent by subcontractors"],

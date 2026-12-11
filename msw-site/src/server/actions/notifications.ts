@@ -26,3 +26,11 @@ export async function openNotificationAction(f: FormData) {
   // Staff following an operative-style link go to the office equivalent.
   redirect(safe);
 }
+
+/** Office staff: alerts from every job, or only the jobs they're contracts manager on. */
+export async function setAlertScopeAction(f: FormData) {
+  const viewer = await requireViewer();
+  if (!viewer.isStaff) return;
+  await withUser(viewer.id, (tx) => tx.query("select public.set_my_alert_scope($1)", [str(f, "scope") === "all"]));
+  refresh();
+}
