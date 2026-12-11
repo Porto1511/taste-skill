@@ -300,6 +300,36 @@ test.describe("office workflows", () => {
     expect((await page.request.get(href)).status()).toBe(404);
   });
 
+  test("the diary and the weekly report are branded A4 upright PDFs; the weekly one has the diary then each report", async ({ page }) => {
+    await signIn(page, "john.smith@derbydecking.example");
+    await page.goto(`/jobs/${BM}/diary`);
+    await page.getByLabel("What was done today").fill("Decked bays A4 to A6 on Level 2. Edge protection back in at C4.");
+    await page.getByLabel("Who was on site").fill("John, Mark");
+    await page.getByRole("button", { name: /Save diary|Save changes/ }).click();
+    await expect(page.getByText("Weekly report (diary and site reports)")).toBeVisible();
+    await signOut(page);
+
+    await signIn(page, "damian.pendleton@msw.example");
+    await page.goto(`/office/jobs/${BM}/diary`);
+    await expect(page.getByText("Decked bays A4 to A6 on Level 2.")).toBeVisible();
+    const weekly = page.getByRole("link", { name: "Open PDF" }).first();
+    const href = (await weekly.getAttribute("href"))!;
+    expect(href).toContain("/weekly/pdf?week=");
+    const res = await page.request.get(href);
+    expect(res.headers()["content-type"]).toBe("application/pdf");
+    const doc = await PDFDocument.load(await res.body());
+    expect(doc.getTitle()).toContain("weekly report");
+    expect(doc.getPageCount()).toBeGreaterThan(1); // the diary page, then this week's reports
+    const { width, height } = doc.getPage(0).getSize();
+    expect(height).toBeGreaterThan(width); // upright
+    const diary = await PDFDocument.load(await (await page.request.get(`/api/jobs/${BM}/diary/pdf?days=7`)).body());
+    expect(diary.getTitle()).toContain("site diary");
+    expect(diary.getPage(0).getSize().height).toBeGreaterThan(diary.getPage(0).getSize().width);
+    await signOut(page);
+    await signIn(page, "liam.turner@sos.example");
+    expect((await page.request.get(`/api/jobs/${demoId("job:wharf")}/weekly/pdf`)).status()).toBe(404);
+  });
+
   test("the administrator fixes a mistyped email; the person signs in with the new one and the same password", async ({ page }) => {
     await signIn(page, "damian.pendleton@msw.example");
     await page.goto(`/office/people/${demoId("user:luke")}`);

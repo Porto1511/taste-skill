@@ -24,7 +24,7 @@ export default async function OfficeTimesheetsPage({ searchParams }: { searchPar
   const pending = filled.flatMap((p) => p.days.filter((d) => d.status !== "approved").map((d) => d.id));
   const pendingDays = new Set(filled.flatMap((p) => p.days.filter((d) => d.status !== "approved").map((d) => `${p.user_id}${d.work_date}`))).size;
   return (
-    <div className="max-w-5xl print:max-w-none">
+    <div className="print-landscape max-w-5xl print:max-w-none">
       <div className="print:hidden">
         <PageHeader title="Timesheets" description="MSW's own lads: every day of the week, where they were, their times and what they did. Hours only — no rates or pay."
           actions={<div className="flex flex-wrap gap-2"><PrintButton label="Print the week" />

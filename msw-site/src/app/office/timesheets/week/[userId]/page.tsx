@@ -27,7 +27,7 @@ export default async function TimesheetWeekPage({ params, searchParams }: { para
   const title = userId === "all" ? "Everyone's timesheets" : people[0].full_name;
   const base = `/office/timesheets/week/${userId}`;
   return (
-    <div className="max-w-5xl print:max-w-none">
+    <div className="print-landscape max-w-5xl print:max-w-none">
       <div className="print:hidden">
         <PageHeader back={{ href: `/office/timesheets?week=${monday}`, label: "Timesheets" }} title={title}
           description={`Week of ${formatShortDate(monday)} – ${formatShortDate(addDays(monday, 6))}`} actions={<PrintButton />} />

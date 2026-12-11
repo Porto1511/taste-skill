@@ -137,9 +137,12 @@
   .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 }
 
-/* Printing (e.g. a timesheet week for approval): landscape A4, plain white. */
+/* Printing: plain white.  No forced page size, so the print dialog's Portrait/Landscape
+   choice works; wide tables (timesheets, QS check) opt in to landscape with .print-landscape. */
+@page { margin: 12mm; }
+@page wide { size: A4 landscape; margin: 12mm; }
 @media print {
-  @page { size: A4 landscape; margin: 12mm; }
+  .print-landscape { page: wide; }
   html, body { background: #fff !important; }
   .break-after-page { break-after: page; }
 }

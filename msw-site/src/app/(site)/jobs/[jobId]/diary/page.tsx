@@ -8,6 +8,9 @@ import { londonToday } from "@/lib/week";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, SectionTitle } from "@/components/ui/card";
 import { DiaryForm } from "@/components/site/diary-form";
+import { DiaryPdf } from "@/components/office/diary-pdf";
+import { WeeklyPdf } from "@/components/office/weekly-pdf";
+import { recentMondays } from "@/lib/week";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Site diary" };
@@ -41,6 +44,14 @@ export default async function SiteDiaryPage({ params, searchParams }: { params: 
               </Link>
             ))}
           </div>
+        </section>
+      )}
+      {past.length > 0 && (
+        <section>
+          <SectionTitle>Send or print the diary</SectionTitle>
+          <Card className="p-4"><DiaryPdf jobId={jobId} jobNumber={data.job.job_number} /></Card>
+          <SectionTitle>Weekly report (diary and site reports)</SectionTitle>
+          <Card className="p-4"><WeeklyPdf jobId={jobId} jobNumber={data.job.job_number} weeks={recentMondays(8)} /></Card>
         </section>
       )}
     </div>

@@ -43,7 +43,7 @@ export default async function QsPage({ searchParams }: { searchParams: Promise<P
   };
 
   return (
-    <div className="grid gap-6 print:gap-4">
+    <div className="print-landscape grid gap-6 print:gap-4">
       {/* Printed copy: MSW letterhead, the job and the dates. */}
       <div className="hidden items-start justify-between border-b-2 border-black pb-3 print:flex">
         <div>

@@ -4,6 +4,7 @@ import type { DayworkDetail, DeliveryDetail, HandoverDetail } from "../queries/h
 import type { SiteVisitDetail } from "../queries/site-visits";
 import type { VariationDetail } from "../queries/variations";
 import type { ReportDetail } from "../queries/site";
+import type { DiaryEntry } from "../queries/diary";
 import { ANSWERS, AREA_STATUS, BLOCKER_OWNERS, BLOCKER_SEVERITY, CHECKLIST, READY_OUTCOMES, VISIT_TYPES, labelOf } from "@/lib/site-visit";
 import { COMPANY, MSW_LOGO_PATHS, MSW_LOGO_VIEWBOX } from "@/lib/company";
 import { DAYS, HANDOVER_TRADES, NOTES_FIELD, townFrom } from "@/lib/handover";
@@ -38,6 +39,17 @@ function wrap(text: string, font: PDFFont, size: number, max: number) {
 
 type Fonts = { reg: PDFFont; bold: PDFFont };
 
+/** Cut text to fit a width, with an ellipsis. */
+function fit(s: string, font: PDFFont, size: number, max: number) {
+  let t = clean(s);
+  if (font.widthOfTextAtSize(t, size) <= max) return t;
+  while (t && font.widthOfTextAtSize(`${t}...`, size) > max) t = t.slice(0, -1);
+  return `${t.trimEnd()}...`;
+}
+
+/** A4 portrait, for reports and the diary (read on screen and printed upright). */
+const PW = 595.28, PH = 841.89;
+
 function box(p: PDFPage, x: number, y: number, w: number, h: number) {
   p.drawRectangle({ x, y, width: w, height: h, borderColor: black, borderWidth: 0.9 });
 }
@@ -62,31 +74,33 @@ function tick(p: PDFPage, cx: number, cy: number) {
 }
 
 /** Logo + company details, top right (as on the paper forms). */
-function letterhead(p: PDFPage, f: Fonts) {
+function letterhead(p: PDFPage, f: Fonts, cx = 640) {
+  const H = p.getHeight();
   const v = MSW_LOGO_VIEWBOX;
   const logoW = 180;
   const scale = logoW / v.w;
-  const cx = 640;
   const x = cx - logoW / 2 - v.x * scale;
   const y = H - 36 + v.y * scale;
   for (const d of MSW_LOGO_PATHS) p.drawSvgPath(d, { x, y, scale, color: red });
   let ly = H - 36 - v.h * scale - 18;
-  for (const [line, size] of [[COMPANY.address, 9.5], [`Tel: ${COMPANY.phone}`, 9.5], [`Email: ${COMPANY.email}`, 8.5], [`Web: ${COMPANY.web}`, 8.5]] as const) {
+  const big = cx < 600 ? 8.5 : 9.5, small = cx < 600 ? 8 : 8.5; // smaller on an upright page
+  for (const [line, size] of [[COMPANY.address, big], [`Tel: ${COMPANY.phone}`, big], [`Email: ${COMPANY.email}`, small], [`Web: ${COMPANY.web}`, small]] as const) {
     centred(p, line, cx, ly, size, f.reg);
     ly -= size + 7;
   }
 }
 
 /** Our Ref No / Customer / Contract Title / Contract Town table. */
-function refTable(p: PDFPage, f: Fonts, title: string, rows: [string, string][]) {
-  centred(p, title, M + 190, H - 52, 15, f.bold);
-  const lw = 100, vw = 280, rh = 19;
+function refTable(p: PDFPage, f: Fonts, title: string, rows: [string, string][], lw = 100, vw = 280) {
+  const H = p.getHeight();
+  const rh = 19;
+  centred(p, title, M + (lw + vw) / 2, H - 52, 15, f.bold);
   let y = H - 78;
   for (const [label, value] of rows) {
     box(p, M, y - rh, lw, rh);
     box(p, M + lw, y - rh, vw, rh);
     centred(p, label, M + lw / 2, y - 13.5, 9.5, f.reg);
-    txt(p, value.slice(0, 60), M + lw + 6, y - 13.5, 9.5, f.bold);
+    txt(p, fit(value, f.bold, 9.5, vw - 10), M + lw + 6, y - 13.5, 9.5, f.bold);
     y -= rh;
   }
   return y;
@@ -506,19 +520,19 @@ export async function buildSiteReportPdf(
   pdf.setTitle(`${d.job.job_number} — ${r.title}`);
   pdf.setAuthor(COMPANY.name);
   const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
-  const fullW = W - 2 * M;
-  let p = pdf.addPage([W, H]);
-  letterhead(p, f);
+  const fullW = PW - 2 * M;
+  let p = pdf.addPage([PW, PH]);
+  letterhead(p, f, PW - M - 85);
   let y = refTable(p, f, REPORT_KIND[r.kind] ?? "SITE REPORT", [
     ["Our Ref No:", d.job.job_number], ["Contract Title", d.job.name], ["Site Address", job.site_address ?? ""],
     ["Customer", job.main_contractor?.replace(/ \(fictional\)$/, "") ?? ""],
-  ]) - 12;
+  ], 85, 210) - 16;
   const footerText = `MSW site report, ${ukDateTime(r.created_at)} (UK). Ref ${r.id.slice(0, 8)}.`;
   const ensure = (space: number) => {
     if (y - space > 40) return;
     footer(p, f, footerText);
-    p = pdf.addPage([W, H]);
-    y = H - M;
+    p = pdf.addPage([PW, PH]);
+    y = PH - M;
   };
   const facts: [string, string][] = [
     ["Reported", `${ukDateTime(r.created_at)} by ${r.author_name}${r.author_company_name ? `, ${r.author_company_name}` : ""}`],
@@ -527,14 +541,14 @@ export async function buildSiteReportPdf(
     ["Status", r.status ? STATUS[r.status] ?? r.status : "—"],
   ];
   for (const [label, value] of facts) {
-    box(p, M, y - 18, 140, 18); box(p, M + 140, y - 18, fullW - 140, 18);
+    box(p, M, y - 18, 110, 18); box(p, M + 110, y - 18, fullW - 110, 18);
     txt(p, label, M + 6, y - 13, 9.5, f.reg);
-    txt(p, clean(value).slice(0, 120), M + 146, y - 13, 9.5, f.bold);
+    txt(p, fit(value, f.bold, 9.5, fullW - 122), M + 116, y - 13, 9.5, f.bold);
     y -= 18;
   }
   y -= 22;
-  txt(p, clean(r.title).slice(0, 110), M, y, 13, f.bold);
-  y -= 20;
+  for (const ln of wrap(r.title, f.bold, 13, fullW)) { txt(p, ln, M, y, 13, f.bold); y -= 17; }
+  y -= 3;
   if (r.description) {
     for (const ln of wrap(r.description, f.reg, 10, fullW)) { ensure(16); txt(p, ln, M, y, 10, f.reg); y -= 14; }
     y -= 6;
@@ -544,19 +558,110 @@ export async function buildSiteReportPdf(
     y -= 6;
     txt(p, `PHOTOS (${photos.length})`, M, y, 10.5, f.bold, red);
     y -= 14;
-    const cellW = (fullW - 20) / 2, cellH = 210;
+    const cellW = (fullW - 16) / 2, cellH = 180;
     for (let i = 0; i < photos.length; i++) {
       const col = i % 2;
       if (col === 0) ensure(cellH + 24);
       const img = await pdf.embedJpg(photos[i]);
       const s = Math.min(cellW / img.width, cellH / img.height);
-      const x = M + col * (cellW + 20);
+      const x = M + col * (cellW + 16);
       p.drawImage(img, { x, y: y - img.height * s, width: img.width * s, height: img.height * s });
       const cap = d.photos[i]?.caption;
-      txt(p, clean(`Photo ${i + 1}${cap ? ` — ${cap}` : ""}`).slice(0, 90), x, y - cellH - 12, 8.5, f.reg, grey);
+      txt(p, clean(`Photo ${i + 1}${cap ? ` — ${cap}` : ""}`).slice(0, 60), x, y - cellH - 12, 8.5, f.reg, grey);
       if (col === 1 || i === photos.length - 1) y -= cellH + 26;
     }
   }
   footer(p, f, footerText);
   return Buffer.from(await pdf.save());
+}
+
+const longDay = (d: string) =>
+  new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+
+/** The site diary for a job (or part of it): one block per gang per day, newest first, MSW-branded, A4 portrait. */
+export async function buildDiaryPdf(
+  job: { job_number: string; name: string; site_address: string | null; main_contractor: string | null },
+  entries: DiaryEntry[], period: string,
+  opts: { heading?: string; reports?: { title: string; when: string; by: string }[] } = {},
+): Promise<PDFDocument> {
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(`${job.job_number} ${opts.heading ? "weekly report" : "site diary"} — ${period}`);
+  pdf.setAuthor(COMPANY.name);
+  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const fullW = PW - 2 * M;
+  let p = pdf.addPage([PW, PH]);
+  let pageNo = 1;
+  letterhead(p, f, PW - M - 85);
+  let y = refTable(p, f, opts.heading ?? "SITE DIARY", [
+    ["Our Ref No:", job.job_number], ["Contract Title", job.name], ["Site Address", job.site_address ?? ""],
+    ["Period", period],
+  ], 85, 210) - 22;
+  const foot = () => {
+    footer(p, f, `MSW ${opts.heading ? "weekly report" : "site diary"}, ${job.job_number}. Printed ${ukDateTime(new Date().toISOString())} (UK).`);
+    const t = `Page ${pageNo}`;
+    p.drawText(t, { x: PW - M - f.reg.widthOfTextAtSize(t, 7), y: 20, size: 7, font: f.reg, color: grey });
+  };
+  const newPage = () => {
+    foot();
+    p = pdf.addPage([PW, PH]);
+    pageNo++;
+    txt(p, `${job.job_number} ${job.name} - site diary (continued)`, M, PH - M, 9, f.reg, grey);
+    y = PH - M - 22;
+  };
+  const ensure = (space: number) => { if (y - space < 44) newPage(); };
+
+  if (opts.reports) {
+    txt(p, `SITE REPORTS THIS WEEK (${opts.reports.length})`, M, y, 10.5, f.bold, red);
+    y -= 16;
+    if (!opts.reports.length) { txt(p, "None.", M + 8, y, 10, f.reg, grey); y -= 14; }
+    for (const r of opts.reports) {
+      ensure(14);
+      txt(p, fit(r.title, f.bold, 10, fullW - 230), M + 8, y, 10, f.bold);
+      txt(p, fit(`${r.when}, ${r.by}`, f.reg, 9, 210), M + fullW - 210, y, 9, f.reg, grey);
+      y -= 14;
+    }
+    if (opts.reports.length) { txt(p, "Each report follows the diary, with its photos.", M + 8, y, 8.5, f.reg, grey); y -= 12; }
+    y -= 12;
+    ensure(40);
+    txt(p, "SITE DIARY", M, y, 10.5, f.bold, red);
+    y -= 18;
+  }
+  if (!entries.length) { txt(p, "No diary entries for this period.", M, y, 10.5, f.reg, grey); y -= 20; }
+  let lastDay = "";
+  for (const d of entries) {
+    const work = wrap(d.work_done, f.reg, 10, fullW - 16);
+    const extras: [string, string][] = [];
+    if (d.on_site) extras.push(["On site", d.on_site]);
+    if (d.held_up) extras.push(["Held up by", d.held_up]);
+    const extraLines = extras.map(([l, v]) => [l, wrap(v, f.reg, 9.5, fullW - 90)] as const);
+    const height = 24 + Math.min(work.length, 6) * 13 + extraLines.reduce((n, [, ls]) => n + Math.min(ls.length, 2) * 12 + 2, 0) + 22;
+    if (d.diary_date !== lastDay) {
+      ensure(26 + Math.min(height, 120));
+      // Day heading: a red bar with the date.
+      p.drawRectangle({ x: M, y: y - 20, width: fullW, height: 20, color: red });
+      p.drawText(clean(longDay(d.diary_date)), { x: M + 8, y: y - 14, size: 10.5, font: f.bold, color: rgb(1, 1, 1) });
+      y -= 30;
+      lastDay = d.diary_date;
+    } else ensure(Math.min(height, 120));
+
+    // The gang's entry.
+    txt(p, d.company_name, M + 8, y, 10, f.bold);
+    y -= 15;
+    for (const ln of work) { ensure(14); txt(p, ln, M + 8, y, 10, f.reg); y -= 13; }
+    for (const [label, ls] of extraLines) {
+      ensure(14);
+      txt(p, `${label}:`, M + 8, y, 9.5, f.bold);
+      ls.forEach((ln, i) => { if (i) { ensure(13); } txt(p, ln, M + 82, y, 9.5, f.reg); y -= 12; });
+      y -= 1;
+    }
+    y -= 2;
+    const by = `Written by ${d.created_by_name ?? "-"}${d.updated_by_name && d.updated_at !== d.created_at ? `, last changed by ${d.updated_by_name} ${ukDateTime(d.updated_at)}` : `, ${ukDateTime(d.created_at)}`}`;
+    ensure(12);
+    txt(p, fit(by, f.reg, 8, fullW - 16), M + 8, y, 8, f.reg, grey);
+    y -= 10;
+    p.drawLine({ start: { x: M, y }, end: { x: M + fullW, y }, thickness: 0.4, color: rgb(0.8, 0.8, 0.8) });
+    y -= 14;
+  }
+  foot();
+  return pdf;
 }
