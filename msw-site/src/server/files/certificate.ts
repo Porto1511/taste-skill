@@ -582,7 +582,7 @@ const longDay = (d: string) =>
 export async function buildDiaryPdf(
   job: { job_number: string; name: string; site_address: string | null; main_contractor: string | null },
   entries: DiaryEntry[], period: string,
-  opts: { heading?: string; reports?: { title: string; when: string; by: string }[] } = {},
+  opts: { heading?: string; reports?: { title: string; when: string; by: string }[]; talks?: { title: string; when: string; by: string; signed: number }[] } = {},
 ): Promise<PDFDocument> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${job.job_number} ${opts.heading ? "weekly report" : "site diary"} — ${period}`);
@@ -622,6 +622,19 @@ export async function buildDiaryPdf(
     }
     if (opts.reports.length) { txt(p, "Each report follows the diary, with its photos.", M + 8, y, 8.5, f.reg, grey); y -= 12; }
     y -= 12;
+    if (opts.talks) {
+      ensure(40);
+      txt(p, `TOOLBOX TALKS THIS WEEK (${opts.talks.length})`, M, y, 10.5, f.bold, red);
+      y -= 16;
+      if (!opts.talks.length) { txt(p, "None.", M + 8, y, 10, f.reg, grey); y -= 14; }
+      for (const t of opts.talks) {
+        ensure(14);
+        txt(p, fit(t.title, f.bold, 10, fullW - 230), M + 8, y, 10, f.bold);
+        txt(p, fit(`${t.when}, ${t.by}, ${t.signed} signed`, f.reg, 9, 210), M + fullW - 210, y, 9, f.reg, grey);
+        y -= 14;
+      }
+      y -= 12;
+    }
     ensure(40);
     txt(p, "SITE DIARY", M, y, 10.5, f.bold, red);
     y -= 18;
@@ -664,4 +677,118 @@ export async function buildDiaryPdf(
   }
   foot();
   return pdf;
+}
+
+/**
+ * A toolbox talk register: the talk exactly as it was signed, then everyone who
+ * signed it with their signature, and (for talks sent out) who hasn't yet.
+ * A4 upright, MSW-branded.
+ */
+export async function buildToolboxRegisterPdf(
+  d: {
+    session: { id: string; mode: "in_person" | "sent"; title: string; body: string; site_note: string | null; given_by_name: string | null; given_on: string; company_name: string | null; custom: boolean };
+    job: { job_number: string; name: string; site_address: string | null };
+    signatures: { id: string; name: string; company_name: string | null; signed_at: string }[];
+    people: { full_name: string; company_name: string; signed: boolean }[];
+  },
+  images: Map<string, Buffer>,
+): Promise<Buffer> {
+  const s = d.session;
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(`${d.job.job_number} toolbox talk — ${s.title}`);
+  pdf.setAuthor(COMPANY.name);
+  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const fullW = PW - 2 * M;
+  let p = pdf.addPage([PW, PH]);
+  let pageNo = 1;
+  letterhead(p, f, PW - M - 85);
+  let y = refTable(p, f, "TOOLBOX TALK", [
+    ["Our Ref No:", d.job.job_number], ["Contract Title", d.job.name], ["Site Address", d.job.site_address ?? ""],
+    ["Given", `${ukDate(s.given_on)} by ${s.given_by_name ?? "-"}`],
+  ], 85, 210) - 22;
+  const foot = () => {
+    footer(p, f, `MSW toolbox talk register, ${d.job.job_number}. ${s.mode === "sent" ? "Sent out; signed on each person's phone" : "Given in person; signed on site"}. Ref ${s.id.slice(0, 8)}.`);
+    const t = `Page ${pageNo}`;
+    p.drawText(t, { x: PW - M - f.reg.widthOfTextAtSize(t, 7), y: 20, size: 7, font: f.reg, color: grey });
+  };
+  const ensure = (space: number) => {
+    if (y - space >= 44) return;
+    foot();
+    p = pdf.addPage([PW, PH]);
+    pageNo++;
+    txt(p, `${d.job.job_number} toolbox talk - ${s.title}`, M, PH - M, 9, f.reg, grey);
+    y = PH - M - 22;
+  };
+
+  for (const ln of wrap(s.title, f.bold, 14, fullW)) { txt(p, ln, M, y, 14, f.bold); y -= 18; }
+  txt(p, [s.custom ? "Written on site" : "From the MSW toolbox talk list", s.company_name ? `For ${s.company_name}` : "For everyone on the job"].join(" · "), M, y, 8.5, f.reg, grey);
+  y -= 18;
+  if (s.site_note) {
+    const lines = wrap(s.site_note, f.reg, 9.5, fullW - 16);
+    const h = 20 + lines.length * 12;
+    ensure(h + 8);
+    p.drawRectangle({ x: M, y: y - h + 10, width: fullW, height: h, color: rgb(1, 0.96, 0.85), borderColor: rgb(0.85, 0.65, 0.2), borderWidth: 0.6 });
+    txt(p, "SITE NOTE", M + 8, y - 4, 8.5, f.bold, rgb(0.5, 0.3, 0));
+    y -= 18;
+    for (const ln of lines) { txt(p, ln, M + 8, y, 9.5, f.reg); y -= 12; }
+    y -= 12;
+  }
+  // The talk, as signed: "## " headings, "- " bullets, paragraphs.
+  for (const raw of s.body.split("\n")) {
+    const line = raw.trimEnd();
+    if (!line.trim()) { y -= 4; continue; }
+    if (line.startsWith("## ")) { ensure(30); y -= 4; txt(p, line.slice(3).toUpperCase(), M, y, 9.5, f.bold, red); y -= 14; continue; }
+    const bullet = /^\s*[-*•]\s+/.test(line);
+    const text = bullet ? line.replace(/^\s*[-*•]\s+/, "") : line;
+    const lines = wrap(text, f.reg, 10, fullW - (bullet ? 14 : 0));
+    lines.forEach((ln, i) => {
+      ensure(14);
+      if (bullet && i === 0) txt(p, "•", M + 2, y, 10, f.bold);
+      txt(p, ln, M + (bullet ? 14 : 0), y, 10, f.reg);
+      y -= 13;
+    });
+    y -= 2;
+  }
+
+  // Signed by.
+  y -= 10;
+  ensure(60);
+  txt(p, `SIGNED BY (${d.signatures.length})`, M, y, 10.5, f.bold, red);
+  y -= 8;
+  txt(p, "Each person below signed to say they have had this talk and understood it.", M, y - 8, 8.5, f.reg, grey);
+  y -= 22;
+  const cols = [M, M + 160, M + 290, M + 380];
+  const head = () => {
+    box(p, M, y - 18, fullW, 18);
+    for (const [i, h] of ["Name", "Company", "Signed", "Signature"].entries()) txt(p, h, cols[i] + 5, y - 13, 9, f.bold);
+    y -= 18;
+  };
+  head();
+  for (const sg of d.signatures) {
+    const rowH = 36;
+    if (y - rowH < 44) { ensure(rowH + 40); head(); }
+    box(p, M, y - rowH, fullW, rowH);
+    txt(p, fit(sg.name, f.bold, 9.5, 150), cols[0] + 5, y - 21, 9.5, f.bold);
+    txt(p, fit(sg.company_name ?? "-", f.reg, 9, 120), cols[1] + 5, y - 21, 9, f.reg);
+    txt(p, fit(ukDateTime(sg.signed_at), f.reg, 8.5, 86), cols[2] + 5, y - 21, 8.5, f.reg);
+    const img = images.get(sg.id);
+    if (img) {
+      const e = await pdf.embedPng(img);
+      const sc = Math.min((fullW - 390) / e.width, (rowH - 6) / e.height);
+      p.drawImage(e, { x: cols[3] + 5, y: y - rowH + 3, width: e.width * sc, height: e.height * sc });
+    }
+    y -= rowH;
+  }
+  if (!d.signatures.length) { txt(p, "Nobody has signed yet.", M + 5, y - 14, 9.5, f.reg, grey); y -= 20; }
+
+  const waiting = d.people.filter((x) => !x.signed);
+  if (s.mode === "sent" && waiting.length) {
+    y -= 16;
+    ensure(40);
+    txt(p, `NOT SIGNED YET (${waiting.length})`, M, y, 10.5, f.bold, red);
+    y -= 16;
+    for (const w of waiting) { ensure(14); txt(p, `${w.full_name} - ${w.company_name}`, M + 8, y, 9.5, f.reg); y -= 13; }
+  }
+  foot();
+  return Buffer.from(await pdf.save());
 }

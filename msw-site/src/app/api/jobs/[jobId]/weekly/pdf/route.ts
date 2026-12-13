@@ -6,6 +6,7 @@ import { notFound } from "@/server/files/serve";
 import { pdfResponse, siteReportPdf } from "@/server/files/report-pdfs";
 import { withUser } from "@/server/db";
 import { londonToday, mondayOf } from "@/lib/week";
+import { sessionsBetween } from "@/server/queries/toolbox";
 
 const ukDate = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 const addDays = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -32,9 +33,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ jobI
   if (!job) return notFound();
   const entries = (await listDiary(viewer, jobId, 1000)).filter((e) => e.diary_date >= mon && e.diary_date <= sun).reverse(); // Monday first
   const reports = (await Promise.all(reportIds.map((id) => siteReportPdf(viewer, id)))).filter((r) => r !== null);
+  const talks = await sessionsBetween(viewer, jobId, mon, sun);
+  const talkDay = (d: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
   const when = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/London" }).format(new Date(iso));
   const pack = await buildDiaryPdf(job, entries, `Week of ${ukDate(mon)} to ${ukDate(sun)}`, {
     heading: "WEEKLY SITE REPORT",
+    talks: talks.map((t) => ({ title: t.title, when: talkDay(t.given_on), by: t.given_by_name ?? "-", signed: t.signed })),
     reports: reports.map((r) => ({ title: r.detail.report.title, when: when(r.detail.report.created_at), by: r.detail.report.author_name })),
   });
   for (const r of reports) {

@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   Phone, NavigationArrow, WarningOctagon, Signature, Certificate, ArrowSquareOut, ShieldWarning, MapPin, UserCircle,
-  Buildings, CalendarBlank, TrendUp, Camera, CaretLeft, CaretRight, Timer, Truck, Swap, NotePencil,
+  Buildings, CalendarBlank, TrendUp, Camera, CaretLeft, CaretRight, Timer, Truck, Swap, NotePencil, ChalkboardTeacher,
 } from "@phosphor-icons/react/dist/ssr";
+import { listJobSessions, talksToSign } from "@/server/queries/toolbox";
+import { londonToday, mondayOf } from "@/lib/week";
 import { requireViewer } from "@/server/auth/viewer";
 import { getSiteJob } from "@/server/queries/site";
 import { listDayworks, listDeliveries, listHandovers } from "@/server/queries/handovers";
@@ -63,7 +65,8 @@ export default async function SiteJobPage({ params }: Props) {
   if (!/^[0-9a-f-]{36}$/i.test(jobId)) notFound();
   const data = await getSiteJob(viewer, jobId);
   if (!data) notFound(); // not allocated, or not live: indistinguishable from "does not exist"
-  const [handovers, dayworks, deliveries, variations] = await Promise.all([listHandovers(viewer, jobId), listDayworks(viewer, jobId), listDeliveries(viewer, jobId), listVariations(viewer, jobId)]);
+  const [handovers, dayworks, deliveries, variations, talks, toSign] = await Promise.all([listHandovers(viewer, jobId), listDayworks(viewer, jobId), listDeliveries(viewer, jobId), listVariations(viewer, jobId), listJobSessions(viewer, jobId, 20), talksToSign(viewer, jobId)]);
+  const talkThisWeek = talks.some((t) => t.given_on >= mondayOf(londonToday()));
 
   const { job, assignment, areas, office, documents, reports, photos } = data;
   const now = requestNow();
@@ -109,6 +112,17 @@ export default async function SiteJobPage({ params }: Props) {
         <Tile href={`/jobs/${job.id}/report?kind=issue`} icon={<WarningOctagon weight="fill" />} label="Report issue" tone="signal" />
         <Tile href={`/jobs/${job.id}/handover`} icon={<Signature weight="bold" />} label="Handover" sub="Sign off" />
       </div>
+
+      <Link href={`/jobs/${job.id}/toolbox`} className={cn("mt-3 flex items-center gap-3 rounded-2xl px-4 py-3", toSign.length ? "border border-signal/60 bg-signal-soft" : "border border-line bg-card shadow-[var(--shadow-card)]")}>
+        <ChalkboardTeacher className={cn("size-6 shrink-0", toSign.length ? "text-signal-ink" : "text-ink")} weight="duotone" />
+        <span className="min-w-0 flex-1 text-[14px] font-semibold">
+          Toolbox talks
+          <span className={cn("block text-[12px] font-medium", toSign.length ? "text-[#6b3a00]" : talkThisWeek ? "text-ok" : "text-danger")}>
+            {toSign.length ? `${toSign.length} to sign` : talkThisWeek ? "Done this week" : "None yet this week"}
+          </span>
+        </span>
+        <CaretRight className="size-5 shrink-0 text-muted" />
+      </Link>
 
       {job.induction_url && (
         <a href={job.induction_url} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center gap-3 rounded-2xl border border-signal/60 bg-signal-soft px-4 py-3">
