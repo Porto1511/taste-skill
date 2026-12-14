@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+/*
+  MSW Site design tokens.
+  Neutrals: warm "concrete" stone scale, used consistently.
+  One accent: hi-vis signal amber (fills with ink text; text uses signal-ink).
+  Status colours are semantic only.
+*/
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Frosted glass over a soft light field. Text stays near-black for daylight. */
+  --color-ink: #0d0f12;
+  --color-ink-2: #1a1d22;
+  --color-ink-3: #2a2e35;
+  --color-paper: rgb(15 23 42 / 0.035);
+  --color-card: rgb(255 255 255 / 0.74);
+  --color-line: rgb(15 23 42 / 0.08);
+  --color-line-strong: rgb(15 23 42 / 0.16);
+  --color-muted: #464b54;
+  --color-subtle: #5d636e;
+
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+
+  /* MSW red: brand, primary actions, current location. */
+  --color-brand: #d31112;
+  --color-brand-2: #b30e10;
+  --color-brand-soft: #fdecec;
+
+  /* Hi-vis amber: things that must be seen on site (warnings, new drawings). */
+  --color-signal: #ffb81c;
+  --color-signal-soft: #fff3d1;
+  --color-signal-ink: #8a4b00;
+
+  --color-ok: #15703a;
+  --color-ok-soft: #e3f4e8;
+  --color-warn: #a24d00;
+  --color-warn-soft: #fff0dc;
+  --color-danger: #b42318;
+  --color-danger-soft: #fde8e6;
+  --color-info: #175cd3;
+  --color-info-soft: #e5efff;
+
+  --radius-card: 1.5rem;
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(15 23 42 / 0.04), 0 18px 40px -24px rgb(15 23 42 / 0.28);
+  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 4px rgb(15 23 42 / 0.05), 0 28px 60px -28px rgb(15 23 42 / 0.4);
+  --ease-out-soft: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0; }
+    to { background-position: 400px 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: #eef0f4;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  /* The light behind the glass: fixed, so it never repaints on scroll. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(42rem 32rem at 100% -10%, rgb(211 17 18 / 0.13), transparent 60%),
+      radial-gradient(36rem 30rem at -10% 110%, rgb(255 184 28 / 0.14), transparent 60%),
+      radial-gradient(48rem 36rem at 50% 45%, rgb(120 150 190 / 0.16), transparent 70%),
+      linear-gradient(180deg, #f5f6f9 0%, #eceef3 100%);
+  }
+  ::selection { background: var(--color-brand-soft); }
+  h1, h2, h3 { letter-spacing: -0.015em; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .skeleton {
+    background: linear-gradient(90deg, rgb(15 23 42 / 0.05) 0%, rgb(15 23 42 / 0.02) 40%, rgb(15 23 42 / 0.05) 80%);
+    background-size: 800px 100%;
+    animation: var(--animate-shimmer);
+    border-radius: 8px;
+  }
+  .stagger > * { animation: var(--animate-rise); }
+  .stagger > *:nth-child(2) { animation-delay: 40ms; }
+  .stagger > *:nth-child(3) { animation-delay: 80ms; }
+  .stagger > *:nth-child(4) { animation-delay: 120ms; }
+  .stagger > *:nth-child(5) { animation-delay: 160ms; }
+  .stagger > *:nth-child(n + 6) { animation-delay: 200ms; }
+  /* Grid columns shrink to the screen instead of growing to their widest line (stops pages spilling sideways on phones). */
+  .grid > * { min-width: 0; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  /* Dark glass: menus, headers, hero panels. */
+  .glass-dark {
+    background: linear-gradient(160deg, rgb(28 31 37 / 0.92), rgb(10 11 14 / 0.94));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 30px 60px -30px rgb(0 0 0 / 0.55);
+    border: 1px solid rgb(255 255 255 / 0.06);
+  }
+  /* Light glass for floating bars (blur only on fixed/sticky elements). */
+  .glass-bar {
+    background: rgb(255 255 255 / 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 0 0 1px rgb(15 23 42 / 0.06), 0 16px 40px -20px rgb(15 23 42 / 0.35);
+  }
+  .glass-bar-dark {
+    background: rgb(13 15 18 / 0.78);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 16px 40px -20px rgb(0 0 0 / 0.5);
+  }
+  /* Glow orb used behind dark glass. */
+  .orb { position: absolute; border-radius: 9999px; filter: blur(60px); pointer-events: none; }
+  .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+
+/* Printing: plain white.  No forced page size, so the print dialog's Portrait/Landscape
+   choice works; wide tables (timesheets, QS check) opt in to landscape with .print-landscape. */
+@page { margin: 12mm; }
+@page wide { size: A4 landscape; margin: 12mm; }
+@media print {
+  .print-landscape { page: wide; }
+  html, body { background: #fff !important; }
+  .break-after-page { break-after: page; }
+}
