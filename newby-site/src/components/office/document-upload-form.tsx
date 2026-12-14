@@ -38,7 +38,7 @@ export function DocumentUploadForm({ jobId, areas, documentId, suggestedRevision
         <>
           <div className="grid gap-4 sm:grid-cols-[140px_1fr]">
             <Field label="Type" htmlFor="kind"><Select id="kind" name="kind" defaultValue={defaultKind}><option value="drawing">Drawing</option><option value="rams">RAMS</option></Select></Field>
-            <Field label="Document number" htmlFor="docNumber" error={errs.docNumber}><Input id="docNumber" name="docNumber" className="font-mono" placeholder="MSW-2611-DK-105" required /></Field>
+            <Field label="Document number" htmlFor="docNumber" error={errs.docNumber}><Input id="docNumber" name="docNumber" className="font-mono" placeholder="Newby-2611-DK-105" required /></Field>
           </div>
           <Field label="Title" htmlFor="title" error={errs.title}><Input id="title" name="title" placeholder="Level 5 Metal Deck Layout" required /></Field>
           <Field label="Description" htmlFor="description" optional><Textarea id="description" name="description" rows={2} className="min-h-0" /></Field>

@@ -1,5 +1,5 @@
 /**
- * Subcontractor invoices are the only money in the app: the MSW office and the
+ * Subcontractor invoices are the only money in the app: the Newby office and the
  * boss of the company that sent it see one.  Nobody else — not that company's
  * own lads, not another company.
  */
@@ -42,7 +42,7 @@ describe("subcontractor invoices", () => {
     expect(await sees("mark")).toBe(0);
     expect(await sees("sarah")).toBe(0); // another company's boss
     expect(await sees("liam")).toBe(0);
-    expect(await sees("gareth")).toBe(0); // an MSW lad
+    expect(await sees("gareth")).toBe(0); // an Newby lad
     expect((await serveInvoice(ids.user("dave"), invoiceId, false)).status).toBe(200);
     expect((await serveInvoice(ids.user("pete"), invoiceId, false)).status).toBe(200);
     expect((await serveInvoice(ids.user("john"), invoiceId, false)).status).toBe(404);
@@ -79,6 +79,6 @@ describe("subcontractor invoices", () => {
     [row] = await system(db)<{ amount: string; status: string }>("select amount::text, status::text from subcontractor_invoices where id = $1", [invoiceId]);
     expect(row).toEqual({ amount: "4250.50", status: "query" });
     const told = await asUser(db, "dave").query<{ title: string }>("select title from notifications where kind = 'invoice.checked'");
-    expect(told.map((t) => t.title)).toContain("Invoice DD-1001: MSW have a query");
+    expect(told.map((t) => t.title)).toContain("Invoice DD-1001: Newby have a query");
   });
 });

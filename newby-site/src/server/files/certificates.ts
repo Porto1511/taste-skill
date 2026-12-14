@@ -8,7 +8,7 @@ import type { Viewer } from "../auth/viewer";
 import { assertPdf, safeFileName } from "./validate";
 
 /**
- * Company certificate library (e.g. net certs). MSW office can file certs for
+ * Company certificate library (e.g. net certs). Newby office can file certs for
  * any company; anyone else only for their own company — enforced by RLS.
  */
 export async function uploadCertificate(viewer: Viewer, companyId: string, title: string, file: { name: string; bytes: Buffer }) {

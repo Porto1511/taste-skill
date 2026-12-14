@@ -43,7 +43,7 @@ export const config = (() => {
     isDemo: mode === "demo",
     /** Real use: never seed demo data; on first start, wipe the demo and create just the administrator. */
     live,
-    liveAdmin: { email: env("MSW_ADMIN_EMAIL"), name: env("MSW_ADMIN_NAME") ?? "Damian Pendleton", password: env("MSW_ADMIN_INITIAL_PASSWORD") },
+    liveAdmin: { email: env("MSW_ADMIN_EMAIL"), name: env("MSW_ADMIN_NAME") ?? "Billy Newby", password: env("MSW_ADMIN_INITIAL_PASSWORD") },
     /** One-tap "Try it as someone else" sign-in (demo only; always off for real use). */
     quickSignIn: mode === "demo" && !live && env("MSW_QUICK_SIGNIN") !== "off",
     /** Demo account for showing people round: "Demo account" strip, Site / Manager / Office buttons, and Next never blocks. */
@@ -64,7 +64,7 @@ export const config = (() => {
     forceSecureCookies: env("MSW_SECURE_COOKIES") === "1",
     /** Phone notifications (Web Push). The private key is a secret; the public one is given to browsers. */
     // Only offered to browsers once both keys are set, so nobody switches on something that can't send.
-    vapid: { publicKey: env("MSW_VAPID_PRIVATE_KEY") ? env("MSW_VAPID_PUBLIC_KEY") : undefined, privateKey: env("MSW_VAPID_PRIVATE_KEY"), subject: env("MSW_VAPID_SUBJECT") ?? "mailto:damian.pendleton@mswukltd.com" },
+    vapid: { publicKey: env("MSW_VAPID_PRIVATE_KEY") ? env("MSW_VAPID_PUBLIC_KEY") : undefined, privateKey: env("MSW_VAPID_PRIVATE_KEY"), subject: env("MSW_VAPID_SUBJECT") ?? "mailto:billy@newbydeckingservices.com" },
     maxPdfBytes: 50 * 1024 * 1024,
     maxPhotoBytes: 15 * 1024 * 1024,
     maxPhotosPerReport: 8,

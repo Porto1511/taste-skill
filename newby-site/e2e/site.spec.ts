@@ -21,16 +21,16 @@ test.describe("operative mobile experience", () => {
 
     await cards.first().click();
     await expect(page.getByText("Your area")).toBeVisible();
-    await expect(page.getByRole("link", { name: /MSW-2611-DK-101/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /MSW-2611-DK-102/ })).toBeVisible();
-    await expect(page.getByText("MSW-2611-DK-103")).toHaveCount(0);
-    await expect(page.getByText("MSW-2611-SN-201")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Newby-2611-DK-101/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Newby-2611-DK-102/ })).toBeVisible();
+    await expect(page.getByText("Newby-2611-DK-103")).toHaveCount(0);
+    await expect(page.getByText("Newby-2611-SN-201")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /Call site/ })).toHaveAttribute("href", "tel:+447700900201");
 
     // Filter chips narrow the drawing list to one floor.
     await page.getByRole("group", { name: /Filter drawings/ }).getByRole("button", { name: "Level 2" }).click();
-    await expect(page.getByRole("link", { name: /MSW-2611-DK-101/ })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /MSW-2611-DK-102/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Newby-2611-DK-101/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Newby-2611-DK-102/ })).toBeVisible();
   });
 
   test("the PDF viewer renders the current approved revision", async ({ page }) => {
@@ -54,8 +54,8 @@ test.describe("operative mobile experience", () => {
     const photo = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#999" } }).jpeg().toBuffer();
     await page.locator('input[type="file"][multiple]').setInputFiles({ name: "site.jpg", mimeType: "image/jpeg", buffer: photo });
     await expect(page.getByPlaceholder("Caption for photo 1 (optional)")).toBeVisible();
-    await page.getByRole("button", { name: "Send to MSW office" }).click();
-    await expect(page.getByText("Sent to the MSW office")).toBeVisible();
+    await page.getByRole("button", { name: "Send to Newby office" }).click();
+    await expect(page.getByText("Sent to the Newby office")).toBeVisible();
     await expect(page.getByRole("heading", { name: "E2E: dented sheets in bundle 12" })).toBeVisible();
     await expect(page.locator('img[src^="/api/files/photos/"]')).toHaveCount(1);
   });
@@ -88,7 +88,7 @@ test.describe("operative mobile experience", () => {
     expect(anon.status()).toBe(404);
   });
 
-  test("John hands over Level 1 nets: certificate fields, MSW signs, client signs, both copies", async ({ page }) => {
+  test("John hands over Level 1 nets: certificate fields, Newby signs, client signs, both copies", async ({ page }) => {
     await signIn(page, "john.smith@derbydecking.example");
     await page.goto(`/jobs/${BM}`);
     await page.getByRole("link", { name: /Handover/ }).first().click();
@@ -97,7 +97,7 @@ test.describe("operative mobile experience", () => {
     await expect(page.getByLabel("Gridlines / Level")).toHaveValue("Level 1");
     await page.getByLabel("Serial numbers of nets used").fill("N1 4471, N2 4472");
     await expect(page.getByText("Openings and voids")).toHaveCount(0);
-    await page.getByRole("button", { name: /Next: MSW signs/ }).click();
+    await page.getByRole("button", { name: /Next: Newby signs/ }).click();
     await draw(page, 0);
     await page.getByRole("button", { name: /Next: client signs/ }).click();
     await expect(page.getByText("Hand the phone to the client")).toBeVisible();
@@ -105,7 +105,7 @@ test.describe("operative mobile experience", () => {
     await draw(page, 0);
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Sign & submit" }).click();
-    await expect(page.getByText(/Signed — the MSW copy is saved/)).toBeVisible();
+    await expect(page.getByText(/Signed — the Newby copy is saved/)).toBeVisible();
     await expect(page.getByAltText(/Signature of Martin Doyle/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Send copy to client" })).toBeVisible();
     const href = await page.getByRole("link", { name: /Open PDF/ }).getAttribute("href");
@@ -117,10 +117,10 @@ test.describe("operative mobile experience", () => {
   });
 
   test("Gareth records a delivery and the receiver signs for it", async ({ page }) => {
-    await signIn(page, "gareth.evans@msw.example");
+    await signIn(page, "gareth.evans@newby.example");
     await page.goto(`/jobs/${BM}#reports`);
     await page.getByRole("link", { name: "Delivery note" }).click();
-    await expect(page.getByText("MSW-2611").first()).toBeVisible();
+    await expect(page.getByText("Newby-2611").first()).toBeVisible();
     await page.getByLabel("Item 1").fill("MD60 deck sheets");
     await page.getByLabel("Quantity 1").fill("40");
     await expect(page.getByLabel("Delivered by")).toHaveValue("Gareth Evans");
@@ -137,7 +137,7 @@ test.describe("operative mobile experience", () => {
     await draw(page, 0);
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Sign & submit" }).click();
-    await expect(page.getByText(/Signed — the MSW copy is saved/)).toBeVisible();
+    await expect(page.getByText(/Signed — the Newby copy is saved/)).toBeVisible();
     await expect(page.getByText("MD60 deck sheets")).toBeVisible();
     await expect(page.getByText(/Delivered by Gareth Evans/)).toBeVisible();
     const pdf = await page.request.get(await page.getByRole("link", { name: /Open PDF/ }).getAttribute("href") as string);
@@ -156,12 +156,12 @@ test.describe("operative mobile experience", () => {
     await expect(page.getByLabel("Name 1")).toHaveValue("John Smith");
     await page.getByLabel("Person 1 hours Tuesday").or(page.getByLabel("John Smith hours Tuesday")).fill("3");
     await page.getByLabel("Name 2").fill("Mark Jones");
-    await page.getByRole("button", { name: /Next: MSW signs/ }).click();
+    await page.getByRole("button", { name: /Next: Newby signs/ }).click();
     await expect(page.getByText("Enter the hours for Mark Jones, or clear their name.")).toBeVisible();
     await page.getByLabel("Mark Jones hours Tuesday").fill("3");
     await page.getByLabel(/What.s it for/).fill("Waiting for the crane");
     await page.getByRole("button", { name: "yes", exact: true }).click();
-    await page.getByRole("button", { name: /Next: MSW signs/ }).click();
+    await page.getByRole("button", { name: /Next: Newby signs/ }).click();
     await draw(page, 0);
     await page.getByRole("button", { name: /Next: client signs/ }).click();
     await expect(page.getByText("Hand the phone to the client")).toBeVisible();
@@ -169,16 +169,16 @@ test.describe("operative mobile experience", () => {
     await draw(page, 0);
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Sign & submit" }).click();
-    await expect(page.getByText(/Signed — the MSW copy is saved/)).toBeVisible();
+    await expect(page.getByText(/Signed — the Newby copy is saved/)).toBeVisible();
     await expect(page.getByText("Mark Jones")).toBeVisible();
   });
 
-  test("deliveries are for MSW's own lads: job typed in from the Deliveries button; subcontractors don't get them", async ({ page }) => {
-    await signIn(page, "chris.dawson@msw.example"); // MSW, not allocated to the British Museum job
+  test("deliveries are for Newby's own lads: job typed in from the Deliveries button; subcontractors don't get them", async ({ page }) => {
+    await signIn(page, "chris.dawson@newby.example"); // Newby, not allocated to the British Museum job
     await page.getByRole("link", { name: "Deliveries" }).click();
     await page.getByRole("link", { name: /New delivery/ }).click();
     // Typed in, not picked: a job number we know fills in the address…
-    await page.getByLabel("Job number").fill("MSW-2611");
+    await page.getByLabel("Job number").fill("Newby-2611");
     await expect(page.getByLabel("Delivery address")).toHaveValue(/Great Russell Street/);
     // …and one we don't is fine too.
     await page.getByLabel("Job number").fill("NEW-0101");
@@ -196,14 +196,14 @@ test.describe("operative mobile experience", () => {
     expect((await page.request.get("/deliveries/new")).status()).toBe(404);
   });
 
-  test("Ian (MSW lad with site visits) has timesheet, deliveries and site visits on his phone", async ({ page }) => {
-    await signIn(page, "ian.spencer@msw.example");
+  test("Ian (Newby lad with site visits) has timesheet, deliveries and site visits on his phone", async ({ page }) => {
+    await signIn(page, "ian.spencer@newby.example");
     await expect(page.getByRole("link", { name: "Timesheet" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Deliveries" })).toBeVisible();
     await expect(page.getByText("British Museum").first()).toBeVisible();
     await page.getByRole("link", { name: "Site visits" }).click();
     await page.getByRole("link", { name: /New site visit/ }).click();
-    await page.getByLabel("Job number").fill("MSW-2611");
+    await page.getByLabel("Job number").fill("Newby-2611");
     await expect(page.getByLabel("Site address")).toHaveValue(/Great Russell Street/);
     await page.getByRole("group", { name: "Ready to start?" }).getByRole("button", { name: "Not yet" }).click();
     await page.getByRole("button", { name: "Save site visit" }).click();
@@ -212,8 +212,8 @@ test.describe("operative mobile experience", () => {
     expect((await page.request.get("/office")).status()).toBe(404); // still not an office login
   });
 
-  test("an MSW operative logs today's timesheet; subcontractors have no timesheet", async ({ page }) => {
-    await signIn(page, "gareth.evans@msw.example");
+  test("an Newby operative logs today's timesheet; subcontractors have no timesheet", async ({ page }) => {
+    await signIn(page, "gareth.evans@newby.example");
     await page.getByRole("link", { name: "Timesheet" }).click();
     await page.locator('a[href^="/timesheet/"]').filter({ hasText: "Nothing logged" }).last().click();
     await expect(page.getByRole("checkbox", { name: /Premium time/ })).toBeVisible();
@@ -265,7 +265,7 @@ test.describe("operative mobile experience", () => {
     await page.getByRole("button", { name: "Save card" }).click();
     await expect(page.getByText(/Expires 31 Jan 2027/)).toBeVisible();
 
-    const tick = page.getByRole("switch", { name: /MSW-2611/ });
+    const tick = page.getByRole("switch", { name: /Newby-2611/ });
     await expect(tick).toHaveAttribute("aria-checked", "false");
     await tick.click();
     await expect(tick).toHaveAttribute("aria-checked", "true");
@@ -317,7 +317,7 @@ test.describe("operative mobile experience", () => {
     await page.getByLabel("Invoice number").fill("DD-2001");
     await page.getByLabel(/Amount/).fill("3,150.00");
     await page.getByLabel("Choose the invoice PDF").setInputFiles({ name: "inv.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF") });
-    await page.getByRole("button", { name: "Send to MSW" }).click();
+    await page.getByRole("button", { name: "Send to Newby" }).click();
     await expect(page.getByText("Invoice DD-2001")).toBeVisible();
     await expect(page.getByText("£3,150.00")).toBeVisible();
     const href = await page.getByRole("link", { name: /Invoice DD-2001/ }).getAttribute("href");

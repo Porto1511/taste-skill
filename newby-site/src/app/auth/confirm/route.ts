@@ -15,5 +15,5 @@ export async function GET(request: Request) {
     const { error } = await (await supabaseForRequest()).auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) return NextResponse.redirect(new URL(safeNext, url));
   }
-  return NextResponse.redirect(new URL("/login?error=" + encodeURIComponent("That link has expired or was already used. Ask the MSW office to resend it."), url));
+  return NextResponse.redirect(new URL("/login?error=" + encodeURIComponent("That link has expired or was already used. Ask the Newby office to resend it."), url));
 }

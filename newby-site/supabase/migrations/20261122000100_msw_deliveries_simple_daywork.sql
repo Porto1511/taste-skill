@@ -1,5 +1,5 @@
 -- =============================================================================
--- Deliveries are done by MSW's own people only, to any live job (allocated or
+-- Deliveries are done by Newby's own people only, to any live job (allocated or
 -- not).  Each delivery keeps the job's number, name and address, so the driver
 -- can see their own notes without being given access to the job's drawings.
 -- Daywork is one kind of sheet: the type column is no longer required.
@@ -60,7 +60,7 @@ drop policy deliveries_insert on public.deliveries;
 create policy deliveries_insert on public.deliveries for insert to authenticated
   with check (captured_by = auth.uid() and app.is_msw_member());
 
--- The office, and the MSW person who raised it.
+-- The office, and the Newby person who raised it.
 create or replace function app.can_see_delivery(p_delivery uuid)
 returns boolean
 language sql stable security definer set search_path = ''

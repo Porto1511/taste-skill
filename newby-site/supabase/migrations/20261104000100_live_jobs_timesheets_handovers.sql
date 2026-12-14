@@ -1,5 +1,5 @@
 -- =============================================================================
--- MSW Site — operatives see live jobs only; daily timesheets for MSW
+-- Newby Site — operatives see live jobs only; daily timesheets for Newby
 -- operatives; contractor handover sign-off.
 -- No pay rates or other commercial data: timesheets record hours only.
 -- =============================================================================
@@ -103,7 +103,7 @@ create trigger jobs_notify_live after update on public.jobs
   for each row execute function app.notify_job_live();
 
 -- ---------------------------------------------------------------------------
--- 2. Daily timesheets (MSW's own operatives)
+-- 2. Daily timesheets (Newby's own operatives)
 -- ---------------------------------------------------------------------------
 create type public.timesheet_status as enum ('submitted', 'approved', 'query');
 
@@ -163,7 +163,7 @@ create table public.timesheets (
 );
 create index timesheets_date_idx on public.timesheets (work_date);
 
--- Only active MSW operatives keep timesheets.
+-- Only active Newby operatives keep timesheets.
 create or replace function app.can_keep_timesheet()
 returns boolean
 language sql stable security definer set search_path = ''
@@ -208,7 +208,7 @@ begin
     new.updated_at := now();
     return new;
   end if;
-  -- MSW office: may only review (status + note); recorded hours are untouched.
+  -- Newby office: may only review (status + note); recorded hours are untouched.
   v_status := new.status;
   v_note := new.office_note;
   new := old;
@@ -266,7 +266,7 @@ create policy timesheets_delete_own on public.timesheets for delete to authentic
 grant select, insert, update, delete on public.timesheets to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 3. Handover sign-off: the main contractor signs off MSW's completed works
+-- 3. Handover sign-off: the main contractor signs off Newby's completed works
 -- ---------------------------------------------------------------------------
 create table public.handovers (
   id                   uuid primary key default gen_random_uuid(),

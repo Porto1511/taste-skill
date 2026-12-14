@@ -57,8 +57,8 @@ export function InvoiceUpload({ jobs, today }: { jobs: { job_id: string; job_num
         <input ref={picker} type="file" accept="application/pdf,.pdf" className="sr-only" aria-label="Choose the invoice PDF" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </label>
       {error && <Alert>{error}</Alert>}
-      <button type="button" onClick={send} disabled={busy} className={buttonClass("primary", "lg")}><UploadSimple className="size-5" weight="bold" /> {busy ? "Sending…" : "Send to MSW"}</button>
-      <p className="text-[13px] text-muted">Only you and the MSW office can see invoices. Your lads can&apos;t, and no other company can.</p>
+      <button type="button" onClick={send} disabled={busy} className={buttonClass("primary", "lg")}><UploadSimple className="size-5" weight="bold" /> {busy ? "Sending…" : "Send to Newby"}</button>
+      <p className="text-[13px] text-muted">Only you and the Newby office can see invoices. Your lads can&apos;t, and no other company can.</p>
     </div>
   );
 }

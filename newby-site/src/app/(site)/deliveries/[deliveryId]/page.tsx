@@ -18,7 +18,7 @@ export default async function DeliveryPage({ params, searchParams }: { params: P
   return (
     <div>
       <PageHeader back={{ href: "/deliveries", label: "Deliveries" }} title={<span className="sr-only">Delivery note</span>} />
-      {signed && <Alert tone="ok" className="mb-4" title="Signed — the MSW copy is saved and the office has been notified">Now send the receiver their copy below.</Alert>}
+      {signed && <Alert tone="ok" className="mb-4" title="Signed — the Newby copy is saved and the office has been notified">Now send the receiver their copy below.</Alert>}
       <DeliveryView d={d} />
     </div>
   );

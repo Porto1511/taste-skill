@@ -24,9 +24,9 @@ export default async function SiteReportPage({ params, searchParams }: {
   return (
     <div>
       <PageHeader back={{ href: `/jobs/${jobId}`, label: data.job.name }} title={<span className="sr-only">Report</span>} />
-      {sent && <Alert tone="ok" className="mb-4" title="Sent to the MSW office">You&apos;ll get a notification when they respond.</Alert>}
+      {sent && <Alert tone="ok" className="mb-4" title="Sent to the Newby office">You&apos;ll get a notification when they respond.</Alert>}
       <ReportThread data={data}>
-        <Card className="p-4"><ShareCopy url={`/api/reports/${reportId}/pdf`} fileName={`MSW_report_${data.job.job_number}_${data.report.created_at.slice(0, 10)}.pdf`} title={`MSW site report — ${data.job.job_number}: ${data.report.title}`} /></Card>
+        <Card className="p-4"><ShareCopy url={`/api/reports/${reportId}/pdf`} fileName={`MSW_report_${data.job.job_number}_${data.report.created_at.slice(0, 10)}.pdf`} title={`Newby site report — ${data.job.job_number}: ${data.report.title}`} /></Card>
         {(isAuthor || viewer.isStaff) && (
           <Card className="p-4">
             <ResponseForm reportId={reportId} canSetStatus={viewer.isStaff} currentStatus={data.report.status} isIssue={data.report.kind === "issue"} />

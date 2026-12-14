@@ -73,8 +73,8 @@ export function PushToggle({ publicKey, compact = false }: { publicKey: string |
   if (compact && (state === "on" || state === "unsupported" || state === "busy")) return null;
   const msg: Partial<Record<State, string>> = {
     unsupported: "This browser can't show notifications. On a phone, use Chrome (Android) or Safari (iPhone).",
-    "ios-install": "On iPhone, add MSW Site to your Home Screen first (Safari → Share → Add to Home Screen), open it from there, then come back here.",
-    blocked: "Notifications are blocked for MSW Site. Allow them in your phone's or browser's settings, then come back here.",
+    "ios-install": "On iPhone, add Newby Site to your Home Screen first (Safari → Share → Add to Home Screen), open it from there, then come back here.",
+    blocked: "Notifications are blocked for Newby Site. Allow them in your phone's or browser's settings, then come back here.",
   };
   return (
     <div className={cn("grid gap-2", compact && "rounded-[var(--radius-card)] bg-signal-soft p-4 ring-1 ring-signal/40")}>

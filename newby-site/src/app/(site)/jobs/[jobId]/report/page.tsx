@@ -23,7 +23,7 @@ export default async function ReportPage({ params, searchParams }: {
         back={{ href: `/jobs/${jobId}`, label: data.job.name }}
         eyebrow={<span className="font-mono">{data.job.job_number}</span>}
         title={initialKind === "issue" ? "Report an issue" : initialKind === "progress" ? "Progress update" : "Upload photos"}
-        description="Goes straight to the MSW office. You'll be notified when they respond."
+        description="Goes straight to the Newby office. You'll be notified when they respond."
       />
       <ReportForm
         jobId={jobId}

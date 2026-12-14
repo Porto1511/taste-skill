@@ -19,6 +19,6 @@ it("Ian is set up with site visits, and the patch is safe to run again", async (
   const { driver } = await createSeededDb();
   await patchDemoIan(driver, localAuthUserFactory(driver), DEMO_PASSWORD);
   await patchDemoIan(driver, localAuthUserFactory(driver), DEMO_PASSWORD);
-  const rows = await system(driver)<{ full_name: string; site_visits: boolean; role: string }>("select full_name, site_visits, role from profiles where email = 'ian.spencer@msw.example'");
+  const rows = await system(driver)<{ full_name: string; site_visits: boolean; role: string }>("select full_name, site_visits, role from profiles where email = 'ian.spencer@newby.example'");
   expect(rows).toEqual([{ full_name: "Ian Spencer", site_visits: true, role: "operative" }]);
 }, 60_000);

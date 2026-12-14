@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Site visits (office only): what's ready, access & safety checklist,
--- blockers, photos and the outcome.  Only MSW office staff create or see them.
+-- blockers, photos and the outcome.  Only Newby office staff create or see them.
 -- =============================================================================
 create table public.site_visits (
   id              uuid primary key default gen_random_uuid(),

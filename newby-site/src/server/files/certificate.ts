@@ -6,19 +6,22 @@ import type { VariationDetail } from "../queries/variations";
 import type { ReportDetail } from "../queries/site";
 import type { DiaryEntry } from "../queries/diary";
 import { ANSWERS, AREA_STATUS, BLOCKER_OWNERS, BLOCKER_SEVERITY, CHECKLIST, READY_OUTCOMES, VISIT_TYPES, labelOf } from "@/lib/site-visit";
-import { COMPANY, MSW_LOGO_PATHS, MSW_LOGO_VIEWBOX } from "@/lib/company";
+import { COMPANY } from "@/lib/company";
+import { LOGO_ASPECT, LOGO_PNG_BASE64 } from "@/lib/brand-logo";
 import { DAYS, HANDOVER_TRADES, NOTES_FIELD, townFrom } from "@/lib/handover";
 
 /*
-  MSW completion certificates and daywork sheets, laid out like the paper
-  forms (A4 landscape).  One electronic original serves as both the MSW
+  Newby completion certificates and daywork sheets, laid out like the paper
+  forms (A4 landscape).  One electronic original serves as both the Newby
   (white) and client (yellow) copy.
 */
 
 const W = 841.89, H = 595.28, M = 40;
 const black = rgb(0, 0, 0);
 const grey = rgb(0.4, 0.4, 0.4);
-const red = rgb(0xd3 / 255, 0x11 / 255, 0x12 / 255);
+const hex = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
+/** Brand colour for headings and rules (Newby logo blue). */
+const red = hex(COMPANY.brand);
 
 const clean = (s: string) =>
   s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/×/g, "x")
@@ -37,7 +40,13 @@ function wrap(text: string, font: PDFFont, size: number, max: number) {
   return out;
 }
 
-type Fonts = { reg: PDFFont; bold: PDFFont };
+type Fonts = { reg: PDFFont; bold: PDFFont; logo: PDFImage };
+
+const LOGO_BYTES = Buffer.from(LOGO_PNG_BASE64, "base64");
+/** Fonts and the company logo, embedded once per document. */
+async function pdfKit(pdf: PDFDocument): Promise<Fonts> {
+  return { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold), logo: await pdf.embedPng(LOGO_BYTES) };
+}
 
 /** Cut text to fit a width, with an ellipsis. */
 function fit(s: string, font: PDFFont, size: number, max: number) {
@@ -76,15 +85,14 @@ function tick(p: PDFPage, cx: number, cy: number) {
 /** Logo + company details, top right (as on the paper forms). */
 function letterhead(p: PDFPage, f: Fonts, cx = 640) {
   const H = p.getHeight();
-  const v = MSW_LOGO_VIEWBOX;
-  const logoW = 180;
-  const scale = logoW / v.w;
-  const x = cx - logoW / 2 - v.x * scale;
-  const y = H - 36 + v.y * scale;
-  for (const d of MSW_LOGO_PATHS) p.drawSvgPath(d, { x, y, scale, color: red });
-  let ly = H - 36 - v.h * scale - 18;
-  const big = cx < 600 ? 8.5 : 9.5, small = cx < 600 ? 8 : 8.5; // smaller on an upright page
+  const upright = cx < 600;
+  const logoH = upright ? 62 : 70;
+  const logoW = logoH / LOGO_ASPECT;
+  p.drawImage(f.logo, { x: cx - logoW / 2, y: H - 22 - logoH, width: logoW, height: logoH });
+  let ly = H - 22 - logoH - 14;
+  const big = upright ? 8.5 : 9.5, small = upright ? 8 : 8.5; // smaller on an upright page
   for (const [line, size] of [[COMPANY.address, big], [`Tel: ${COMPANY.phone}`, big], [`Email: ${COMPANY.email}`, small], [`Web: ${COMPANY.web}`, small]] as const) {
+    if (!line) continue;
     centred(p, line, cx, ly, size, f.reg);
     ly -= size + 7;
   }
@@ -135,7 +143,7 @@ async function signatureBlock(pdf: PDFDocument, p: PDFPage, f: Fonts, y: number,
   dots(560, y - 2, 200);
   await place(o.client, 566, y - 4);
   y -= 40;
-  txt(p, o.mswLabel ?? "Signed MSW", M, y, 10.5, f.reg);
+  txt(p, o.mswLabel ?? "Signed Newby", M, y, 10.5, f.reg);
   dots(M + 90, y - 2, 190);
   if (o.msw) await place(o.msw, M + 96, y - 4);
   txt(p, "Print Name", 460, y, 10.5, f.reg);
@@ -166,7 +174,7 @@ export async function buildHandoverCertificate(
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${h.job_number} completion certificate — ${h.title}`);
   pdf.setAuthor(COMPANY.name);
-  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const f = await pdfKit(pdf);
   const refs: [string, string][] = [
     ["Our Ref No:", h.job_number], ["Customer", h.main_contractor?.replace(/ \(fictional\)$/, "") ?? h.signer_company],
     ["Contract Title", h.job_name], ["Contract Town:", townFrom(h.site_address)],
@@ -225,7 +233,7 @@ export async function buildHandoverCertificate(
       msw: signatures.msw, mswName: h.msw_signer_name ?? h.captured_by_name,
       client: signatures.client, clientName: h.signer_name, clientRole: [h.signer_position, h.signer_company].filter(Boolean).join(", "),
     });
-    footer(p, f, `Signed electronically on site via MSW Site, ${ukDateTime(h.signed_at)} (UK). ${area ? `Area: ${area}. ` : ""}Ref ${h.id.slice(0, 8)}. MSW copy and client copy are identical.`);
+    footer(p, f, `Signed electronically on site via Newby Site, ${ukDateTime(h.signed_at)} (UK). ${area ? `Area: ${area}. ` : ""}Ref ${h.id.slice(0, 8)}. Newby copy and client copy are identical.`);
   }
 
   if (photos.length) {
@@ -248,7 +256,7 @@ export async function buildDayworkSheet(d: DayworkDetail, signatures: { client: 
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${d.job_number} daywork sheet — w/c ${d.week_commencing}`);
   pdf.setAuthor(COMPANY.name);
-  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const f = await pdfKit(pdf);
   const p = pdf.addPage([W, H]);
   letterhead(p, f);
   let y = refTable(p, f, "DAYWORK SHEET", [
@@ -299,7 +307,7 @@ export async function buildDayworkSheet(d: DayworkDetail, signatures: { client: 
     dateLabel: "Date", date: ukDate(d.signed_at), msw: signatures.msw, mswName: d.msw_signer_name ?? d.captured_by_name,
     client: signatures.client, clientName: d.client_name, clientRole: [d.client_position, d.client_company].filter(Boolean).join(", "),
   });
-  footer(p, f, `Signed electronically on site via MSW Site, ${ukDateTime(d.signed_at)} (UK). Ref ${d.id.slice(0, 8)}. MSW copy and client copy are identical.`);
+  footer(p, f, `Signed electronically on site via Newby Site, ${ukDateTime(d.signed_at)} (UK). Ref ${d.id.slice(0, 8)}. Newby copy and client copy are identical.`);
   return Buffer.from(await pdf.save());
 }
 
@@ -307,7 +315,7 @@ export async function buildDeliveryNote(d: DeliveryDetail, signatures: { receive
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${d.job_number} delivery note — ${ukDate(d.signed_at)}`);
   pdf.setAuthor(COMPANY.name);
-  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const f = await pdfKit(pdf);
   const p = pdf.addPage([W, H]);
   letterhead(p, f);
   let y = refTable(p, f, "DELIVERY NOTE", [
@@ -328,7 +336,7 @@ export async function buildDeliveryNote(d: DeliveryDetail, signatures: { receive
     if (it) { txt(p, it.description.slice(0, 110), M + 6, y - 13, 9.5, f.reg); centred(p, it.quantity, M + fullW - qtyW / 2, y - 13, 9.5, f.reg); }
     y -= 18;
   }
-  if (d.items.length > 12) { txt(p, `+ ${d.items.length - 12} more item(s) — see MSW Site record`, M, y - 12, 8.5, f.reg, grey); y -= 14; }
+  if (d.items.length > 12) { txt(p, `+ ${d.items.length - 12} more item(s) — see Newby Site record`, M, y - 12, 8.5, f.reg, grey); y -= 14; }
   y -= 10;
   const half = fullW / 2;
   box(p, M, y - 20, half, 20); box(p, M + half, y - 20, half, 20);
@@ -355,7 +363,7 @@ export async function buildDeliveryNote(d: DeliveryDetail, signatures: { receive
   y -= 28;
   txt(p, "Print Name", M, y, 10.5, f.reg); dots(M + 90, y - 2, 190); txt(p, d.delivered_by.toUpperCase(), M + 96, y + 1, 10.5, f.bold);
   if (photos.length) txt(p, `${photos.length} photo${photos.length === 1 ? "" : "s"} of the delivery attached on the following page${photos.length > 4 ? "s" : ""}.`, M, y - 22, 9, f.reg, grey);
-  footer(p, f, `Signed electronically on site via MSW Site, ${ukDateTime(d.signed_at)} (UK). Ref ${d.id.slice(0, 8)}. MSW copy and receiver copy are identical.`);
+  footer(p, f, `Signed electronically on site via Newby Site, ${ukDateTime(d.signed_at)} (UK). Ref ${d.id.slice(0, 8)}. Newby copy and receiver copy are identical.`);
   // Photos of what arrived, four to a page.
   for (let i = 0; i < photos.length; i += 4) {
     const pp = pdf.addPage([W, H]);
@@ -378,7 +386,7 @@ export async function buildSiteVisitReport(v: SiteVisitDetail, photos: Buffer[])
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${v.job_number} site visit — ${ukDate(v.visit_date)}`);
   pdf.setAuthor(COMPANY.name);
-  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const f = await pdfKit(pdf);
   const fullW = W - 2 * M;
   let p = pdf.addPage([W, H]);
   letterhead(p, f);
@@ -387,7 +395,7 @@ export async function buildSiteVisitReport(v: SiteVisitDetail, photos: Buffer[])
     ["Visit", `${ukDate(v.visit_date)} · ${labelOf(VISIT_TYPES, v.visit_type)} · ${v.visited_by_name}`],
   ]) - 10;
   if (v.met_name || v.met_phone) { txt(p, `Met on site: ${[v.met_name, v.met_phone].filter(Boolean).join(", ")}`, M, y, 9.5, f.reg); y -= 16; }
-  const footerText = `MSW site visit report, ${ukDate(v.visit_date)}. Ref ${v.id.slice(0, 8)}. Internal — MSW office use.`;
+  const footerText = `Newby site visit report, ${ukDate(v.visit_date)}. Ref ${v.id.slice(0, 8)}. Internal — Newby office use.`;
   const ensure = (space: number) => {
     if (y - space > 40) return;
     footer(p, f, footerText);
@@ -454,7 +462,7 @@ export async function buildVariationSheet(v: VariationDetail, signatures: { clie
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${v.job_number} variation — ${ukDate(v.signed_at)}`);
   pdf.setAuthor(COMPANY.name);
-  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const f = await pdfKit(pdf);
   const p = pdf.addPage([W, H]);
   letterhead(p, f);
   let y = refTable(p, f, "VARIATION", [
@@ -481,7 +489,7 @@ export async function buildVariationSheet(v: VariationDetail, signatures: { clie
     dateLabel: "Date", date: ukDate(v.signed_at), msw: signatures.operative, mswName: v.operative_signer_name, mswLabel: "Signed Operative",
     client: signatures.client, clientName: v.client_name, clientRole: [v.client_position, v.client_company].filter(Boolean).join(", "),
   });
-  footer(p, f, `Signed electronically on site via MSW Site, ${ukDateTime(v.signed_at)} (UK). Ref ${v.id.slice(0, 8)}. A record of the instruction only.`);
+  footer(p, f, `Signed electronically on site via Newby Site, ${ukDateTime(v.signed_at)} (UK). Ref ${v.id.slice(0, 8)}. A record of the instruction only.`);
 
   // Photos, four to a page.
   for (let i = 0; i < photos.length; i += 4) {
@@ -519,7 +527,7 @@ export async function buildSiteReportPdf(
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${d.job.job_number} — ${r.title}`);
   pdf.setAuthor(COMPANY.name);
-  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const f = await pdfKit(pdf);
   const fullW = PW - 2 * M;
   let p = pdf.addPage([PW, PH]);
   letterhead(p, f, PW - M - 85);
@@ -527,7 +535,7 @@ export async function buildSiteReportPdf(
     ["Our Ref No:", d.job.job_number], ["Contract Title", d.job.name], ["Site Address", job.site_address ?? ""],
     ["Customer", job.main_contractor?.replace(/ \(fictional\)$/, "") ?? ""],
   ], 85, 210) - 16;
-  const footerText = `MSW site report, ${ukDateTime(r.created_at)} (UK). Ref ${r.id.slice(0, 8)}.`;
+  const footerText = `Newby site report, ${ukDateTime(r.created_at)} (UK). Ref ${r.id.slice(0, 8)}.`;
   const ensure = (space: number) => {
     if (y - space > 40) return;
     footer(p, f, footerText);
@@ -578,7 +586,7 @@ export async function buildSiteReportPdf(
 const longDay = (d: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 
-/** The site diary for a job (or part of it): one block per gang per day, newest first, MSW-branded, A4 portrait. */
+/** The site diary for a job (or part of it): one block per gang per day, newest first, Newby-branded, A4 portrait. */
 export async function buildDiaryPdf(
   job: { job_number: string; name: string; site_address: string | null; main_contractor: string | null },
   entries: DiaryEntry[], period: string,
@@ -587,7 +595,7 @@ export async function buildDiaryPdf(
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${job.job_number} ${opts.heading ? "weekly report" : "site diary"} — ${period}`);
   pdf.setAuthor(COMPANY.name);
-  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const f = await pdfKit(pdf);
   const fullW = PW - 2 * M;
   let p = pdf.addPage([PW, PH]);
   let pageNo = 1;
@@ -597,7 +605,7 @@ export async function buildDiaryPdf(
     ["Period", period],
   ], 85, 210) - 22;
   const foot = () => {
-    footer(p, f, `MSW ${opts.heading ? "weekly report" : "site diary"}, ${job.job_number}. Printed ${ukDateTime(new Date().toISOString())} (UK).`);
+    footer(p, f, `Newby ${opts.heading ? "weekly report" : "site diary"}, ${job.job_number}. Printed ${ukDateTime(new Date().toISOString())} (UK).`);
     const t = `Page ${pageNo}`;
     p.drawText(t, { x: PW - M - f.reg.widthOfTextAtSize(t, 7), y: 20, size: 7, font: f.reg, color: grey });
   };
@@ -682,7 +690,7 @@ export async function buildDiaryPdf(
 /**
  * A toolbox talk register: the talk exactly as it was signed, then everyone who
  * signed it with their signature, and (for talks sent out) who hasn't yet.
- * A4 upright, MSW-branded.
+ * A4 upright, Newby-branded.
  */
 export async function buildToolboxRegisterPdf(
   d: {
@@ -697,7 +705,7 @@ export async function buildToolboxRegisterPdf(
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${d.job.job_number} toolbox talk — ${s.title}`);
   pdf.setAuthor(COMPANY.name);
-  const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
+  const f = await pdfKit(pdf);
   const fullW = PW - 2 * M;
   let p = pdf.addPage([PW, PH]);
   let pageNo = 1;
@@ -707,7 +715,7 @@ export async function buildToolboxRegisterPdf(
     ["Given", `${ukDate(s.given_on)} by ${s.given_by_name ?? "-"}`],
   ], 85, 210) - 22;
   const foot = () => {
-    footer(p, f, `MSW toolbox talk register, ${d.job.job_number}. ${s.mode === "sent" ? "Sent out; signed on each person's phone" : "Given in person; signed on site"}. Ref ${s.id.slice(0, 8)}.`);
+    footer(p, f, `Newby toolbox talk register, ${d.job.job_number}. ${s.mode === "sent" ? "Sent out; signed on each person's phone" : "Given in person; signed on site"}. Ref ${s.id.slice(0, 8)}.`);
     const t = `Page ${pageNo}`;
     p.drawText(t, { x: PW - M - f.reg.widthOfTextAtSize(t, 7), y: 20, size: 7, font: f.reg, color: grey });
   };
@@ -721,7 +729,7 @@ export async function buildToolboxRegisterPdf(
   };
 
   for (const ln of wrap(s.title, f.bold, 14, fullW)) { txt(p, ln, M, y, 14, f.bold); y -= 18; }
-  txt(p, [s.custom ? "Written on site" : "From the MSW toolbox talk list", s.company_name ? `For ${s.company_name}` : "For everyone on the job"].join(" · "), M, y, 8.5, f.reg, grey);
+  txt(p, [s.custom ? "Written on site" : "From the Newby toolbox talk list", s.company_name ? `For ${s.company_name}` : "For everyone on the job"].join(" · "), M, y, 8.5, f.reg, grey);
   y -= 18;
   if (s.site_note) {
     const lines = wrap(s.site_note, f.reg, 9.5, fullW - 16);

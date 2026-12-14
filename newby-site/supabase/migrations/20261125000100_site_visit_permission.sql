@@ -1,4 +1,4 @@
--- MSW lads can be given site visits too (e.g. a supervisor who goes out to look
+-- Newby lads can be given site visits too (e.g. a supervisor who goes out to look
 -- at jobs).  Office staff always can.  Nobody else sees site visits.
 alter table public.profiles add column site_visits boolean not null default false;
 

@@ -5,7 +5,7 @@ import type { Viewer } from "../auth/viewer";
 export interface CertificateRow { id: string; company_id: string; title: string; file_name: string; file_size: number; uploaded_by_name: string | null; created_at: string }
 export interface CertificateCompany { id: string; name: string; is_msw: boolean; certificates: CertificateRow[] }
 
-/** Companies the viewer can file certificates for (office: all; others: their own), with their files. MSW first. */
+/** Companies the viewer can file certificates for (office: all; others: their own), with their files. Newby first. */
 export async function listCertificateLibrary(viewer: Viewer): Promise<CertificateCompany[]> {
   return withUser(viewer.id, async (tx) => {
     const companies = (await tx.query<{ id: string; name: string; is_msw: boolean }>(

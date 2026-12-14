@@ -34,21 +34,21 @@ describe("site users only see LIVE jobs", () => {
   it("a planned job is invisible to the operative booked on it until it goes live", async () => {
     expect(await jobs("chris")).toEqual([]); // allocated to Wharf Street, which is planned
     await asUser(db, "claire").query("update jobs set status = 'live' where id = $1", [ids.job("wharf")]);
-    expect(await jobs("chris")).toEqual(["MSW-2617"]);
+    expect(await jobs("chris")).toEqual(["Newby-2617"]);
     const note = await asUser(db, "chris").query<{ title: string }>("select title from notifications where kind = 'job.live'");
-    expect(note.map((n) => n.title)).toEqual(["MSW-2617 is now live"]);
+    expect(note.map((n) => n.title)).toEqual(["Newby-2617 is now live"]);
     await asUser(db, "claire").query("update jobs set status = 'planned' where id = $1", [ids.job("wharf")]);
   });
 
   it("putting a job on hold removes it, its drawings and its files from site immediately", async () => {
-    expect(await jobs("gareth")).toEqual(["MSW-2611"]);
+    expect(await jobs("gareth")).toEqual(["Newby-2611"]);
     await asUser(db, "claire").query("update jobs set status = 'on_hold' where id = $1", [ids.job("bm")]);
     expect(await jobs("gareth")).toEqual([]);
     expect(await asUser(db, "gareth").query("select id from documents where job_id = $1", [ids.job("bm")])).toHaveLength(0);
     expect((await serveRevision(ids.user("gareth"), ids.rev("bm-dk1", "C02"), false)).status).toBe(404);
     expect((await serveRevision(ids.user("sam"), ids.rev("bm-dk1", "C02"), false)).status).toBe(200); // office unaffected
     await asUser(db, "claire").query("update jobs set status = 'live' where id = $1", [ids.job("bm")]);
-    expect(await jobs("gareth")).toEqual(["MSW-2611"]);
+    expect(await jobs("gareth")).toEqual(["Newby-2611"]);
   });
 });
 
@@ -63,7 +63,7 @@ describe("timesheets", () => {
       [ids.user("claire"), date, ids.job("bm")],
     );
 
-  it("an MSW operative records a job; hours are worked out from the four times; author and status are forced", async () => {
+  it("an Newby operative records a job; hours are worked out from the four times; author and status are forced", async () => {
     const [row] = await insert("gareth", "2026-09-01", "approved");
     expect(row.user_id).toBe(ids.user("gareth")); // not Claire, whatever was sent
     expect(row.status).toBe("submitted");
@@ -116,7 +116,7 @@ describe("timesheets", () => {
     expect(n).toHaveLength(1);
   });
 
-  it("subcontractor operatives and managers cannot keep MSW timesheets", async () => {
+  it("subcontractor operatives and managers cannot keep Newby timesheets", async () => {
     await expect(insert("john", "2026-09-01")).rejects.toMatchObject({ code: "42501" });
     await expect(insert("dave", "2026-09-01")).rejects.toMatchObject({ code: "42501" });
   });
@@ -169,10 +169,10 @@ describe("handover sign-off", () => {
       "select captured_by_name, msw_signer_name, drawing_refs from handovers where id = $1", [res.id]);
     expect(h.captured_by_name).toBe("Mark Jones");
     expect(h.msw_signer_name).toBe("Mark Jones");
-    expect(h.drawing_refs.map((d) => d.doc_number)).toContain("MSW-2611-DK-101");
-    expect(h.drawing_refs.map((d) => d.doc_number)).not.toContain("MSW-2611-DK-103");
+    expect(h.drawing_refs.map((d) => d.doc_number)).toContain("Newby-2611-DK-101");
+    expect(h.drawing_refs.map((d) => d.doc_number)).not.toContain("Newby-2611-DK-103");
     const office = await asUser(db, "claire").query<{ title: string }>("select title from notifications where kind = 'handover.signed'");
-    expect(office.map((n) => n.title)).toContain("Handover signed on MSW-2611: Level 1 deck complete");
+    expect(office.map((n) => n.title)).toContain("Handover signed on Newby-2611: Level 1 deck complete");
   });
 
   it("trades can be handed over separately (nets first) and a handover must name at least one trade", async () => {
@@ -233,7 +233,7 @@ describe("daywork sheets and delivery notes", () => {
     mswName: "Mark Jones", description: "Standing time waiting for crane", materials: null, workComplete: true,
     clientName: "Martin Doyle", clientCompany: "Kingsgate Construction Ltd", clientPosition: null, clientEmail: null,
   });
-  const delivery = (job: string | null = ids.job("bm"), jobNumber = "MSW-2611", jobAddress = "Great Russell Street, London") => ({
+  const delivery = (job: string | null = ids.job("bm"), jobNumber = "Newby-2611", jobAddress = "Great Russell Street, London") => ({
     jobId: job, jobNumber, jobName: null, jobAddress, items: [{ description: "Deck sheets MD60", quantity: "40" }], deliveredBy: "Mark Jones", vehicleReg: "MS21 NET", notes: null,
     receiverName: "Martin Doyle", receiverCompany: "Kingsgate Construction Ltd", receiverPosition: null, receiverEmail: null,
   });
@@ -246,12 +246,12 @@ describe("daywork sheets and delivery notes", () => {
     await expect(createDaywork(viewer("paul"), daywork(), { client: await two(), msw: await two() })).rejects.toMatchObject({ code: "42501" });
   });
 
-  it("deliveries: only MSW's own people, to any live job (allocated or not); never subcontractors", async () => {
+  it("deliveries: only Newby's own people, to any live job (allocated or not); never subcontractors", async () => {
     const msw = (k: string): Viewer => ({ ...viewer(k), isMswEmployee: true, keepsTimesheet: true });
     const dl = await createDelivery(msw("gareth"), delivery(), { receiver: await two(), driver: await two() }); // allocated to BM
     const unallocated = await createDelivery(msw("chris"), delivery(), { receiver: await two(), driver: await two() }); // not on BM
     const [snap] = await system(db)<{ job_number: string; job_name: string }>("select job_number, job_name from deliveries where id = $1", [unallocated.id]);
-    expect(snap).toEqual({ job_number: "MSW-2611", job_name: "British Museum — Western Range Extension" });
+    expect(snap).toEqual({ job_number: "Newby-2611", job_name: "British Museum — Western Range Extension" });
     expect(dl.id).toBeTruthy();
     // Chris can see his own delivery but still not the job's drawings.
     expect(await asUser(db, "chris").query("select id from deliveries where id = $1", [unallocated.id])).toHaveLength(1);
@@ -279,7 +279,7 @@ describe("daywork sheets and delivery notes", () => {
       expect(await seen("claire", table)).toBeGreaterThanOrEqual(2);
       expect(await seen("paul", table)).toBe(0);
     }
-    // Derby Decking's manager has the report grant: sees Derby Decking's daywork, never SOS's; no deliveries (MSW only).
+    // Derby Decking's manager has the report grant: sees Derby Decking's daywork, never SOS's; no deliveries (Newby only).
     const names = (await asUser(db, "dave").query<{ captured_by_name: string }>("select captured_by_name from dayworks")).map((r) => r.captured_by_name);
     expect(names.sort()).toEqual(["John Smith", "Mark Jones"]);
     expect(await seen("dave", "deliveries")).toBe(0);

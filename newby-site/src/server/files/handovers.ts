@@ -27,7 +27,7 @@ export const handoverInput = z.object({
   details: z.record(z.string(), z.record(z.string(), z.string().max(2000))),
   daysWorked: z.array(z.enum(dayIds)).min(1, "Tick the days worked"),
   weekCommencing: isoDate,
-  mswName: z.string().trim().min(2, "Print the name of the MSW person signing").max(120),
+  mswName: z.string().trim().min(2, "Print the name of the Newby person signing").max(120),
   signerName: z.string().trim().min(2, "The client needs to print their name").max(120),
   signerCompany: z.string().trim().min(2, "Enter the client's company").max(160),
   signerPosition: optText(120),
@@ -78,7 +78,7 @@ export async function createHandover(
 ) {
   if (photos.length > 8) throw new UserError("Attach up to 8 photos.");
   const clientSig = await processSignature(signatures.client.bytes, "client");
-  const mswSig = await processSignature(signatures.msw.bytes, "MSW");
+  const mswSig = await processSignature(signatures.msw.bytes, "Newby");
   const processed = await Promise.all(photos.map(async (p, i) => ({ ...(await processPhoto(p.file.bytes, `Photo ${i + 1}`)), caption: p.caption })));
   // Keep only the selected trades' fields.
   const details: Record<string, Record<string, string>> = {};
@@ -139,7 +139,7 @@ export const dayworkInput = z.object({
   description: z.string().trim().min(3, "Describe the work").max(4000),
   materials: optText(2000),
   workComplete: z.boolean(),
-  mswName: z.string().trim().min(2, "Print the name of the MSW person signing").max(120),
+  mswName: z.string().trim().min(2, "Print the name of the Newby person signing").max(120),
   clientName: z.string().trim().min(2, "The client needs to print their name").max(120),
   clientCompany: z.string().trim().min(2, "Enter the client's company").max(160),
   clientPosition: optText(120),
@@ -148,7 +148,7 @@ export const dayworkInput = z.object({
 
 export async function createDaywork(viewer: Viewer, input: z.infer<typeof dayworkInput>, signatures: { client: IncomingFile; msw: IncomingFile }) {
   const clientSig = await processSignature(signatures.client.bytes, "client");
-  const mswSig = await processSignature(signatures.msw.bytes, "MSW");
+  const mswSig = await processSignature(signatures.msw.bytes, "Newby");
   const store = getFileStore();
   return withCleanup((track) =>
     withUser(viewer.id, async (tx) => {

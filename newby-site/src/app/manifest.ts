@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MSW Site",
-    short_name: "MSW Site",
-    description: "Drawings, RAMS, sign-offs and timesheets for MSW UK Ltd.",
+    name: "Newby Site",
+    short_name: "Newby Site",
+    description: "Drawings, RAMS, sign-offs and timesheets for Newby Decking Services Ltd.",
     start_url: "/",
     display: "standalone",
     background_color: "#eef0f4",

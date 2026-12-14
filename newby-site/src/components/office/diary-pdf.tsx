@@ -19,7 +19,7 @@ export function DiaryPdf({ jobId, jobNumber, who = "client" }: { jobId: string; 
           </button>
         ))}
       </div>
-      <ShareCopy url={url} who={who} fileName={`MSW_diary_${jobNumber}${days ? `_last_${days}_days` : ""}.pdf`} title={`MSW site diary — ${jobNumber}`} />
+      <ShareCopy url={url} who={who} fileName={`MSW_diary_${jobNumber}${days ? `_last_${days}_days` : ""}.pdf`} title={`Newby site diary — ${jobNumber}`} />
     </div>
   );
 }

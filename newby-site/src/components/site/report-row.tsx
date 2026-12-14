@@ -36,7 +36,7 @@ export function ReportRow({ report, href, showAuthor, now }: { report: SiteRepor
           <span>{showAuthor ? `${report.author_name} · ` : ""}{relativeTime(report.created_at, now)}</span>
           {report.photo_count > 0 && <span className="inline-flex items-center gap-1"><Camera className="size-3.5" />{report.photo_count}</span>}
           {report.response_count > 0 && <span className="inline-flex items-center gap-1"><ChatCircleText className="size-3.5" />{report.response_count}</span>}
-          {report.last_office_reply_at && <span className="font-semibold text-signal-ink">MSW replied</span>}
+          {report.last_office_reply_at && <span className="font-semibold text-signal-ink">Newby replied</span>}
         </p>
       </div>
     </Link>

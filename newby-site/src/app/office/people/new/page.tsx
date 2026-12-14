@@ -14,7 +14,7 @@ export default async function NewPersonPage({ searchParams }: { searchParams: Pr
   const companies = (await listCompanies(viewer)).filter((c) => c.active);
   return (
     <div className="max-w-3xl">
-      <PageHeader back={{ href: "/office/people", label: "People" }} title="Add a person" description="Create an individual login for an MSW employee or a subcontractor operative." />
+      <PageHeader back={{ href: "/office/people", label: "People" }} title="Add a person" description="Create an individual login for an Newby employee or a subcontractor operative." />
       <Card className="p-5"><InvitePersonForm companies={companies} defaultCompanyId={company} demo={config.isDemo} /></Card>
     </div>
   );

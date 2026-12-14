@@ -1,5 +1,5 @@
 -- =============================================================================
--- MSW Site — private Supabase Storage (applied on Supabase only; demo mode
+-- Newby Site — private Supabase Storage (applied on Supabase only; demo mode
 -- uses a private on-disk store served through the same authorising routes).
 --
 -- The bucket is PRIVATE.  The application server streams files only after an

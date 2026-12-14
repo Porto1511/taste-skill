@@ -1,5 +1,5 @@
 -- =============================================================================
--- MSW Site — phone notifications and the site diary.
+-- Newby Site — phone notifications and the site diary.
 -- =============================================================================
 
 -- ---------------------------------------------------------------------------
@@ -38,7 +38,7 @@ create index notifications_unpushed_idx on public.notifications (created_at) whe
 
 -- ---------------------------------------------------------------------------
 -- 2. Site diary: one entry per job per day for each gang (company), written
---    on site and editable afterwards.  Seen by the MSW office and by people
+--    on site and editable afterwards.  Seen by the Newby office and by people
 --    from the same company on that job — never by another company.
 -- ---------------------------------------------------------------------------
 create table public.site_diaries (

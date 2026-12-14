@@ -52,7 +52,7 @@ export const READY_OUTCOMES = [
   { id: "no", label: "Not yet" },
 ] as const;
 
-export const BLOCKER_OWNERS = [{ id: "client", label: "Client" }, { id: "msw", label: "MSW" }] as const;
+export const BLOCKER_OWNERS = [{ id: "client", label: "Client" }, { id: "msw", label: "Newby" }] as const;
 export const BLOCKER_SEVERITY = [{ id: "stops", label: "Stops the start" }, { id: "slows", label: "Slows us down" }] as const;
 
 export const labelOf = (list: readonly { id: string; label: string }[], id: string | null | undefined) => list.find((x) => x.id === id)?.label ?? "—";

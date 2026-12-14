@@ -17,7 +17,7 @@ test.describe("forms keep what's been entered", () => {
     await page.getByLabel("Area", { exact: true }).selectOption({ label: "Level 1" });
     await page.getByRole("button", { name: "Nets", exact: true }).click();
     await page.getByLabel("Serial numbers of nets used").fill("N1 4471, N2 4472");
-    await page.getByRole("button", { name: /Next: MSW signs/ }).click();
+    await page.getByRole("button", { name: /Next: Newby signs/ }).click();
     await draw(page);
     await page.waitForTimeout(800);
     // Phone back: one step back, not out of the form.
@@ -30,7 +30,7 @@ test.describe("forms keep what's been entered", () => {
     await page.goto(`/jobs/${BM}/handover`);
     await expect(page.getByText("Carried on where you left off")).toBeVisible();
     await expect(page.getByLabel("Serial numbers of nets used")).toHaveValue("N1 4471, N2 4472");
-    await page.getByRole("button", { name: /Next: MSW signs/ }).click();
+    await page.getByRole("button", { name: /Next: Newby signs/ }).click();
     // The signature is still there: straight on to the client.
     await expect(page.getByRole("button", { name: /Next: client signs/ })).toBeEnabled();
     await page.getByRole("button", { name: /Next: client signs/ }).click();
@@ -43,7 +43,7 @@ test.describe("forms keep what's been entered", () => {
     await page.getByLabel("Person 1 hours Tuesday").or(page.getByLabel("John Smith hours Tuesday")).fill("3");
     await page.getByLabel(/What.s it for/).fill("Waiting for the crane");
     await page.getByRole("button", { name: "yes", exact: true }).click();
-    await page.getByRole("button", { name: /Next: MSW signs/ }).click();
+    await page.getByRole("button", { name: /Next: Newby signs/ }).click();
     await draw(page);
     await page.goBack();
     await expect(page.getByLabel(/What.s it for/)).toHaveValue("Waiting for the crane");

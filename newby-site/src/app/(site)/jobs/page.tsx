@@ -35,8 +35,8 @@ export default async function MyJobsPage() {
       )}
       {jobs.length === 0 ? (
         <EmptyState icon={<HardHat />} title="No live jobs for you right now"
-          action={<ButtonLink href={telHref(OFFICE_PHONE)} variant="dark" size="lg"><Phone className="size-5" weight="fill" /> Call the MSW office</ButtonLink>}>
-          Jobs appear here when MSW allocates you and the job goes live.
+          action={<ButtonLink href={telHref(OFFICE_PHONE)} variant="dark" size="lg"><Phone className="size-5" weight="fill" /> Call the Newby office</ButtonLink>}>
+          Jobs appear here when Newby allocates you and the job goes live.
         </EmptyState>
       ) : (
         <div className="stagger grid grid-cols-[minmax(0,1fr)] gap-3">

@@ -12,7 +12,7 @@ import { londonToday } from "@/lib/week";
 
 export const metadata: Metadata = { title: "My company" };
 
-/** The manager's dashboard: jobs MSW have given the company, their people, and cards that need renewing. */
+/** The manager's dashboard: jobs Newby have given the company, their people, and cards that need renewing. */
 export default async function CompanyPage() {
   const viewer = await requireBoss();
   const { jobs, people } = await getCompanyOverview(viewer);
@@ -25,7 +25,7 @@ export default async function CompanyPage() {
   return (
     <div className="grid gap-6">
       <PageHeader eyebrow="My company" title={viewer.companyName}
-        description="Your people, their cards, and who can see each job MSW give you." />
+        description="Your people, their cards, and who can see each job Newby give you." />
 
       <div className="grid grid-cols-3 gap-3">
         <Stat label="Jobs" value={jobs.length} />
@@ -47,7 +47,7 @@ export default async function CompanyPage() {
       )}
 
       <section>
-        <SectionTitle>Jobs MSW have given you</SectionTitle>
+        <SectionTitle>Jobs Newby have given you</SectionTitle>
         {jobs.length ? (
           <ul className="grid gap-2">
             {jobs.map((j) => {
@@ -66,7 +66,7 @@ export default async function CompanyPage() {
               );
             })}
           </ul>
-        ) : <EmptyState title="No jobs yet">When MSW give your company a job it shows here, and you choose who can see it.</EmptyState>}
+        ) : <EmptyState title="No jobs yet">When Newby give your company a job it shows here, and you choose who can see it.</EmptyState>}
       </section>
 
       <section>
@@ -95,7 +95,7 @@ export default async function CompanyPage() {
       </section>
 
       <Link href="/company/invoices" className="flex min-h-14 items-center justify-between rounded-[var(--radius-card)] bg-card px-4 font-semibold shadow-[var(--shadow-card)] ring-1 ring-line">
-        <span className="flex items-center gap-3"><Receipt className="size-6 text-brand" /><span>Invoices<span className="block text-[13px] font-normal text-muted">Send MSW your invoice — only you and the office see it</span></span></span>
+        <span className="flex items-center gap-3"><Receipt className="size-6 text-brand" /><span>Invoices<span className="block text-[13px] font-normal text-muted">Send Newby your invoice — only you and the office see it</span></span></span>
         <CaretRight className="size-5 text-muted" />
       </Link>
       <Link href="/certificates" className="flex min-h-14 items-center justify-between rounded-[var(--radius-card)] bg-card px-4 font-semibold shadow-[var(--shadow-card)] ring-1 ring-line">

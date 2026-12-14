@@ -54,7 +54,7 @@ export function ShareCopy({ url, fileName, title, email, who = "client" }: { url
         <DownloadSimple className="size-5" /> Open PDF
       </a>
       {state === "error" && <p className="text-[13px] text-danger">Couldn&apos;t share from this device. Use Open PDF and send it from there.</p>}
-      {email && <p className="text-[12.5px] text-muted">Client email: {email}. Automatic emailing will be switched on once the MSW office email is set up.</p>}
+      {email && <p className="text-[12.5px] text-muted">Client email: {email}. Automatic emailing will be switched on once the Newby office email is set up.</p>}
     </div>
   );
 }

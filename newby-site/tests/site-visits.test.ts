@@ -35,7 +35,7 @@ describe("site visits", () => {
     const fresh = await createSiteVisit(v("sam", "office"), visit("NEW-0200"), []);
     const [k] = await system(db)<{ job_id: string | null; visited_by_name: string; checklist: Record<string, unknown> }>("select job_id, visited_by_name, checklist from site_visits where id = $1", [known.id]);
     expect(k.job_id).toBe(ids.job("bm"));
-    expect(k.visited_by_name).toBe("Damian Pendleton");
+    expect(k.visited_by_name).toBe("Billy Newby");
     expect(Object.keys(k.checklist).sort()).toEqual(["handrails", "mewp"]); // unknown checklist keys are dropped
     expect((await system(db)<{ job_id: string | null }>("select job_id from site_visits where id = $1", [fresh.id]))[0].job_id).toBeNull();
     const d = (await getSiteVisit(v("claire", "admin"), known.id))!;
@@ -69,9 +69,9 @@ describe("site visits", () => {
     expect(await getSiteVisit(staff, first.id)).toBeNull();
   });
 
-  it("an MSW lad given site visits (Ian) can record and see them; other lads can't", async () => {
+  it("an Newby lad given site visits (Ian) can record and see them; other lads can't", async () => {
     const ian: Viewer = { ...v("ian", "operative"), isMswEmployee: true, keepsTimesheet: true, canSiteVisit: true };
-    const { id } = await createSiteVisit(ian, visit("MSW-2611"), []);
+    const { id } = await createSiteVisit(ian, visit("Newby-2611"), []);
     expect((await asUser(db, "ian").query("select id from site_visits where id = $1", [id]))).toHaveLength(1);
     expect(await asUser(db, "gareth").query("select id from site_visits")).toHaveLength(0);
     await expect(asUser(db, "gareth").query(

@@ -1,5 +1,5 @@
 /*
-  MSW Site service worker — installability and an offline notice only.
+  Newby Site service worker — installability and an offline notice only.
   Deliberately does NOT cache pages, API responses, drawings or photos:
   confidential documents must not persist on devices outside access control,
   and operatives must never work from a stale cached revision.
@@ -24,8 +24,8 @@ self.addEventListener("fetch", (e) => {
 // Phone notifications: show the alert, and open the right page when it's tapped.
 self.addEventListener("push", (e) => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch { d = { title: e.data ? e.data.text() : "MSW Site" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "MSW Site", {
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: e.data ? e.data.text() : "Newby Site" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Newby Site", {
     body: d.body || "",
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",

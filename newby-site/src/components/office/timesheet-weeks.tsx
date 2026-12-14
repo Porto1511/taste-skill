@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { TimesheetReview, UndoApproval } from "@/components/office/timesheet-review";
 import { fmtMinutes, formatShortDate } from "@/lib/format";
 import { summariseDay, workLabel } from "@/lib/timesheet";
-import { MswLogo } from "@/components/ui/logo";
+import { NewbyLogo } from "@/components/ui/logo";
 
 export const dayName = (d: string) => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 const span = (a: string | null, b: string | null) => (a ? `${a}${b ? `–${b}` : "–…"}` : "—");
@@ -32,7 +32,7 @@ export function TimesheetWeeks({ people, monday, showNames, approve = true }: { 
                 <h1 className="text-[22px] font-bold">{p.full_name}</h1>
                 <p>Week of {formatShortDate(monday)} – {formatShortDate(addDays(monday, 6))}</p>
               </div>
-              <div className="text-right text-[11px]"><MswLogo className="ml-auto h-9" /><p className="mt-1">MSW UK Ltd</p></div>
+              <div className="text-right text-[11px]"><NewbyLogo className="ml-auto h-12" /><p className="mt-1">Newby Decking Services Ltd</p></div>
             </div>
             {showNames && <h2 className="mb-2 text-[20px] font-semibold print:hidden">{p.full_name}</h2>}
             <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">

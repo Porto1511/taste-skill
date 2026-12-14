@@ -16,7 +16,7 @@ export function HandoverView({ h }: { h: HandoverDetail }) {
         <TradeChips scopes={h.scopes} className="mt-2" />
         <p className="mt-1.5 text-[13px] text-muted"><span className="font-mono">{h.job_number}</span> · {h.job_name}{h.area_name ? ` · ${h.area_name}` : ""}</p>
         <div className="mt-4">
-          <ShareCopy url={pdf} fileName={`MSW_${h.job_number}_${h.title.replace(/[^\w]+/g, "_")}.pdf`} title={`MSW completion certificate — ${h.job_number} ${h.title}`} email={h.signer_email} />
+          <ShareCopy url={pdf} fileName={`MSW_${h.job_number}_${h.title.replace(/[^\w]+/g, "_")}.pdf`} title={`Newby completion certificate — ${h.job_number} ${h.title}`} email={h.signer_email} />
         </div>
       </div>
 
@@ -49,7 +49,7 @@ export function HandoverView({ h }: { h: HandoverDetail }) {
       <div className="grid gap-3 sm:grid-cols-2">
         {h.msw_signature_path && (
           <div className="rounded-2xl border border-line bg-card p-4">
-            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">Signed MSW</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">Signed Newby</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- authorised API image */}
             <img src={`/api/files/signatures/${h.id}?who=msw`} alt={`Signature of ${h.msw_signer_name ?? h.captured_by_name}`} className="mt-2 h-20 max-w-full object-contain" />
             <p className="mt-1 font-semibold uppercase">{h.msw_signer_name ?? h.captured_by_name}</p>

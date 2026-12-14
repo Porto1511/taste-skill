@@ -47,7 +47,7 @@ export function StartTalk({ jobId, talks, canSend, companies, back = "site", def
                 {talks.filter((t) => t.category === c).map((t) => (
                   <div key={t.id}>
                     <label className={cn("flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2", talkId === t.id && "bg-brand/5")}>
-                      <input type="radio" name="pick" value={t.id} checked={talkId === t.id} onChange={() => { setTalkId(t.id); setOpen(t.id); }} className="size-5 accent-[#d31112]" />
+                      <input type="radio" name="pick" value={t.id} checked={talkId === t.id} onChange={() => { setTalkId(t.id); setOpen(t.id); }} className="size-5 accent-brand" />
                       <span className="min-w-0 flex-1 text-[15px] font-semibold">{t.number ? `${t.number}. ` : ""}{t.title}</span>
                       <button type="button" onClick={(e) => { e.preventDefault(); setOpen(open === t.id ? null : t.id); }} className="shrink-0 text-[13px] font-semibold text-muted underline">{open === t.id ? "Hide" : "Read"}</button>
                     </label>

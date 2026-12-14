@@ -47,7 +47,7 @@ export function ReportThread({ data, children }: { data: ReportDetail; children?
               </span>
               <div className={cn("min-w-0 max-w-[85%] rounded-2xl px-4 py-3", r.from_office ? "rounded-tl-sm bg-card shadow-[var(--shadow-card)] ring-1 ring-line" : "rounded-tr-sm bg-signal-soft")}>
                 <p className="text-[13px] font-semibold">
-                  {r.author_name}{r.from_office ? " · MSW office" : ""}
+                  {r.author_name}{r.from_office ? " · Newby office" : ""}
                   <span className="ml-1.5 font-normal text-muted">{formatDateTime(r.created_at)}</span>
                 </p>
                 {r.status_to && (

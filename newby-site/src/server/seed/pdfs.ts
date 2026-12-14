@@ -40,7 +40,7 @@ function box(page: PDFPage, x: number, y: number, w: number, h: number, width = 
 export async function makeDrawingPdf(spec: DrawingSpec): Promise<Buffer> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${spec.docNumber} rev ${spec.revision} — ${spec.title}`);
-  pdf.setAuthor("MSW UK Ltd (fictional demonstration data)");
+  pdf.setAuthor("Newby Decking Services Ltd (fictional demonstration data)");
   pdf.setSubject(spec.projectName);
   const page = pdf.addPage([1190.55, 841.89]); // A3 landscape
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
@@ -177,8 +177,8 @@ export async function makeDrawingPdf(spec: DrawingSpec): Promise<Buffer> {
     "4. Side laps stitched @ 450mm c/c max.",
     "5. Edge protection / netting to be in place",
     "   before deck is laid at leading edges.",
-    "6. Report any discrepancy to MSW office",
-    "   via MSW Site before proceeding.",
+    "6. Report any discrepancy to Newby office",
+    "   via Newby Site before proceeding.",
   ];
   ny -= 14;
   for (const n of notes) {
@@ -206,13 +206,13 @@ export async function makeDrawingPdf(spec: DrawingSpec): Promise<Buffer> {
   const tbh = 262;
   box(page, tbx, ty, tbw, tbh, 1.2);
   page.drawRectangle({ x: tbx, y: ty + tbh - 46, width: tbw, height: 46, color: ink });
-  text(page, "MSW", tbx + 12, ty + tbh - 32, 22, bold, rgb(1, 0.74, 0.11));
+  text(page, "Newby", tbx + 12, ty + tbh - 32, 22, bold, rgb(1, 0.74, 0.11));
   text(page, "UK LTD", tbx + 72, ty + tbh - 22, 8, bold, rgb(1, 1, 1));
   text(page, "Safety netting  |  Metal decking  |  Shear studs  |  Edge trims", tbx + 72, ty + tbh - 33, 5.5, regular, rgb(0.85, 0.85, 0.85));
 
   const rowsTB: [string, string][] = [
     ["PROJECT", spec.projectName],
-    ["MSW JOB No.", spec.jobNumber],
+    ["Newby JOB No.", spec.jobNumber],
     ["CLIENT / MAIN CONTRACTOR", spec.mainContractor],
     ["DRAWING TITLE", spec.title],
   ];
@@ -291,7 +291,7 @@ function wrap(s: string, font: PDFFont, size: number, max: number): string[] {
 export async function makeRamsPdf(spec: RamsSpec): Promise<Buffer> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${spec.reference} rev ${spec.revision} — ${spec.title}`);
-  pdf.setAuthor("MSW UK Ltd (fictional demonstration data)");
+  pdf.setAuthor("Newby Decking Services Ltd (fictional demonstration data)");
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const W = 595.28;
@@ -305,7 +305,7 @@ export async function makeRamsPdf(spec: RamsSpec): Promise<Buffer> {
     page = pdf.addPage([W, H]);
     pages.push(page);
     page.drawRectangle({ x: 0, y: H - 64, width: W, height: 64, color: ink });
-    text(page, "MSW", M, H - 42, 20, bold, rgb(1, 0.74, 0.11));
+    text(page, "Newby", M, H - 42, 20, bold, rgb(1, 0.74, 0.11));
     text(page, "RISK ASSESSMENT & METHOD STATEMENT", M + 58, H - 30, 9, bold, rgb(1, 1, 1));
     text(page, `${spec.reference}  |  Rev ${spec.revision}  |  ${spec.date}`, M + 58, H - 43, 8, regular, rgb(0.85, 0.85, 0.85));
     page.drawText("FICTIONAL DEMONSTRATION DOCUMENT", {
@@ -339,7 +339,7 @@ export async function makeRamsPdf(spec: RamsSpec): Promise<Buffer> {
   y -= 26;
 
   const meta: [string, string][] = [
-    ["MSW job number", spec.jobNumber],
+    ["Newby job number", spec.jobNumber],
     ["Main contractor", spec.mainContractor],
     ["Activity", spec.activity],
     ["Document reference", `${spec.reference} rev ${spec.revision}`],
@@ -360,7 +360,7 @@ export async function makeRamsPdf(spec: RamsSpec): Promise<Buffer> {
   y -= 66;
 
   heading("1. Scope of works");
-  para(`This RAMS covers ${spec.activity.toLowerCase()} carried out by MSW UK Ltd and its approved subcontractors at ${spec.projectName}. Works are to be carried out only in the areas allocated by the MSW office and only to current approved-for-construction drawings available in MSW Site.`);
+  para(`This RAMS covers ${spec.activity.toLowerCase()} carried out by Newby Decking Services Ltd and its approved subcontractors at ${spec.projectName}. Works are to be carried out only in the areas allocated by the Newby office and only to current approved-for-construction drawings available in Newby Site.`);
 
   heading("2. Sequence of works");
   spec.sequence.forEach((s, i) => para(`${i + 1}. ${s}`));
@@ -378,15 +378,15 @@ export async function makeRamsPdf(spec: RamsSpec): Promise<Buffer> {
   para(spec.ppe.join(", ") + ".");
 
   heading("5. Emergency arrangements");
-  para("In an emergency follow the main contractor's site emergency procedure. Raise the alarm, make the area safe if it is safe to do so, and inform the site manager immediately by phone. Urgent safety issues must be communicated in person or by telephone - reporting in MSW Site is in addition to, not instead of, immediate communication.");
+  para("In an emergency follow the main contractor's site emergency procedure. Raise the alarm, make the area safe if it is safe to do so, and inform the site manager immediately by phone. Urgent safety issues must be communicated in person or by telephone - reporting in Newby Site is in addition to, not instead of, immediate communication.");
   para("Rescue from height: a site-specific rescue plan must be briefed before work at height starts. Rescue equipment must be on the working level at all times.");
 
   heading("6. Briefing record");
-  para("Operatives must be briefed on this RAMS and sign the hard-copy briefing register held on site before starting work. The briefing register is retained by the MSW supervisor.");
+  para("Operatives must be briefed on this RAMS and sign the hard-copy briefing register held on site before starting work. The briefing register is retained by the Newby supervisor.");
 
   pages.forEach((p, i) => {
     text(p, `Page ${i + 1} of ${pages.length}`, W - M - 50, 30, 7.5, regular, grey);
-    text(p, "Uncontrolled when printed - always check MSW Site for the current revision.", M, 30, 7.5, regular, grey);
+    text(p, "Uncontrolled when printed - always check Newby Site for the current revision.", M, 30, 7.5, regular, grey);
   });
 
   return Buffer.from(await pdf.save());

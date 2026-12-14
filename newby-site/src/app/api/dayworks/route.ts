@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   if (form.get("confirmed") !== "1") return Response.json({ error: "The client must tick the confirmation." }, { status: 422 });
   const client = await fileFrom(form.get("signature"));
   const msw = await fileFrom(form.get("mswSignature"));
-  if (!client || !msw) return Response.json({ error: "Both signatures are needed: MSW and the client." }, { status: 422 });
+  if (!client || !msw) return Response.json({ error: "Both signatures are needed: Newby and the client." }, { status: 422 });
   try {
     const res = await createDaywork(viewer, parsed.data, { client, msw });
     return Response.json({ id: res.id, href: `/jobs/${res.jobId}/daywork/${res.id}` }, { status: 201 });

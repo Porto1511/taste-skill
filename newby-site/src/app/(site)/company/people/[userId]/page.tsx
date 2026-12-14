@@ -46,7 +46,7 @@ export default async function CompanyPersonPage({ params, searchParams }: { para
               ))}
               <p className="px-1 text-[13px] text-muted">They see all the drawings, RAMS and info for a ticked job.</p>
             </div>
-          ) : <EmptyState title="No jobs yet">MSW haven&apos;t given your company a job yet.</EmptyState>}
+          ) : <EmptyState title="No jobs yet">Newby haven&apos;t given your company a job yet.</EmptyState>}
         </section>
       )}
 

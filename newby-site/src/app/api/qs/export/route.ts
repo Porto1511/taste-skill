@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   return new Response(lines.join("\r\n") + "\r\n", {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="MSW-QS-check-${f.from}-to-${f.to}.csv"`,
+      "Content-Disposition": `attachment; filename="Newby-QS-check-${f.from}-to-${f.to}.csv"`,
       "Cache-Control": "private, no-store",
     },
   });

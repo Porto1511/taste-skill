@@ -8,7 +8,7 @@ import { withUser } from "@/server/db";
 const ukDate = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 
 /**
- * A job's site diary as an MSW-branded PDF (A4 portrait).  ?days=7 or ?days=30 for
+ * A job's site diary as an Newby-branded PDF (A4 portrait).  ?days=7 or ?days=30 for
  * just the recent part; otherwise the whole diary.  RLS decides whose entries appear:
  * the office gets every gang's, a company only its own.
  */

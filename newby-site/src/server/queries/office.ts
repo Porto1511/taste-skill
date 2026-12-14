@@ -3,7 +3,7 @@ import { withUser } from "../db";
 import type { Viewer } from "../auth/viewer";
 import type { SiteReportSummary } from "./site";
 
-/* MSW office reads.  RLS still applies (staff policies grant the access);
+/* Newby office reads.  RLS still applies (staff policies grant the access);
    pages additionally call requireStaff()/requireAdmin(). */
 
 export type JobStatus = "planned" | "live" | "on_hold" | "complete";

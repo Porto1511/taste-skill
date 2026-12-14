@@ -47,7 +47,7 @@ function CompanyCard({ company, canEdit }: { company: CertificateCompany; canEdi
   return (
     <section className="overflow-hidden rounded-[var(--radius-card)] bg-card shadow-[var(--shadow-card)] ring-1 ring-line">
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-4">
-        <h2 className="text-[17px] font-semibold">{company.name}{company.is_msw && <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-2">MSW&apos;s own</span>}</h2>
+        <h2 className="text-[17px] font-semibold">{company.name}{company.is_msw && <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] font-semibold text-brand-2">Newby&apos;s own</span>}</h2>
         <span className="text-[13px] text-muted">{company.certificates.length} file{company.certificates.length === 1 ? "" : "s"}</span>
       </div>
       {company.certificates.length > 0 ? (
@@ -99,7 +99,7 @@ function CertRow({ cert, company, canEdit }: { cert: CertificateCompany["certifi
             onClick={async () => { setSending(true); try { await sendPdf(url, fileName, `${company} — ${cert.title}`, email || null); } catch { /* cancelled */ } setSending(false); }}>
             {sending ? "Preparing…" : "Send"}
           </button>
-          <p className="text-[12px] text-muted sm:col-span-2">Until the MSW email is connected, this opens your phone&apos;s share options (email, WhatsApp…) or, on a computer, downloads the file and starts an email to the address above.</p>
+          <p className="text-[12px] text-muted sm:col-span-2">Until the Newby email is connected, this opens your phone&apos;s share options (email, WhatsApp…) or, on a computer, downloads the file and starts an email to the address above.</p>
         </div>
       )}
       {state.error && <p className="mt-1 text-[13px] text-danger" role="alert">{state.error}</p>}

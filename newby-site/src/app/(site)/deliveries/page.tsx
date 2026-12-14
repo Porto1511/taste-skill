@@ -18,7 +18,7 @@ export default async function DeliveriesPage() {
     <div>
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">MSW deliveries</p>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">Newby deliveries</p>
           <h1 className="text-[28px] font-bold tracking-tight">Deliveries</h1>
         </div>
         <ButtonLink href="/deliveries/new" variant="primary"><Plus className="size-5" weight="bold" /> New delivery</ButtonLink>

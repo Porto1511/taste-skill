@@ -46,7 +46,7 @@ export const revisionInput = z.object({
 
 export const jobInput = z
   .object({
-    jobNumber: z.string().trim().min(2, "Enter the MSW job number").max(40),
+    jobNumber: z.string().trim().min(2, "Enter the Newby job number").max(40),
     name: z.string().trim().min(2, "Enter the project name").max(160),
     siteAddress: z.string().trim().min(3, "Enter the site address").max(400),
     postcode: optionalText(12),

@@ -2,7 +2,7 @@ import { getViewer } from "@/server/auth/viewer";
 import { notFound } from "@/server/files/serve";
 import { pdfResponse, siteReportPdf } from "@/server/files/report-pdfs";
 
-/** A site report as an MSW-branded PDF with its photos, for sending to the client. Whoever can see the report can get it. */
+/** A site report as an Newby-branded PDF with its photos, for sending to the client. Whoever can see the report can get it. */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const viewer = await getViewer();
   const { id } = await params;

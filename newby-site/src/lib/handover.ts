@@ -1,5 +1,5 @@
 /* Shared handover / completion certificate definitions (client + server).
-   Wording follows MSW's paper certificates. */
+   Wording follows Newby's paper certificates. */
 
 export interface CertField { key: string; label: string; required?: boolean; multiline?: boolean; numeric?: boolean; placeholder?: string }
 export interface TradeDef { id: "netting" | "deck" | "studs"; label: string; long: string; title: string; statement: string; fields: CertField[] }

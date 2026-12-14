@@ -11,15 +11,15 @@ import { londonToday } from "@/lib/week";
 
 export const metadata: Metadata = { title: "Invoices" };
 
-/** The manager's invoices to MSW. Only they and the MSW office can see this page's contents. */
+/** The manager's invoices to Newby. Only they and the Newby office can see this page's contents. */
 export default async function CompanyInvoicesPage() {
   const viewer = await requireBoss();
   const [{ jobs }, invoices] = await Promise.all([getCompanyOverview(viewer), listInvoices(viewer)]);
   return (
     <div className="grid gap-6">
       <PageHeader back={{ href: "/company", label: viewer.companyName }} title="Invoices"
-        description="Send MSW your invoice for a job. The QS checks it against the sign-offs, daywork and variations." />
-      {jobs.length ? <InvoiceUpload jobs={jobs} today={londonToday()} /> : <EmptyState title="No jobs yet">You can send an invoice once MSW have given you a job.</EmptyState>}
+        description="Send Newby your invoice for a job. The QS checks it against the sign-offs, daywork and variations." />
+      {jobs.length ? <InvoiceUpload jobs={jobs} today={londonToday()} /> : <EmptyState title="No jobs yet">You can send an invoice once Newby have given you a job.</EmptyState>}
       <section>
         <SectionTitle>Sent</SectionTitle>
         {invoices.length ? (
@@ -31,7 +31,7 @@ export default async function CompanyInvoicesPage() {
                   <span className="tabular font-bold">{money(i.amount)}</span>
                 </div>
                 <p className="text-[13px] text-muted"><span className="font-mono">{i.job_number}</span> {i.job_name} · {formatDate(i.invoice_date)}</p>
-                <div className="mt-1 flex flex-wrap items-center gap-2"><InvoiceStatus status={i.status} />{i.office_note && <span className="text-[13px]">MSW: {i.office_note}</span>}</div>
+                <div className="mt-1 flex flex-wrap items-center gap-2"><InvoiceStatus status={i.status} />{i.office_note && <span className="text-[13px]">Newby: {i.office_note}</span>}</div>
               </a>
             ))}
           </Card>

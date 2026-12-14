@@ -72,7 +72,7 @@ test.describe("toolbox talks", () => {
   });
 
   test("the office sends a talk to the job; another company's lad gets it to sign on his own phone", async ({ page }) => {
-    await signIn(page, "damian.pendleton@msw.example");
+    await signIn(page, "billy.newby@newby.example");
     await page.goto("/office/toolbox");
     await expect(page.getByRole("heading", { name: "Toolbox talks" })).toBeVisible();
     await expect(page.getByText("25 talks")).toBeVisible();

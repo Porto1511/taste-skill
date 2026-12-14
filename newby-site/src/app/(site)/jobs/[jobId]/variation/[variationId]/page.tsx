@@ -20,7 +20,7 @@ export default async function SiteVariationPage({ params, searchParams }: {
   return (
     <div>
       <PageHeader back={{ href: viewer.isBoss ? `/company/jobs/${jobId}` : `/jobs/${jobId}#reports`, label: v.job_name }} title={<span className="sr-only">Variation</span>} />
-      {signed && <Alert tone="ok" className="mb-4" title="Signed — the copy is saved and the MSW office has been told">Now send the client their copy below.</Alert>}
+      {signed && <Alert tone="ok" className="mb-4" title="Signed — the copy is saved and the Newby office has been told">Now send the client their copy below.</Alert>}
       <VariationView v={v} />
     </div>
   );

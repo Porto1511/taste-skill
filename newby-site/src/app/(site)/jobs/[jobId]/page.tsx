@@ -138,7 +138,7 @@ export default async function SiteJobPage({ params }: Props) {
             id: "drawings", label: "Drawings", count: drawings.length,
             content: drawings.length
               ? <DocumentList jobId={job.id} documents={drawings} areas={areas} kind="drawing" now={now} />
-              : <EmptyState title="No drawings issued for your area yet">They appear here once MSW approves them for construction.</EmptyState>,
+              : <EmptyState title="No drawings issued for your area yet">They appear here once Newby approves them for construction.</EmptyState>,
           },
           {
             id: "rams", label: "RAMS", count: rams.length,
@@ -173,7 +173,7 @@ export default async function SiteJobPage({ params }: Props) {
                     {job.site_contact_name && (
                       <Contact icon={<UserCircle />} name={job.site_contact_name} role={job.site_contact_role} phone={job.site_contact_phone} />
                     )}
-                    {office && <Contact icon={<Buildings />} name={office.full_name} role={`MSW · ${office.job_title ?? "Office"}`} phone={office.phone} />}
+                    {office && <Contact icon={<Buildings />} name={office.full_name} role={`Newby · ${office.job_title ?? "Office"}`} phone={office.phone} />}
                   </div>
                 </Section>
                 {(job.start_date || job.end_date) && (

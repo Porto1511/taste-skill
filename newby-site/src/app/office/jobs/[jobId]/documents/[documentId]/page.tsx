@@ -86,7 +86,7 @@ export default async function OfficeDocumentPage({ params }: { params: Promise<{
                   </ul>
                 )}
               </Card>
-              <p className="mt-2 text-[13px] text-muted">Based on authenticated opens and downloads in MSW Site. It does not confirm the drawing was read or briefed.</p>
+              <p className="mt-2 text-[13px] text-muted">Based on authenticated opens and downloads in Newby Site. It does not confirm the drawing was read or briefed.</p>
             </section>
           )}
         </div>
@@ -100,7 +100,7 @@ export default async function OfficeDocumentPage({ params }: { params: Promise<{
             <Card className="p-5"><EditLock label="Edit details"><DocumentDetailsForm doc={doc} jobAreas={jobAreas} /></EditLock></Card>
           </section>
         </aside> : (
-          <aside><Card className="p-5 text-[14px] text-muted">Only an MSW administrator can upload, issue or delete drawings.</Card></aside>
+          <aside><Card className="p-5 text-[14px] text-muted">Only an Newby administrator can upload, issue or delete drawings.</Card></aside>
         )}
       </div>
     </div>

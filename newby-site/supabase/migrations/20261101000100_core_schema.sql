@@ -1,5 +1,5 @@
 -- =============================================================================
--- MSW Site — core schema
+-- Newby Site — core schema
 -- Operational information only. This schema deliberately contains NO
 -- commercial data (orders, rates, values, invoices or purchasing).
 -- =============================================================================
@@ -10,10 +10,10 @@ create schema if not exists app;
 -- Enumerations
 -- ---------------------------------------------------------------------------
 create type public.app_role as enum (
-  'admin',      -- MSW administrator: full control including access permissions
-  'office',     -- MSW office staff: jobs, documents and reports; cannot change access
-  'operative',  -- MSW direct or subcontractor operative
-  'manager'     -- Subcontractor owner/manager: sees only what MSW explicitly grants
+  'admin',      -- Newby administrator: full control including access permissions
+  'office',     -- Newby office staff: jobs, documents and reports; cannot change access
+  'operative',  -- Newby direct or subcontractor operative
+  'manager'     -- Subcontractor owner/manager: sees only what Newby explicitly grants
 );
 
 create type public.job_status as enum ('planned', 'live', 'on_hold', 'complete');
@@ -69,7 +69,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Companies (MSW itself plus subcontractors)
+-- Companies (Newby itself plus subcontractors)
 -- ---------------------------------------------------------------------------
 create table public.companies (
   id            uuid primary key default gen_random_uuid(),
@@ -110,7 +110,7 @@ create index profiles_company_idx on public.profiles (company_id);
 create trigger profiles_touch before update on public.profiles
   for each row execute function app.touch_updated_at();
 
--- MSW office roles may only be held by members of the MSW company.
+-- Newby office roles may only be held by members of the Newby company.
 create or replace function app.enforce_profile_rules()
 returns trigger
 language plpgsql
@@ -121,7 +121,7 @@ declare
 begin
   select c.is_msw into v_is_msw from public.companies c where c.id = new.company_id;
   if new.role in ('admin', 'office') and not coalesce(v_is_msw, false) then
-    raise exception 'Only MSW employees can hold office roles'
+    raise exception 'Only Newby employees can hold office roles'
       using errcode = 'check_violation';
   end if;
   new.email := lower(trim(new.email));

@@ -26,7 +26,7 @@ export default async function OfficeJobDiaryPage({ params }: { params: Promise<{
       </Card>
       {entries.length > 0 && <Card className="p-4">
         <p className="text-[15px] font-semibold">Send or print the diary</p>
-        <p className="mb-3 mt-1 text-[13px] text-muted">A branded MSW PDF, A4 upright. Open it to print or save; Send copy shares it from this device.</p>
+        <p className="mb-3 mt-1 text-[13px] text-muted">A branded Newby PDF, A4 upright. Open it to print or save; Send copy shares it from this device.</p>
         <DiaryPdf jobId={jobId} jobNumber={data.job.job_number} />
       </Card>}
       {!entries.length && <EmptyState title="No diary entries yet">The lads write one entry a day on their phones, from the job&apos;s Diary.</EmptyState>}

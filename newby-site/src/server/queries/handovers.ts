@@ -94,7 +94,7 @@ export interface DeliveryDetail extends DeliverySummary {
   photos: { id: string; caption: string | null }[];
 }
 
-// Job number/name/address come from the delivery itself, so the MSW driver who raised it can
+// Job number/name/address come from the delivery itself, so the Newby driver who raised it can
 // see it without access to the job; main contractor only shows where the viewer can see the job.
 const dlSummary = `select d.id, d.job_id, d.job_number, d.job_name, d.delivered_by, d.vehicle_reg, d.receiver_name, d.receiver_company,
   d.captured_by_name, d.captured_by_company, d.signed_at, jsonb_array_length(d.items) as item_count, d.items->0->>'description' as first_item,
@@ -122,7 +122,7 @@ export async function getDelivery(viewer: Viewer, id: string): Promise<DeliveryD
 
 export interface DeliveryJob { id: string; job_number: string; name: string; site_address: string; postcode: string | null; main_contractor: string | null; site_contact_name: string | null }
 
-/** Live jobs an MSW driver can book a delivery to (names and addresses only; empty for anyone else). */
+/** Live jobs an Newby driver can book a delivery to (names and addresses only; empty for anyone else). */
 export async function listDeliveryJobs(viewer: Viewer) {
   return withUser(viewer.id, async (tx) => (await tx.query<DeliveryJob>("select * from app.delivery_jobs()")).rows);
 }

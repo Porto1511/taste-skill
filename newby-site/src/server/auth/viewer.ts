@@ -17,9 +17,9 @@ export interface Viewer {
   isMswEmployee: boolean;
   isStaff: boolean;
   isAdmin: boolean;
-  /** MSW's own operatives keep a daily timesheet. */
+  /** Newby's own operatives keep a daily timesheet. */
   keepsTimesheet: boolean;
-  /** Office staff, or an MSW lad given site visits. */
+  /** Office staff, or an Newby lad given site visits. */
   canSiteVisit: boolean;
   /** The manager of a subcontractor: runs their own people, cards and who sees which job. */
   isBoss: boolean;
@@ -69,7 +69,7 @@ export async function requireViewer(): Promise<Viewer> {
   return v;
 }
 
-/** MSW office pages.  Non-staff get a 404 so the office area is not revealed. */
+/** Newby office pages.  Non-staff get a 404 so the office area is not revealed. */
 export async function requireStaff(): Promise<Viewer> {
   const v = await requireViewer();
   if (!v.isStaff) notFound();

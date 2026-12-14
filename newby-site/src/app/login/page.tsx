@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { config } from "@/server/config";
 import { getViewer, homePathFor } from "@/server/auth/viewer";
 import { demoEmail, demoUsers } from "@/server/seed/demo-data";
-import { Logo } from "@/components/ui/logo";
+import { NewbyLogo } from "@/components/ui/logo";
 import { Alert } from "@/components/ui/form";
 import { LoginForm } from "./login-form";
 import { ArrowRight, CaretDown, UsersThree } from "@phosphor-icons/react/dist/ssr";
@@ -16,12 +16,12 @@ import { HardHat, Briefcase, Buildings } from "@phosphor-icons/react/dist/ssr";
 export const metadata: Metadata = { title: "Sign in" };
 
 const personas: { group: string; people: { key: string; hint: string }[] }[] = [
-  { group: "MSW office", people: [
+  { group: "Newby office", people: [
     { key: "claire", hint: "Admin · controls access" },
     { key: "sam", hint: "Office · documents & reports" },
     { key: "pete", hint: "QS · checks hours & deliveries against invoices" },
   ] },
-  { group: "MSW's own lads", people: [
+  { group: "Newby's own lads", people: [
     { key: "ian", hint: "Netting, decking & studs · deliveries · site visits" },
   ] },
   { group: "British Museum gangs", people: [
@@ -31,7 +31,7 @@ const personas: { group: string; people: { key: string; hint: string }[] }[] = [
   { group: "Check who can see what", people: [
     { key: "paul", hint: "Derby Decking · not on the British Museum job, so sees none of it" },
     { key: "dave", hint: "Derby Decking director · sees Derby Decking's own reports, only where the office allows" },
-    { key: "gareth", hint: "MSW operative · every area, keeps a timesheet" },
+    { key: "gareth", hint: "Newby operative · every area, keeps a timesheet" },
   ] },
 ];
 
@@ -41,7 +41,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { next, error } = await searchParams;
   const needCode = config.demoAccount && !(await demoUnlocked());
   const viewIcons = { site: HardHat, manager: Briefcase, office: Buildings } as const;
-  const viewHints = { site: "What the lads see on their phone", manager: "A subcontractor's manager", office: "The MSW office" } as const;
+  const viewHints = { site: "What the lads see on their phone", manager: "A subcontractor's manager", office: "The Newby office" } as const;
 
   return (
     <main className="flex min-h-[100dvh] flex-col lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -49,7 +49,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <section aria-hidden className="relative h-[42vh] min-h-64 shrink-0 overflow-hidden bg-ink lg:m-3 lg:h-auto lg:rounded-[2rem]">
         <div className="absolute inset-0 bg-[url('/img/login-bg.webp')] bg-cover bg-[center_35%]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_9_12/0.35)_0%,transparent_30%,transparent_55%,rgb(8_9_12/0.7)_100%)]" />
-        <p className="absolute left-5 top-[max(1.25rem,env(safe-area-inset-top))] text-[13px] font-medium text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.5)] lg:bottom-8 lg:left-8 lg:top-auto">{COMPANY.name} · Safety netting, decking &amp; shear studs</p>
+        <p className="absolute left-5 top-[max(1.25rem,env(safe-area-inset-top))] text-[13px] font-medium text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.5)] lg:bottom-8 lg:left-8 lg:top-auto">{COMPANY.name} · {COMPANY.trades}</p>
       </section>
 
       {/* Sign-in */}
@@ -57,9 +57,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="flex flex-1 flex-col justify-center">
           <div className="mx-auto w-full max-w-[400px]">
             <span aria-hidden className="mx-auto mb-5 block h-1 w-10 rounded-full bg-ink/15 lg:hidden" />
-            <Logo tone="dark" />
+            <NewbyLogo className="h-24" />
             <h1 className="mt-7 text-[30px] font-semibold tracking-[-0.025em]">Sign in</h1>
-            <p className="mt-1.5 text-[15px] text-muted">For MSW staff and approved subcontractors.</p>
+            <p className="mt-1.5 text-[15px] text-muted">For Newby staff and approved subcontractors.</p>
             {config.demoAccount && (
               <form action={demoSignInAction} className="mt-7 grid gap-2.5">
                 <p className="w-fit rounded-lg bg-signal px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.12em] text-ink">Demo account</p>
@@ -124,7 +124,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             )}
           </div>
         </div>
-        <footer className="mx-auto mt-10 w-full max-w-[400px] text-[12px] text-muted">© {COMPANY.name} · {COMPANY.address}</footer>
+        <footer className="mx-auto mt-10 w-full max-w-[400px] text-[12px] text-muted">© {COMPANY.name}{COMPANY.address ? ` · ${COMPANY.address}` : ""}</footer>
       </section>
     </main>
   );

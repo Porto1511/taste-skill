@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   if (form.get("confirmed") !== "1") return Response.json({ error: "The client must tick the confirmation." }, { status: 422 });
   const client = await fileFrom(form.get("signature"));
   const msw = await fileFrom(form.get("mswSignature"));
-  if (!client || !msw) return Response.json({ error: "Both signatures are needed: MSW and the client." }, { status: 422 });
+  if (!client || !msw) return Response.json({ error: "Both signatures are needed: Newby and the client." }, { status: 422 });
   const files = form.getAll("photos");
   const captions = form.getAll("captions").map((c) => (typeof c === "string" && c.trim() ? c.trim().slice(0, 300) : null));
   try {

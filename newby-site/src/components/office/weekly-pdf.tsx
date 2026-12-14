@@ -19,7 +19,7 @@ export function WeeklyPdf({ jobId, jobNumber, weeks, who = "client" }: { jobId: 
           {weeks.map((w, i) => <option key={w} value={w}>{label(w, i)}</option>)}
         </select>
       </label>
-      <ShareCopy url={`/api/jobs/${jobId}/weekly/pdf?week=${week}`} who={who} fileName={`MSW_weekly_${jobNumber}_${week}.pdf`} title={`MSW weekly site report — ${jobNumber}, w/c ${week}`} />
+      <ShareCopy url={`/api/jobs/${jobId}/weekly/pdf?week=${week}`} who={who} fileName={`MSW_weekly_${jobNumber}_${week}.pdf`} title={`Newby weekly site report — ${jobNumber}, w/c ${week}`} />
     </div>
   );
 }

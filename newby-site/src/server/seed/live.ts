@@ -4,7 +4,7 @@ import type { CreateAuthUser } from "./seed";
 
 /**
  * Real use (MSW_LIVE=1).  The first start wipes everything the demo put in —
- * jobs, companies, people, files, alerts — and leaves just MSW UK Ltd and one
+ * jobs, companies, people, files, alerts — and leaves just Newby Decking Services Ltd and one
  * administrator.  It runs once: after that, nothing is ever seeded or wiped.
  */
 export async function setupLive(
@@ -29,7 +29,7 @@ export async function setupLive(
   const companyId = randomUUID();
   await driver.query(
     `insert into public.companies (id, name, is_msw, trade, contact_name, contact_phone)
-     values ($1, 'MSW UK Ltd', true, 'Safety netting, metal decking, shear studs, edge trims, concrete', 'MSW Office', '0115 9462316')`,
+     values ($1, 'Newby Decking Services Ltd', true, 'Safety netting, metal decking, stud welding, net repairs', 'Newby Office', '07802 410829')`,
     [companyId],
   );
   const id = await createAuthUser({ id: randomUUID(), email: admin.email.toLowerCase(), password: admin.password });

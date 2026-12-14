@@ -1,5 +1,5 @@
 -- =============================================================================
--- Only MSW administrators create jobs and upload/approve drawings & RAMS, and
+-- Only Newby administrators create jobs and upload/approve drawings & RAMS, and
 -- administrators can delete a drawing (all revisions) or a single revision
 -- that is not the one currently issued to site.  Enforced here, not in the UI.
 -- =============================================================================
@@ -47,7 +47,7 @@ declare
   v_status public.revision_status;
 begin
   if not app.is_admin() then
-    raise exception 'Only an MSW administrator can issue drawings' using errcode = '42501';
+    raise exception 'Only an Newby administrator can issue drawings' using errcode = '42501';
   end if;
   select r.document_id, r.status into v_doc, v_status
   from public.document_revisions r where r.id = p_revision for update;
@@ -77,7 +77,7 @@ declare
   v_status public.revision_status;
 begin
   if not app.is_admin() then
-    raise exception 'Only an MSW administrator can withdraw drawings' using errcode = '42501';
+    raise exception 'Only an Newby administrator can withdraw drawings' using errcode = '42501';
   end if;
   select r.status into v_status from public.document_revisions r where r.id = p_revision for update;
   if v_status is null then

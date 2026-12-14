@@ -7,10 +7,10 @@ import { WalkthroughProvider } from "@/lib/walkthrough";
 import { config } from "@/server/config";
 
 export const metadata: Metadata = {
-  title: { default: "MSW Site", template: "%s · MSW Site" },
-  description: "Drawings, RAMS and site reporting for MSW UK Ltd.",
-  applicationName: "MSW Site",
-  appleWebApp: { capable: true, title: "MSW Site", statusBarStyle: "black-translucent" },
+  title: { default: "Newby Site", template: "%s · Newby Site" },
+  description: "Drawings, RAMS and site reporting for Newby Decking Services Ltd.",
+  applicationName: "Newby Site",
+  appleWebApp: { capable: true, title: "Newby Site", statusBarStyle: "black-translucent" },
   robots: { index: false, follow: false },
 };
 

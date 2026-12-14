@@ -38,7 +38,7 @@ export function DemoStrip({ current }: { current?: "site" | "manager" | "office"
   const line = LINES[Math.floor(requestNow() / 864e5) % LINES.length]; // a new one each day
   return (
     <aside aria-label="Credits" className="mx-auto mt-3 flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full bg-card px-1.5 py-1 pr-4 text-[12px] text-muted shadow-[var(--shadow-card)] ring-1 ring-line">
-      <span className="shrink-0 rounded-full bg-[linear-gradient(180deg,#e11d1e,#b30e10)] px-2.5 py-0.5 text-[12px] font-semibold text-white">Made by {BUILT_BY}</span>
+      <span className="shrink-0 rounded-full bg-[linear-gradient(180deg,#5567b4,#36468a)] px-2.5 py-0.5 text-[12px] font-semibold text-white">Made by {BUILT_BY}</span>
       <span className="line-clamp-2 font-semibold text-ink">{line}</span>
     </aside>
   );

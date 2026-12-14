@@ -13,7 +13,7 @@ import { formatDate, formatShortDate, labels } from "@/lib/format";
 import { hrs, parseQsParams, qsPresets } from "@/lib/qs";
 import { cn } from "@/lib/cn";
 import { PrintButton } from "@/components/office/print-button";
-import { MswLogo } from "@/components/ui/logo";
+import { NewbyLogo } from "@/components/ui/logo";
 import { COMPANY } from "@/lib/company";
 import { listInvoices } from "@/server/queries/invoices";
 import { InvoiceStatus, money } from "@/components/office/invoice-status";
@@ -44,14 +44,14 @@ export default async function QsPage({ searchParams }: { searchParams: Promise<P
 
   return (
     <div className="print-landscape grid gap-6 print:gap-4">
-      {/* Printed copy: MSW letterhead, the job and the dates. */}
+      {/* Printed copy: Newby letterhead, the job and the dates. */}
       <div className="hidden items-start justify-between border-b-2 border-black pb-3 print:flex">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.12em]">QS check</p>
           <p className="text-[20px] font-bold">{job ? `${job.job_number} — ${job.name}` : "All jobs"}</p>
           <p className="text-[12px]">{formatDate(f.from)} to {formatDate(f.to)}{f.companyId ? ` · ${opts.companies.find((c) => c.id === f.companyId)?.name ?? ""}` : ""}</p>
         </div>
-        <div className="text-right text-[11px]"><MswLogo className="ml-auto h-9" /><p className="mt-1">{COMPANY.name}</p></div>
+        <div className="text-right text-[11px]"><NewbyLogo className="ml-auto h-12" /><p className="mt-1">{COMPANY.name}</p></div>
       </div>
       <div className="print:hidden">
       <PageHeader title="QS check"

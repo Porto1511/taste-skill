@@ -18,7 +18,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   const [companies, people] = await Promise.all([listCompanies(viewer), listPeople(viewer, { q: q.trim().slice(0, 80) })]);
   return (
     <div>
-      <PageHeader title="People & companies" description="MSW employees, subcontracting companies and their operatives. You give a job to a company; its manager chooses which of their lads see it. MSW lads are added to jobs here."
+      <PageHeader title="People & companies" description="Newby employees, subcontracting companies and their operatives. You give a job to a company; its manager chooses which of their lads see it. Newby lads are added to jobs here."
         actions={viewer.isAdmin && <>
           <ButtonLink href="/office/people/companies/new"><Buildings className="size-5" /> Add company</ButtonLink>
           <ButtonLink href="/office/people/new" variant="primary"><Plus className="size-5" weight="bold" /> Add person</ButtonLink>
@@ -30,7 +30,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
             <Link key={c.id} href={`/office/people/companies/${c.id}`} className="rounded-[var(--radius-card)] border border-line bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-ink/30">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-semibold">{c.name}</p>
-                {c.is_msw ? <Badge tone="dark">MSW</Badge> : !c.active ? <Badge tone="danger">Inactive</Badge> : null}
+                {c.is_msw ? <Badge tone="dark">Newby</Badge> : !c.active ? <Badge tone="danger">Inactive</Badge> : null}
               </div>
               <p className="text-[13px] text-muted">{c.trade ?? "—"}</p>
               <p className="mt-3 text-[13px]"><span className="font-semibold">{c.active_people}</span> active people · <span className="font-semibold">{c.live_jobs}</span> live jobs</p>

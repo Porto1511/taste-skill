@@ -26,7 +26,7 @@ export default async function OfficeTimesheetsPage({ searchParams }: { searchPar
   return (
     <div className="print-landscape max-w-5xl print:max-w-none">
       <div className="print:hidden">
-        <PageHeader title="Timesheets" description="MSW's own lads: every day of the week, where they were, their times and what they did. Hours only — no rates or pay."
+        <PageHeader title="Timesheets" description="Newby's own lads: every day of the week, where they were, their times and what they did. Hours only — no rates or pay."
           actions={<div className="flex flex-wrap gap-2"><PrintButton label="Print the week" />
             <ButtonLink href={`/api/timesheets/export?week=${monday}`} external><DownloadSimple className="size-5" /> Export CSV</ButtonLink></div>} />
         <div className="mb-5 flex flex-wrap items-center gap-2">

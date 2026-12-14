@@ -1,5 +1,5 @@
 -- =============================================================================
--- Completion certificates in MSW's own format, and daywork sheets.
+-- Completion certificates in Newby's own format, and daywork sheets.
 -- Neither holds rates or prices: commercial terms stay on the order.
 -- =============================================================================
 
@@ -39,8 +39,8 @@ create table public.dayworks (
 );
 create index dayworks_job_idx on public.dayworks (job_id, signed_at desc);
 
--- Who can see a daywork sheet: MSW office; the person who raised it while on
--- the job; a subcontractor manager for their own company where MSW granted
+-- Who can see a daywork sheet: Newby office; the person who raised it while on
+-- the job; a subcontractor manager for their own company where Newby granted
 -- report visibility on that job.  Other gangs never see each other's sheets.
 create or replace function app.can_see_daywork(p_daywork uuid)
 returns boolean
@@ -180,7 +180,7 @@ create policy deliveries_insert on public.deliveries for insert to authenticated
   with check (captured_by = auth.uid() and app.has_job_access(job_id));
 grant select, insert on public.deliveries to authenticated;
 
--- Storage read policy covers MSW signatures and daywork signatures too.
+-- Storage read policy covers Newby signatures and daywork signatures too.
 create or replace function app.can_read_storage_object(p_name text)
 returns boolean
 language sql stable security definer set search_path = ''

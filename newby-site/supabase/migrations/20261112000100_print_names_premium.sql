@@ -1,4 +1,4 @@
--- Every signature has a printed name with it.  MSW's signer is typed on the
+-- Every signature has a printed name with it.  Newby's signer is typed on the
 -- day (it may not be the person holding the phone); older records fall back
 -- to whoever captured them.
 alter table public.handovers add column msw_signer_name text

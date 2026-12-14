@@ -146,11 +146,11 @@ export async function seedDemo(
                 ...(/concrete/i.test(d.title) ? ramsHazards.concrete : []),
               ],
               sequence: [
-                "Confirm allocated work area with the MSW supervisor and check the current drawing revision in MSW Site.",
+                "Confirm allocated work area with the Newby supervisor and check the current drawing revision in Newby Site.",
                 "Check nets / edge protection are in place and inspection tags signed before starting.",
                 "Receive materials by crane to the agreed landing position; check delivery against drawing schedule.",
                 "Carry out the works in the sequence shown on the approved drawings, keeping leading edges protected.",
-                "Inspect completed work, clear the area of offcuts and fixings, and record progress in MSW Site.",
+                "Inspect completed work, clear the area of offcuts and fixings, and record progress in Newby Site.",
               ],
               ppe: ["Hard hat", "Safety boots (S3)", "High-visibility vest", "Cut-resistant gloves", "Safety glasses", "Hearing protection where signed"],
             });
@@ -294,7 +294,7 @@ export async function seedExtras(driver: Driver, store: FileStore) {
   );
   if (existing.rows[0].h > 0 || existing.rows[0].t > 0) return;
 
-  // Timesheets: the last six working days for MSW's own operatives.
+  // Timesheets: the last six working days for Newby's own operatives.
   const plan: { user: string; job: string | null; location?: string; reg: string; mode: "driver" | "passenger" }[] = [
     { user: "gareth", job: "bm", reg: "MS21 NET", mode: "driver" },
     { user: "luke", job: "riverside", reg: "MS70 DEK", mode: "driver" },
@@ -346,7 +346,7 @@ export async function seedExtras(driver: Driver, store: FileStore) {
          declaration, signature_path, captured_by, captured_by_name, captured_by_company, signed_at, created_at, scopes)
        values ($1,$2,$3,$4,$5,$6::jsonb,'Martin Doyle','Kingsgate Construction Ltd','Site Manager',null,$7,$8,$9,'-','-',$10,$10,'{deck,studs}')`,
       [handoverId, jobId("bm"), areaId("bm", "l2"), L2_TITLE, L2_SCOPE, JSON.stringify(L2_CHECKLIST),
-        "I confirm that the works described above have been inspected and are accepted as complete, and that the area is handed over from MSW UK Ltd in the condition shown.",
+        "I confirm that the works described above have been inspected and are accepted as complete, and that the area is handed over from Newby Decking Services Ltd in the condition shown.",
         sigPath, userId("john"), at(when)],
     ), { actorId: userId("john"), at: at(when) },
   );
@@ -369,9 +369,9 @@ const L2_SCOPE = "Level 2 deck complete grids A–H / 1–6 including edge trims
 const L2_CHECKLIST = [
   { label: "Metal deck laid and fixed to current drawings", checked: true, section: "deck" },
   { label: "Edge trims installed and restrained", checked: true, section: "deck" },
-  { label: "Area clear of MSW materials, offcuts and waste", checked: true, section: "deck" },
+  { label: "Area clear of Newby materials, offcuts and waste", checked: true, section: "deck" },
   { label: "Shear studs complete to the current stud layout", checked: true, section: "studs" },
-  { label: "Area clear of MSW materials, offcuts and waste", checked: true, section: "studs" },
+  { label: "Area clear of Newby materials, offcuts and waste", checked: true, section: "studs" },
 ];
 
 /**
@@ -404,9 +404,9 @@ async function insertNetsHandover(driver: Driver, store: FileStore, netsId: stri
         JSON.stringify([
           { label: "Nets installed to the current netting layout", checked: true, section: "netting" },
           { label: "Nets tied off and inspected", checked: true, section: "netting" },
-          { label: "Area clear of MSW materials, offcuts and waste", checked: true, section: "netting" },
+          { label: "Area clear of Newby materials, offcuts and waste", checked: true, section: "netting" },
         ]),
-        "I confirm that the works described above have been inspected and are accepted as complete, and that the area is handed over from MSW UK Ltd in the condition shown.",
+        "I confirm that the works described above have been inspected and are accepted as complete, and that the area is handed over from Newby Decking Services Ltd in the condition shown.",
         sigPath, userId("liam"), at(when)],
     ), { actorId: userId("liam"), at: at(when) },
   );
@@ -421,7 +421,7 @@ async function insertNetsHandover(driver: Driver, store: FileStore, netsId: stri
 }
 
 /**
- * Certificate details (paper-form fields), MSW signatures, a daywork sheet
+ * Certificate details (paper-form fields), Newby signatures, a daywork sheet
  * and a delivery note for the demo (fictional data). Idempotent.
  */
 export async function patchDemoCertificates(driver: Driver, store: FileStore) {
@@ -575,7 +575,7 @@ export async function patchDemoRoles(driver: Driver) {
     tx.query("update public.profiles set role = 'office' where id = $1 and role = 'admin'", [userId("richard")]));
 }
 
-/** Ian Spencer (MSW): net, deck & studs, deliveries and site visits. Creates him on an older demo; idempotent. */
+/** Ian Spencer (Newby): net, deck & studs, deliveries and site visits. Creates him on an older demo; idempotent. */
 export async function patchDemoIan(driver: Driver, createAuthUser: CreateAuthUser, password: string) {
   const ian = demoUsers.find((u) => u.key === "ian")!;
   const exists = await driver.query("select 1 from public.profiles where id = $1", [userId("ian")]);
@@ -589,7 +589,7 @@ export async function patchDemoIan(driver: Driver, createAuthUser: CreateAuthUse
     });
     await runAsSystem(driver, (tx) =>
       tx.query("select public.grant_job_access($1, $2::uuid[], true, '{}'::uuid[], null, null, $3, false)",
-        [jobId("bm"), [userId("ian")], "MSW — netting, decking & studs"]), { actorId: userId("claire") });
+        [jobId("bm"), [userId("ian")], "Newby — netting, decking & studs"]), { actorId: userId("claire") });
   }
   await runAsSystem(driver, (tx) => tx.query("update public.profiles set site_visits = true where id = $1", [userId("ian")]));
 }

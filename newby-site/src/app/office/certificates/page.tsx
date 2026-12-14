@@ -11,7 +11,7 @@ export default async function OfficeCertificatesPage() {
   const companies = await listCertificateLibrary(viewer);
   return (
     <div>
-      <PageHeader title="Certificates" description="Net certificates and other certs for MSW and each subcontractor — print them or send them when a client asks. Subcontractors can upload their own." />
+      <PageHeader title="Certificates" description="Net certificates and other certs for Newby and each subcontractor — print them or send them when a client asks. Subcontractors can upload their own." />
       <CertificateLibrary companies={companies} />
     </div>
   );

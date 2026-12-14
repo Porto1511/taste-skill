@@ -43,7 +43,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           <section>
             <SectionTitle>Job access</SectionTitle>
             {staff ? (
-              <Alert tone="info">MSW office users can see every job.</Alert>
+              <Alert tone="info">Newby office users can see every job.</Alert>
             ) : (
               <Card className="divide-y divide-line overflow-hidden">
                 {active.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted">Not allocated to any job — they see an empty My Jobs screen.</p>}
@@ -100,7 +100,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
               <section><SectionTitle>Details</SectionTitle><Card className="p-5"><EditLock label="Edit details"><EditPersonForm person={p} companies={companies} isSelf={p.id === viewer.id} /></EditLock></Card></section>
               <section><SectionTitle>Account</SectionTitle><Card className="p-5"><EditLock label="Password / switch off"><PersonAccountControls userId={p.id} active={p.active} isSelf={p.id === viewer.id} demo={config.isDemo} /></EditLock></Card></section>
             </>
-          ) : <Alert tone="info">Only MSW administrators can edit people.</Alert>}
+          ) : <Alert tone="info">Only Newby administrators can edit people.</Alert>}
         </aside>
       </div>
     </div>

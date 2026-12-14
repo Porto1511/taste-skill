@@ -1,8 +1,8 @@
 -- =============================================================================
--- MSW Site — subcontractor invoices for the QS.
+-- Newby Site — subcontractor invoices for the QS.
 --
 -- The ONLY commercial data in the app, so it is fenced off hard:
---   * seen by the MSW office, and by the boss of the company that sent it;
+--   * seen by the Newby office, and by the boss of the company that sent it;
 --   * never by operatives (not even that company's own), never by another
 --     company, never in job activity or notifications anyone else receives.
 -- =============================================================================
@@ -55,7 +55,7 @@ begin
     new.checked_at := null;
   end if;
   select p.full_name into new.uploaded_by_name from public.profiles p where p.id = new.uploaded_by;
-  -- A company invoices only for a job MSW gave it (now or before).
+  -- A company invoices only for a job Newby gave it (now or before).
   if not exists (select 1 from public.job_companies jc where jc.job_id = new.job_id and jc.company_id = new.company_id) then
     raise exception 'Your company has not been given that job' using errcode = '42501';
   end if;
@@ -73,7 +73,7 @@ as $$
 begin
   if app.is_api_context() then
     if not app.is_staff() then
-      raise exception 'Only the MSW office can check invoices' using errcode = '42501';
+      raise exception 'Only the Newby office can check invoices' using errcode = '42501';
     end if;
     -- The office records its check; the invoice itself stays as sent.
     new.company_id := old.company_id; new.job_id := old.job_id; new.invoice_number := old.invoice_number;
@@ -111,7 +111,7 @@ begin
     for v_user in select p.id from public.profiles p
                   where p.company_id = new.company_id and p.active and p.role = 'manager' loop
       perform app.notify(v_user, 'invoice.checked',
-        'Invoice ' || new.invoice_number || case new.status when 'checked' then ' has been checked' when 'query' then ': MSW have a query' else ' updated' end,
+        'Invoice ' || new.invoice_number || case new.status when 'checked' then ' has been checked' when 'query' then ': Newby have a query' else ' updated' end,
         coalesce(new.office_note, ''), '/company/invoices', null);
     end loop;
   end if;

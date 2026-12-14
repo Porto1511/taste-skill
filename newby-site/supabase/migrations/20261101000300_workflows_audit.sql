@@ -1,5 +1,5 @@
 -- =============================================================================
--- MSW Site — workflows, audit history and notifications
+-- Newby Site — workflows, audit history and notifications
 --
 -- All audit entries and notifications are written by SECURITY DEFINER
 -- triggers so they cannot be forged or skipped by API callers.
@@ -50,9 +50,9 @@ begin
 end;
 $$;
 
--- Office users who should hear about a job: its MSW contracts manager, or all
+-- Office users who should hear about a job: its Newby contracts manager, or all
 -- administrators when no (active) contracts manager is set.  For urgent
--- matters every active MSW office user is notified.
+-- matters every active Newby office user is notified.
 create or replace function app.office_recipients(p_job uuid, p_all_staff boolean)
 returns setof uuid
 language sql stable security definer set search_path = ''
@@ -256,7 +256,7 @@ begin
     perform app.write_activity(a.job_id, 'access.revoked', 'assignment', a.id,
       v_user_name || ' access revoked', v_details);
     perform app.notify(a.user_id, 'access.revoked', 'Your access to ' || v_job_label || ' has ended',
-      'Contact the MSW office if you think this is wrong.', '/jobs', null);
+      'Contact the Newby office if you think this is wrong.', '/jobs', null);
   elsif a.revoked_at is null then
     perform app.write_activity(a.job_id, 'access.updated', 'assignment', a.id,
       v_user_name || ' access updated (' || v_areas || ')', v_details);
@@ -376,7 +376,7 @@ begin
       for v_user in select * from app.document_audience(v_doc.id) loop
         perform app.notify(v_user, 'document.withdrawn',
           'Withdrawn — do not use: ' || v_doc.doc_number || ' rev ' || new.revision,
-          v_doc.title || '. Check with the MSW office before continuing.',
+          v_doc.title || '. Check with the Newby office before continuing.',
           '/jobs/' || v_doc.job_id, v_doc.job_id);
       end loop;
     end if;
@@ -568,10 +568,10 @@ begin
   if new.from_office then
     v_title := case
       when new.status_to is not null and new.body is not null
-        then 'MSW replied and marked ' || replace(new.status_to::text, '_', ' ') || ': ' || v_report.title
+        then 'Newby replied and marked ' || replace(new.status_to::text, '_', ' ') || ': ' || v_report.title
       when new.status_to is not null
         then 'Issue marked ' || replace(new.status_to::text, '_', ' ') || ': ' || v_report.title
-      else 'MSW replied: ' || v_report.title
+      else 'Newby replied: ' || v_report.title
     end;
     perform app.notify(v_report.author_id, 'report.response', v_title, left(new.body, 300),
       '/jobs/' || v_report.job_id || '/reports/' || v_report.id, v_report.job_id);
@@ -676,7 +676,7 @@ declare
   v_areas uuid[] := coalesce(p_area_ids, '{}');
 begin
   if not app.is_admin() then
-    raise exception 'Only MSW administrators can change job access' using errcode = '42501';
+    raise exception 'Only Newby administrators can change job access' using errcode = '42501';
   end if;
   if p_user_ids is null or cardinality(p_user_ids) = 0 then
     raise exception 'Select at least one person' using errcode = '22023';
@@ -700,7 +700,7 @@ begin
       raise exception 'One of the selected people is not an active account' using errcode = '22023';
     end if;
     if v_role in ('admin', 'office') then
-      continue; -- MSW office users already see every job
+      continue; -- Newby office users already see every job
     end if;
 
     select a.id into v_assignment
@@ -745,7 +745,7 @@ declare
   v_count integer;
 begin
   if not app.is_admin() then
-    raise exception 'Only MSW administrators can change job access' using errcode = '42501';
+    raise exception 'Only Newby administrators can change job access' using errcode = '42501';
   end if;
   update public.job_assignments
      set revoked_at = app.now(), revoked_by = auth.uid()
@@ -765,7 +765,7 @@ declare
   v_status public.revision_status;
 begin
   if not app.is_staff() then
-    raise exception 'Only MSW office users can approve documents' using errcode = '42501';
+    raise exception 'Only Newby office users can approve documents' using errcode = '42501';
   end if;
   select r.document_id, r.status into v_doc, v_status
   from public.document_revisions r where r.id = p_revision for update;
@@ -795,7 +795,7 @@ declare
   v_status public.revision_status;
 begin
   if not app.is_staff() then
-    raise exception 'Only MSW office users can withdraw documents' using errcode = '42501';
+    raise exception 'Only Newby office users can withdraw documents' using errcode = '42501';
   end if;
   select r.status into v_status from public.document_revisions r where r.id = p_revision for update;
   if v_status is null then
@@ -819,7 +819,7 @@ declare
   v_job uuid;
 begin
   if not app.is_staff() then
-    raise exception 'Only MSW office users can change documents' using errcode = '42501';
+    raise exception 'Only Newby office users can change documents' using errcode = '42501';
   end if;
   select d.job_id into v_job from public.documents d where d.id = p_document;
   if v_job is null then
@@ -853,7 +853,7 @@ begin
     raise exception 'Report not found' using errcode = 'P0002';
   end if;
   if p_status is not null and not app.is_staff() then
-    raise exception 'Only MSW office users can change an issue''s status' using errcode = '42501';
+    raise exception 'Only Newby office users can change an issue''s status' using errcode = '42501';
   end if;
   if p_status is not null and v_kind <> 'issue' then
     raise exception 'Only issues have a status' using errcode = '22023';
@@ -918,7 +918,7 @@ as $$
      and (last_seen_at is null or last_seen_at < now() - interval '5 minutes')
 $$;
 
--- The job's MSW contracts manager, for anyone with access to the job.
+-- The job's Newby contracts manager, for anyone with access to the job.
 -- (Operatives cannot read the staff directory, so this exposes only the
 -- contact details needed on site.)
 create or replace function public.job_office_contact(p_job uuid)
@@ -938,7 +938,7 @@ language plpgsql stable security definer set search_path = ''
 as $$
 begin
   if not app.is_staff() then
-    raise exception 'Only MSW office users can see document reach' using errcode = '42501';
+    raise exception 'Only Newby office users can see document reach' using errcode = '42501';
   end if;
   return query
     select p.id, p.full_name, c.name,

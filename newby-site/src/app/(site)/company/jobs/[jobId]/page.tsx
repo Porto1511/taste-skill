@@ -34,7 +34,7 @@ export default async function CompanyJobPage({ params }: { params: Promise<{ job
         eyebrow={<span className="flex items-center gap-2"><span className="font-mono">{job.job_number}</span><JobStatusBadge status={job.status} /></span>}
         title={job.name} description={job.site_address}
         actions={job.status === "live" ? <ButtonLink href={`/jobs/${jobId}`} variant="dark" size="md">Open the job</ButtonLink> : undefined} />
-      {job.status !== "live" && <p className="-mt-3 text-[14px] text-muted">{job.status === "planned" ? "Not started yet. You can tick people now; they'll see it when MSW make it live." : `This job is ${(labels.jobStatus[job.status] ?? job.status).toLowerCase()}.`}</p>}
+      {job.status !== "live" && <p className="-mt-3 text-[14px] text-muted">{job.status === "planned" ? "Not started yet. You can tick people now; they'll see it when Newby make it live." : `This job is ${(labels.jobStatus[job.status] ?? job.status).toLowerCase()}.`}</p>}
 
       <section>
         <SectionTitle>Who can see this job</SectionTitle>

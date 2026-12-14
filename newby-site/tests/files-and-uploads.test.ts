@@ -134,13 +134,13 @@ describe("document uploads", () => {
     expect((await serveRevision(ids.user("john"), revisionId, false)).status).toBe(200);
     expect((await serveRevision(ids.user("john"), ids.rev("bm-dk2", "C01"), false)).status).toBe(404);
     const notes = await asUser(db, "john").query<{ title: string }>("select title from notifications where title like '%DK-102%'");
-    expect(notes.map((n) => n.title)).toContain("Drawing updated: MSW-2611-DK-102 now rev C02");
+    expect(notes.map((n) => n.title)).toContain("Drawing updated: Newby-2611-DK-102 now rev C02");
   });
 
   it("creates a new area-restricted document with an approved first revision", async () => {
     const { documentId } = await createDocument(
       viewer("claire", "admin"),
-      { jobId: ids.job("bm"), kind: "drawing", docNumber: "MSW-2611-DK-105", title: "Roof Deck Layout", description: null, areaIds: [ids.area("bm", "roof")], revision: "C01", changeNote: null, approve: true },
+      { jobId: ids.job("bm"), kind: "drawing", docNumber: "Newby-2611-DK-105", title: "Roof Deck Layout", description: null, areaIds: [ids.area("bm", "roof")], revision: "C01", changeNote: null, approve: true },
       { name: "roof.pdf", bytes: minimalPdf },
     );
     expect(await asUser(db, "gareth").query("select id from documents where id = $1", [documentId])).toHaveLength(1);

@@ -22,7 +22,7 @@ declare
   v_areas uuid[] := coalesce(p_area_ids, '{}');
 begin
   if not app.is_admin() then
-    raise exception 'Only MSW administrators can change job access' using errcode = '42501';
+    raise exception 'Only Newby administrators can change job access' using errcode = '42501';
   end if;
   if p_user_ids is null or cardinality(p_user_ids) = 0 then
     raise exception 'Select at least one person' using errcode = '22023';
@@ -46,7 +46,7 @@ begin
       raise exception 'One of the selected people is not an active account' using errcode = '22023';
     end if;
     if v_role in ('admin', 'office') then
-      continue; -- MSW office users already see every job
+      continue; -- Newby office users already see every job
     end if;
 
     -- A subcontractor person ticked straight onto a job: give their company the job first.

@@ -1,8 +1,8 @@
 -- =============================================================================
--- MSW Site — access control
+-- Newby Site — access control
 --
 -- Model:
---   * MSW staff (admin, office) can see all operational data.
+--   * Newby staff (admin, office) can see all operational data.
 --   * Everyone else sees a job ONLY through an active, individual
 --     job_assignments row.  Company membership never grants access.
 --   * Within a job, documents/areas/reports are further limited to the areas
@@ -136,7 +136,7 @@ as $$
     app.user_is_staff(p_user)
     -- Authors see their own reports while they still hold access to the job.
     or (p_author = p_user and app.user_has_job_access(p_user, p_job))
-    -- MSW may share a report (e.g. site photos) with the job team, respecting areas.
+    -- Newby may share a report (e.g. site photos) with the job team, respecting areas.
     or (
       p_shared
       and app.user_has_job_access(p_user, p_job)
@@ -264,7 +264,7 @@ create policy companies_insert on public.companies for insert to authenticated
 create policy companies_update on public.companies for update to authenticated
   using (app.is_admin()) with check (app.is_admin());
 
--- Profiles: users see themselves; MSW staff see the directory.
+-- Profiles: users see themselves; Newby staff see the directory.
 create policy profiles_select on public.profiles for select to authenticated
   using (id = auth.uid() or app.is_staff());
 create policy profiles_insert on public.profiles for insert to authenticated
@@ -290,7 +290,7 @@ create policy job_areas_update on public.job_areas for update to authenticated
 create policy job_areas_delete on public.job_areas for delete to authenticated
   using (app.is_staff());
 
--- Assignments: only MSW administrators change access.
+-- Assignments: only Newby administrators change access.
 create policy job_assignments_select on public.job_assignments for select to authenticated
   using (app.is_staff() or user_id = auth.uid());
 create policy job_assignments_insert on public.job_assignments for insert to authenticated
@@ -376,7 +376,7 @@ create policy notifications_select on public.notifications for select to authent
 create policy notifications_update on public.notifications for update to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- Activity history: MSW staff only; written exclusively by triggers.
+-- Activity history: Newby staff only; written exclusively by triggers.
 create policy activity_log_select on public.activity_log for select to authenticated
   using (app.is_staff());
 

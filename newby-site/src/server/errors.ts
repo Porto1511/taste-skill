@@ -51,5 +51,5 @@ export function toUserMessage(err: unknown, context: string): string {
       return "The request contained an invalid identifier.";
   }
   log.error("unexpected.error", { context, err });
-  return "Something went wrong. Please try again, and contact the MSW office if it keeps happening.";
+  return "Something went wrong. Please try again, and contact the Newby office if it keeps happening.";
 }

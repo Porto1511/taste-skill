@@ -23,7 +23,7 @@ export async function respondAction(_p: ActionState, f: FormData): Promise<Actio
       tx.query("select public.respond_to_report($1, $2, $3::public.report_status)", [parsed.data.reportId, parsed.data.body, parsed.data.status ?? null]),
     );
     refresh();
-    return { ok: true, message: viewer.isStaff ? "Response sent." : "Reply sent to the MSW office.", nonce: Date.now() };
+    return { ok: true, message: viewer.isStaff ? "Response sent." : "Reply sent to the Newby office.", nonce: Date.now() };
   });
 }
 
@@ -36,7 +36,7 @@ export async function setSharedAction(_p: ActionState, f: FormData): Promise<Act
     refresh();
     return {
       ok: true,
-      message: shared ? "Shared with everyone allocated to this area of the job." : "No longer shared — only the author and MSW office can see it.",
+      message: shared ? "Shared with everyone allocated to this area of the job." : "No longer shared — only the author and Newby office can see it.",
       nonce: Date.now(),
     };
   });

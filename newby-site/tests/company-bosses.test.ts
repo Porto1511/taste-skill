@@ -1,5 +1,5 @@
 /**
- * Subcontractor bosses run their own people: MSW gives a job to a company,
+ * Subcontractor bosses run their own people: Newby gives a job to a company,
  * the boss ticks which of their lads see it, files their cards, and switches
  * off leavers.  Everything is enforced in the database.
  */
@@ -45,7 +45,7 @@ const as = (id: string) => ({
 describe("a subcontractor boss runs their own people", () => {
   let newLad = "";
 
-  it("adds a lad to their own company only; MSW's administrator is told", async () => {
+  it("adds a lad to their own company only; Newby's administrator is told", async () => {
     newLad = await bossAdds("dave", "New Lad");
     const [p] = await system(db)<{ company: string; role: string }>(
       "select c.name as company, p.role::text from profiles p join companies c on c.id = p.company_id where p.id = $1", [newLad]);
@@ -64,12 +64,12 @@ describe("a subcontractor boss runs their own people", () => {
   it("a new lad sees nothing until the boss ticks them on a job; then the whole job, all drawings", async () => {
     expect(await as(newLad).query("select id from jobs")).toHaveLength(0);
     await asUser(db, "dave").query("select public.boss_set_job_access($1, $2, true)", [ids.job("bm"), newLad]);
-    expect((await as(newLad).query<{ job_number: string }>("select job_number from jobs")).map((r) => r.job_number)).toEqual(["MSW-2611"]);
+    expect((await as(newLad).query<{ job_number: string }>("select job_number from jobs")).map((r) => r.job_number)).toEqual(["Newby-2611"]);
     const officeDocs = (await asUser(db, "claire").query("select id from documents where job_id = $1 and kind = 'drawing'", [ids.job("bm")])).length;
     const ladDocs = (await as(newLad).query("select id from documents where job_id = $1 and kind = 'drawing'", [ids.job("bm")])).length;
     expect(ladDocs).toBe(officeDocs);
     const alerts = await asUser(db, "claire").query<{ title: string }>("select title from notifications where kind = 'company.allocation'");
-    expect(alerts.map((a) => a.title)).toContain("Derby Decking put New Lad on MSW-2611");
+    expect(alerts.map((a) => a.title)).toContain("Derby Decking put New Lad on Newby-2611");
     // Untick: gone straight away.
     await asUser(db, "dave").query("select public.boss_set_job_access($1, $2, false)", [ids.job("bm"), newLad]);
     expect(await as(newLad).query("select id from jobs")).toHaveLength(0);
@@ -140,23 +140,23 @@ describe("variations", () => {
   });
 });
 
-describe("MSW decides which companies have a job", () => {
+describe("Newby decides which companies have a job", () => {
   it("taking a job off a company cuts off its boss and every one of its lads; other companies carry on", async () => {
-    expect(await jobNumbers("john")).toContain("MSW-2611");
+    expect(await jobNumbers("john")).toContain("Newby-2611");
     const [jc] = await system(db)<{ id: string }>(
       "select jc.id from job_companies jc join companies c on c.id = jc.company_id where c.name = 'Derby Decking' and jc.job_id = $1 and jc.revoked_at is null", [ids.job("bm")]);
     // Only an administrator can.
     await asUser(db, "sam").query("update job_companies set revoked_at = now() where id = $1", [jc.id]);
-    expect(await jobNumbers("john")).toContain("MSW-2611");
+    expect(await jobNumbers("john")).toContain("Newby-2611");
     await asUser(db, "claire").query("update job_companies set revoked_at = now(), revoked_by = auth.uid() where id = $1", [jc.id]);
-    expect(await jobNumbers("john")).not.toContain("MSW-2611");
-    expect(await jobNumbers("mark")).not.toContain("MSW-2611");
-    expect(await jobNumbers("dave")).not.toContain("MSW-2611");
-    expect(await jobNumbers("dave")).toContain("MSW-2604"); // still has Riverside
-    expect(await jobNumbers("liam")).toContain("MSW-2611"); // SOS unaffected
+    expect(await jobNumbers("john")).not.toContain("Newby-2611");
+    expect(await jobNumbers("mark")).not.toContain("Newby-2611");
+    expect(await jobNumbers("dave")).not.toContain("Newby-2611");
+    expect(await jobNumbers("dave")).toContain("Newby-2604"); // still has Riverside
+    expect(await jobNumbers("liam")).toContain("Newby-2611"); // SOS unaffected
     // Giving it back: the boss sees it again; lads wait to be ticked.
     await asUser(db, "claire").query("insert into job_companies (job_id, company_id, granted_by) select $1, id, auth.uid() from companies where name = 'Derby Decking'", [ids.job("bm")]);
-    expect(await jobNumbers("dave")).toContain("MSW-2611");
-    expect(await jobNumbers("john")).not.toContain("MSW-2611");
+    expect(await jobNumbers("dave")).toContain("Newby-2611");
+    expect(await jobNumbers("john")).not.toContain("Newby-2611");
   });
 });

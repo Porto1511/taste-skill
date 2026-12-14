@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  MSW Site design tokens.
+  Newby Site design tokens.
   Neutrals: warm "concrete" stone scale, used consistently.
   One accent: hi-vis signal amber (fills with ink text; text uses signal-ink).
   Status colours are semantic only.
@@ -25,10 +25,10 @@
   --radius-xl: 1.125rem;
   --radius-2xl: 1.5rem;
 
-  /* MSW red: brand, primary actions, current location. */
-  --color-brand: #d31112;
-  --color-brand-2: #b30e10;
-  --color-brand-soft: #fdecec;
+  /* Newby logo blue: brand, primary actions, current location. */
+  --color-brand: #4557a0;
+  --color-brand-2: #36468a;
+  --color-brand-soft: #eceef8;
 
   /* Hi-vis amber: things that must be seen on site (warnings, new drawings). */
   --color-signal: #ffb81c;
@@ -85,7 +85,7 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(42rem 32rem at 100% -10%, rgb(211 17 18 / 0.13), transparent 60%),
+      radial-gradient(42rem 32rem at 100% -10%, rgb(69 87 160 / 0.13), transparent 60%),
       radial-gradient(36rem 30rem at -10% 110%, rgb(255 184 28 / 0.14), transparent 60%),
       radial-gradient(48rem 36rem at 50% 45%, rgb(120 150 190 / 0.16), transparent 70%),
       linear-gradient(180deg, #f5f6f9 0%, #eceef3 100%);

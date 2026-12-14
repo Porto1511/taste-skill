@@ -272,7 +272,7 @@ export function ReportForm({ jobId, jobName, initialKind, areas, defaultAreaId, 
           className={cn("relative flex h-14 w-full items-center justify-center overflow-hidden rounded-xl text-[17px] font-bold transition-transform active:scale-[0.99] disabled:cursor-wait",
             kind === "issue" ? "bg-signal text-ink" : "bg-ink text-white")}>
           {busy && <span className="absolute inset-y-0 left-0 bg-black/15 transition-[width]" style={{ width: `${progress * 100}%` }} aria-hidden />}
-          <span className="relative">{busy ? (progress < 1 ? `Sending… ${Math.round(progress * 100)}%` : "Saving…") : kind === "issue" ? "Send to MSW office" : kind === "progress" ? "Send progress update" : "Upload photos"}</span>
+          <span className="relative">{busy ? (progress < 1 ? `Sending… ${Math.round(progress * 100)}%` : "Saving…") : kind === "issue" ? "Send to Newby office" : kind === "progress" ? "Send progress update" : "Upload photos"}</span>
         </button>
       </div>
     </form>

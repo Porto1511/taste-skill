@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const devices = await withSystem(async (tx) => {
     const n = (await tx.query<{ n: number }>("select count(*)::int n from public.push_subscriptions where user_id = $1", [viewer.id])).rows[0].n;
     if (n) {
-      await tx.query("insert into public.notifications (user_id, kind, title, body, href) values ($1, 'test', 'Test from MSW Site', 'Notifications are working on this device.', '/notifications')", [viewer.id]);
+      await tx.query("insert into public.notifications (user_id, kind, title, body, href) values ($1, 'test', 'Test from Newby Site', 'Notifications are working on this device.', '/notifications')", [viewer.id]);
     }
     return n;
   });

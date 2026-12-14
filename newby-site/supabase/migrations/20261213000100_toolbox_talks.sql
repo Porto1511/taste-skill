@@ -1,5 +1,5 @@
 -- =============================================================================
--- MSW Site — toolbox talks.
+-- Newby Site — toolbox talks.
 --
 --   * A library of talks (25 examples to start; the office adds, edits, hides).
 --   * A talk is given on a job in one of two ways:

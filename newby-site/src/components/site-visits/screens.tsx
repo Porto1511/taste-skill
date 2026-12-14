@@ -17,7 +17,7 @@ import { ANSWERS, AREA_STATUS, BLOCKER_OWNERS, BLOCKER_SEVERITY, CHECKLIST, VISI
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-/* Site visit screens, shared by the office (/office/site-visits) and MSW lads given site visits (/site-visits). */
+/* Site visit screens, shared by the office (/office/site-visits) and Newby lads given site visits (/site-visits). */
 
 const answerTone = (a: string | null | undefined) => (a === "yes" ? "text-ok" : a === "no" ? "text-danger" : a === "partial" ? "text-warn" : "text-muted");
 
@@ -85,7 +85,7 @@ export async function SiteVisitDetailView({ viewer, base, id, photosFailed = 0 }
             <p><span className="text-muted">Men needed: </span><span className="font-semibold">{v.men_needed ?? "—"}</span></p>
             <p><span className="text-muted">Plant needed: </span><span className="font-semibold">{v.plant_needed ?? "—"}</span></p>
           </div>
-          <ShareCopy url={pdf} fileName={`MSW_site_visit_${v.job_number}_${v.visit_date}.pdf`} title={`MSW site visit — ${v.job_number} ${formatDate(v.visit_date)}`} who="someone" />
+          <ShareCopy url={pdf} fileName={`MSW_site_visit_${v.job_number}_${v.visit_date}.pdf`} title={`Newby site visit — ${v.job_number} ${formatDate(v.visit_date)}`} who="someone" />
         </Card>
 
         <section>

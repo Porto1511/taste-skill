@@ -2,7 +2,7 @@
 -- 1. Deliveries are typed in (job number + site address), because a delivery
 --    often goes out before the job exists in the system.  If the job number
 --    matches a job we already have, the delivery is linked to it.
--- 2. Certificates: each company (MSW and every subcontractor) keeps a library
+-- 2. Certificates: each company (Newby and every subcontractor) keeps a library
 --    of certificate files (e.g. net certs) to send to clients on request.
 -- =============================================================================
 
@@ -81,7 +81,7 @@ create table public.company_certificates (
 );
 create index company_certificates_company_idx on public.company_certificates (company_id, created_at desc);
 
--- MSW office sees every company's certificates; anyone else sees their own company's.
+-- Newby office sees every company's certificates; anyone else sees their own company's.
 create or replace function app.can_manage_certificates(p_company uuid)
 returns boolean
 language sql stable security definer set search_path = ''

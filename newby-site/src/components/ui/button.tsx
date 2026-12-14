@@ -8,7 +8,7 @@ type Size = "sm" | "md" | "lg" | "xl";
 const base =
   "cursor-pointer inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-[transform,background-color,border-color,color,box-shadow] duration-300 ease-[var(--ease-out-soft)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0";
 const variants: Record<Variant, string> = {
-  primary: "bg-[linear-gradient(180deg,#e11d1e,#c00f10)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_24px_-10px_rgb(211_17_18/0.7)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_14px_30px_-10px_rgb(211_17_18/0.8)]",
+  primary: "bg-[linear-gradient(180deg,#5567b4,#3b4b8f)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_24px_-10px_rgb(69_87_160/0.7)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_14px_30px_-10px_rgb(69_87_160/0.8)]",
   dark: "bg-[linear-gradient(180deg,#2a2e35,#0d0f12)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_10px_24px_-12px_rgb(0_0_0/0.6)]",
   secondary: "bg-card text-ink shadow-[var(--shadow-card)] ring-1 ring-line hover:ring-line-strong",
   ghost: "text-ink hover:bg-ink/5",

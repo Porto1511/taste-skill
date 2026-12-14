@@ -23,7 +23,7 @@ export default async function JobOverview({ params, searchParams }: { params: Pr
         {created && <Alert tone="ok" className="mb-4" title="Job created">Next: add floors or phases on the right, upload drawings, then allocate people.</Alert>}
         {viewer.isAdmin ? <EditLock label="Edit job details"><JobForm job={data.job} staff={data.staff} /></EditLock> : (
           <fieldset disabled className="grid gap-3">
-            <p className="text-[14px] text-muted">Only an MSW administrator can change job details.</p>
+            <p className="text-[14px] text-muted">Only an Newby administrator can change job details.</p>
             <JobForm job={data.job} staff={data.staff} />
           </fieldset>
         )}

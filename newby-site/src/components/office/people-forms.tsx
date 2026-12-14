@@ -19,8 +19,8 @@ function RoleSelect({ defaultValue }: { defaultValue?: string }) {
       {!defaultValue && <option value="" disabled>Choose their role…</option>}
       <option value="manager">Subcontractor manager — runs their company&apos;s lads; sees every job you give the company</option>
       <option value="operative">Operative — sees only the jobs they&apos;re put on</option>
-      <option value="office">MSW office — sees everything; can&apos;t change who sees what</option>
-      <option value="admin">MSW administrator — full control</option>
+      <option value="office">Newby office — sees everything; can&apos;t change who sees what</option>
+      <option value="admin">Newby administrator — full control</option>
     </Select>
   );
 }

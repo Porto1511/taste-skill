@@ -20,7 +20,7 @@ export function ResponseForm({ reportId, canSetStatus, currentStatus, isIssue }:
       <input type="hidden" name="reportId" value={reportId} />
       <label htmlFor={`body-${reportId}`} className="text-sm font-semibold">{canSetStatus ? "Respond to site" : "Add a reply"}</label>
       <Textarea id={`body-${reportId}`} name="body" rows={3} maxLength={4000}
-        placeholder={canSetStatus ? "Instruction or update for the person who reported this" : "Add more information for the MSW office"} />
+        placeholder={canSetStatus ? "Instruction or update for the person who reported this" : "Add more information for the Newby office"} />
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         {canSetStatus && isIssue && (
           <Select name="status" defaultValue="" className="sm:max-w-64" aria-label="Change status">

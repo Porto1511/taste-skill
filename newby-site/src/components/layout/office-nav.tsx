@@ -47,7 +47,7 @@ export function OfficeNav({ openReports, urgent, unread, vertical = false }: { o
                 )}>
                 <Icon className={cn("size-5", active ? "text-white" : "text-white/60")} weight={active ? "fill" : "light"} />
                 <span className="whitespace-nowrap">{label}</span>
-                {active && !count && <span className="ml-auto size-1.5 rounded-full bg-brand shadow-[0_0_10px_2px_rgb(211_17_18/0.6)]" aria-hidden />}
+                {active && !count && <span className="ml-auto size-1.5 rounded-full bg-brand shadow-[0_0_10px_2px_rgb(120_140_220/0.7)]" aria-hidden />}
                 {count ? (
                   <span className={cn("tabular ml-auto rounded-full px-2 text-[12px] font-bold leading-5", alert ? "bg-brand text-white" : "bg-white/12 text-white/90")}>{count}</span>
                 ) : null}

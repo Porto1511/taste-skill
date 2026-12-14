@@ -76,7 +76,7 @@ export async function servePhoto(viewerId: string, photoId: string, thumb: boole
   });
 }
 
-/** Handover photos and signatures (client / MSW), and daywork signatures: visible to whoever can see the record (RLS). */
+/** Handover photos and signatures (client / Newby), and daywork signatures: visible to whoever can see the record (RLS). */
 export async function serveHandoverFile(
   viewerId: string, id: string,
   kind: "photo" | "signature" | "msw-signature" | "daywork-client" | "daywork-msw" | "delivery-receiver" | "delivery-driver" | "delivery-photo"
@@ -129,7 +129,7 @@ export async function serveCertificate(viewerId: string, id: string, download: b
   });
 }
 
-/** A card or ticket: the person, their manager and the MSW office (RLS). */
+/** A card or ticket: the person, their manager and the Newby office (RLS). */
 export async function serveCard(viewerId: string, id: string, download: boolean): Promise<Response> {
   if (!UUID.test(id)) return notFound();
   const row = await withUser(viewerId, async (tx) =>
@@ -152,7 +152,7 @@ export async function serveCard(viewerId: string, id: string, download: boolean)
   });
 }
 
-/** A subcontractor invoice: the MSW office and that company's manager only (RLS). */
+/** A subcontractor invoice: the Newby office and that company's manager only (RLS). */
 export async function serveInvoice(viewerId: string, id: string, download: boolean): Promise<Response> {
   if (!UUID.test(id)) return notFound();
   const row = await withUser(viewerId, async (tx) =>

@@ -20,7 +20,7 @@ export default async function SiteDayworkPage({ params, searchParams }: {
   return (
     <div>
       <PageHeader back={{ href: `/jobs/${jobId}#reports`, label: d.job_name }} title={<span className="sr-only">Daywork sheet</span>} />
-      {signed && <Alert tone="ok" className="mb-4" title="Signed — the MSW copy is saved and the office has been notified">Now send the client their copy below.</Alert>}
+      {signed && <Alert tone="ok" className="mb-4" title="Signed — the Newby copy is saved and the office has been notified">Now send the client their copy below.</Alert>}
       <DayworkView d={d} />
     </div>
   );

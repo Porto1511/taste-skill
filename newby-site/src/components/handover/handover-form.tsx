@@ -100,8 +100,8 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
 
   async function nextFromMsw() {
     if (walk) return goTo(3);
-    if (mswPrint.trim().length < 2) return setError("Print the name of the MSW person signing.");
-    if (!mswPad.current || mswPad.current.isEmpty()) return setError("Sign in the box for MSW.");
+    if (mswPrint.trim().length < 2) return setError("Print the name of the Newby person signing.");
+    if (!mswPad.current || mswPad.current.isEmpty()) return setError("Sign in the box for Newby.");
     setMswSig(await mswPad.current.toBlob());
     goTo(3);
   }
@@ -113,7 +113,7 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
     if (!clientPad.current || clientPad.current.isEmpty()) return setError("The client needs to sign in the box.");
     if (!confirmed) return setError("Tick the confirmation.");
     const sig = await clientPad.current.toBlob();
-    if (!mswSig) return setError("Go back a step and sign for MSW first.");
+    if (!mswSig) return setError("Go back a step and sign for Newby first.");
     if (!sig) return setError("A signature could not be captured. Please try again.");
     const fd = new FormData();
     fd.set("jobId", jobId);
@@ -149,7 +149,7 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
     setBusy(false);
   }
 
-  const steps = ["The work", "MSW signs", "Client signs"];
+  const steps = ["The work", "Newby signs", "Client signs"];
 
   return (
     <div className="grid gap-5">
@@ -260,7 +260,7 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
           )}
           {error && <Alert>{error}</Alert>}
           <button type="button" onClick={nextFromWork} className="flex h-14 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)]">
-            <PenNib className="size-6" weight="bold" /> Next: MSW signs
+            <PenNib className="size-6" weight="bold" /> Next: Newby signs
           </button>
         </>
       )}
@@ -269,7 +269,7 @@ export function HandoverForm({ jobId, jobName, areas, defaultClient, mswName }: 
         <>
           <Summary title={title} trades={trades} details={details} days={days} />
           <div>
-            <PrintName id="mswname" label="Signed for MSW — print name" value={mswPrint} onChange={setMswPrint} />
+            <PrintName id="mswname" label="Signed for Newby — print name" value={mswPrint} onChange={setMswPrint} />
             <p className="mb-2 mt-3 text-sm font-semibold">Signature</p>
             <SignaturePad ref={mswPad} onChange={setMswInk} initial={mswSig} onSigned={setMswSig} />
           </div>

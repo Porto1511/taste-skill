@@ -74,7 +74,7 @@ export function AccessManager({ jobId, areas, assignments, companies, canEdit }:
       <section id="grant-form" className="scroll-mt-6">
         <SectionTitle>Give access</SectionTitle>
         {!canEdit ? (
-          <Alert tone="info" title="View only">Only MSW administrators can change who has access to a job.</Alert>
+          <Alert tone="info" title="View only">Only Newby administrators can change who has access to a job.</Alert>
         ) : (
           <Card className="p-5">
             <form action={action} className="grid gap-5">
@@ -184,13 +184,13 @@ export function AccessManager({ jobId, areas, assignments, companies, canEdit }:
       <section>
         <SectionTitle action={<span className="text-sm text-muted">{assignments.length} people</span>}>Who has access now</SectionTitle>
         {assignments.length === 0 ? (
-          <Card className="p-6 text-center text-sm text-muted"><Lock className="mx-auto mb-2 size-6" /> Nobody outside the MSW office can see this job yet.</Card>
+          <Card className="p-6 text-center text-sm text-muted"><Lock className="mx-auto mb-2 size-6" /> Nobody outside the Newby office can see this job yet.</Card>
         ) : (
           <div className="grid gap-3">
             {grouped.map(([name, list]) => <CompanyGroup key={name} name={name} list={list} canEdit={canEdit} onEdit={edit} />)}
           </div>
         )}
-        <p className="mt-2 text-[12px] text-muted">MSW office users see all jobs and are not listed. Every change is recorded in the job&apos;s activity history.</p>
+        <p className="mt-2 text-[12px] text-muted">Newby office users see all jobs and are not listed. Every change is recorded in the job&apos;s activity history.</p>
       </section>
     </div>
   );

@@ -1,5 +1,5 @@
 /**
- * FICTIONAL demonstration data for MSW Site.
+ * FICTIONAL demonstration data for Newby Site.
  * Phone numbers use Ofcom's reserved drama range (07700 900xxx) and email
  * addresses use the reserved .example domain.  Companies, people, main
  * contractors and documents are invented.
@@ -21,11 +21,11 @@ export type CompanyKey = "msw" | "abc" | "northern" | "studweld" | "precision" |
 export const demoCompanies: Record<CompanyKey, {
   name: string; isMsw?: boolean; trade: string; contactName: string; contactPhone: string; contactEmail: string;
 }> = {
-  msw: { name: "MSW UK Ltd", isMsw: true, trade: "Safety netting, metal decking, shear studs, edge trims, concrete", contactName: "MSW Office", contactPhone: "07700 900100", contactEmail: "office@msw.example" },
+  msw: { name: "Newby Decking Services Ltd", isMsw: true, trade: "Safety netting, metal decking, stud welding, net repairs", contactName: "Newby Office", contactPhone: "07700 900100", contactEmail: "office@newby.example" },
   abc: { name: "Derby Decking", trade: "Safety netting & metal decking", contactName: "Dave Clarke", contactPhone: "07700 900301", contactEmail: "office@derbydecking.example" },
   northern: { name: "SOS", trade: "Safety netting & metal decking", contactName: "Sarah Booth", contactPhone: "07700 900401", contactEmail: "ops@sos.example" },
   studweld: { name: "Top Deck", trade: "Safety netting & metal decking", contactName: "Office", contactPhone: "07700 900501", contactEmail: "info@topdeck.example" },
-  precision: { name: "Newby Decking Services", trade: "Safety netting & metal decking", contactName: "Office", contactPhone: "07700 900601", contactEmail: "info@newbydecking.example" },
+  precision: { name: "Precision Decking", trade: "Safety netting & metal decking", contactName: "Office", contactPhone: "07700 900601", contactEmail: "info@precisiondecking.example" },
   capital: { name: "Capital Trims Ltd", trade: "Edge trims", contactName: "Office", contactPhone: "07700 900701", contactEmail: "info@capitaltrims.example" },
 };
 
@@ -42,18 +42,18 @@ export interface DemoUser {
 }
 
 const emailDomain: Record<CompanyKey, string> = {
-  msw: "msw.example",
+  msw: "newby.example",
   abc: "derbydecking.example",
   northern: "sos.example",
   studweld: "topdeck.example",
-  precision: "newbydecking.example",
+  precision: "precisiondecking.example",
   capital: "capitaltrims.example",
 };
 
 export const demoUsers: DemoUser[] = [
-  { key: "claire", name: "Damian Pendleton", company: "msw", role: "admin", title: "Contracts Manager", phone: "07700 900101" },
-  { key: "richard", name: "Richard Hale", company: "msw", role: "office", title: "Operations Director", phone: "07700 900102" },
-  { key: "sam", name: "Alan Stokoe", company: "msw", role: "office", title: "Office", phone: "07700 900103" },
+  { key: "claire", name: "Billy Newby", company: "msw", role: "admin", title: "Contracts Manager", phone: "07700 900101" },
+  { key: "richard", name: "Richard Lowe", company: "msw", role: "office", title: "Operations Director", phone: "07700 900102" },
+  { key: "sam", name: "Sam Patel", company: "msw", role: "office", title: "Office", phone: "07700 900103" },
   { key: "pete", name: "Pete", company: "msw", role: "office", title: "Quantity Surveyor", phone: "07700 900107" },
   { key: "gareth", name: "Gareth Evans", company: "msw", role: "operative", title: "Safety Netting Supervisor", phone: "07700 900104" },
   { key: "luke", name: "Luke Bennett", company: "msw", role: "operative", title: "Safety Netting Operative", phone: "07700 900105" },
@@ -112,7 +112,7 @@ export interface DemoJob {
 export const demoJobs: DemoJob[] = [
   {
     key: "bm",
-    number: "MSW-2611",
+    number: "Newby-2611",
     name: "British Museum — Western Range Extension",
     address: "Great Russell Street, Bloomsbury, London",
     postcode: "WC1B 3DG",
@@ -126,7 +126,7 @@ export const demoJobs: DemoJob[] = [
     inductionUrl: "https://induction.example.com/kingsgate/western-range",
     inductionNotes: "Complete the Kingsgate online induction before your first day (about 25 minutes). Bring your CSCS card and photo ID.",
     instructions:
-      "Gate opens 07:30 — no access before. Working hours 07:30–17:30 Monday to Friday.\n\nHoist bookings through Kingsgate logistics by 15:00 the day before.\n\nDeck bundles are landed by tower crane on Tuesdays and Thursdays only. Do not break bundles at the leading edge.\n\nHot works permit required for stud welding — request from the site manager each morning.\n\nMaintain the exclusion zone below decking works at all times. Nets are inspected daily by the MSW supervisor (Gareth Evans) — do not start until the inspection tag is signed.",
+      "Gate opens 07:30 — no access before. Working hours 07:30–17:30 Monday to Friday.\n\nHoist bookings through Kingsgate logistics by 15:00 the day before.\n\nDeck bundles are landed by tower crane on Tuesdays and Thursdays only. Do not break bundles at the leading edge.\n\nHot works permit required for stud welding — request from the site manager each morning.\n\nMaintain the exclusion zone below decking works at all times. Nets are inspected daily by the Newby supervisor (Gareth Evans) — do not start until the inspection tag is signed.",
     contractsManager: "claire",
     areas: [
       { key: "l1", name: "Level 1", kind: "floor" },
@@ -139,7 +139,7 @@ export const demoJobs: DemoJob[] = [
   },
   {
     key: "riverside",
-    number: "MSW-2604",
+    number: "Newby-2604",
     name: "Riverside Quarter Block B",
     address: "Kirkstall Road, Leeds",
     postcode: "LS3 1LH",
@@ -161,7 +161,7 @@ export const demoJobs: DemoJob[] = [
   },
   {
     key: "northgate",
-    number: "MSW-2598",
+    number: "Newby-2598",
     name: "Northgate Hospital Multi-Storey Car Park",
     address: "Northgate Road, Manchester",
     postcode: "M8 5RB",
@@ -182,7 +182,7 @@ export const demoJobs: DemoJob[] = [
   },
   {
     key: "wharf",
-    number: "MSW-2617",
+    number: "Newby-2617",
     name: "Wharf Street Offices Refurbishment",
     address: "Wharf Street, Bristol",
     postcode: "BS1 4RN",
@@ -192,7 +192,7 @@ export const demoJobs: DemoJob[] = [
     endDays: 40,
     status: "planned",
     inductionUrl: "https://induction.example.com/severn/wharf-street",
-    instructions: "Start date to be confirmed by the MSW office. Do not attend until your attendance dates are confirmed.",
+    instructions: "Start date to be confirmed by the Newby office. Do not attend until your attendance dates are confirmed.",
     contractsManager: "claire",
     areas: [
       { key: "l1", name: "Level 1", kind: "floor" },
@@ -202,7 +202,7 @@ export const demoJobs: DemoJob[] = [
   },
   {
     key: "stannes",
-    number: "MSW-2552",
+    number: "Newby-2552",
     name: "St Anne's Primary School Extension",
     address: "Bristol Road, Birmingham",
     postcode: "B29 6BD",
@@ -217,7 +217,7 @@ export const demoJobs: DemoJob[] = [
   },
   {
     key: "canal",
-    number: "MSW-2621",
+    number: "Newby-2621",
     name: "Canal Basin Residential",
     address: "Canal Street, Nottingham",
     postcode: "NG1 7EH",
@@ -260,34 +260,34 @@ export interface DemoDocument {
 
 export const demoDocuments: DemoDocument[] = [
   // British Museum — level-specific drawings demonstrate area restrictions.
-  { key: "bm-ga", job: "bm", kind: "drawing", number: "MSW-2611-GA-001", title: "General Arrangement & Setting Out", areas: [], style: "ga",
+  { key: "bm-ga", job: "bm", kind: "drawing", number: "Newby-2611-GA-001", title: "General Arrangement & Setting Out", areas: [], style: "ga",
     revisions: [
       { rev: "C01", daysAgo: 40, note: "First issue for construction", final: "superseded" },
       { rev: "C02", daysAgo: 26, note: "Grid H setting out revised", final: "superseded" },
       { rev: "C03", daysAgo: 9, note: "Roof plant zone added", final: "approved" },
     ] },
-  { key: "bm-dk1", job: "bm", kind: "drawing", number: "MSW-2611-DK-101", title: "Level 1 Metal Deck Layout", areas: ["l1"], style: "deck",
+  { key: "bm-dk1", job: "bm", kind: "drawing", number: "Newby-2611-DK-101", title: "Level 1 Metal Deck Layout", areas: ["l1"], style: "deck",
     revisions: [
       { rev: "C01", daysAgo: 30, note: "First issue for construction", final: "superseded" },
       { rev: "C02", daysAgo: 3, note: "Riser opening at C3 enlarged", final: "approved" },
     ] },
-  { key: "bm-dk2", job: "bm", kind: "drawing", number: "MSW-2611-DK-102", title: "Level 2 Metal Deck Layout", areas: ["l2"], style: "deck",
+  { key: "bm-dk2", job: "bm", kind: "drawing", number: "Newby-2611-DK-102", title: "Level 2 Metal Deck Layout", areas: ["l2"], style: "deck",
     revisions: [{ rev: "C01", daysAgo: 21, note: "First issue for construction", final: "approved" }] },
-  { key: "bm-dk3", job: "bm", kind: "drawing", number: "MSW-2611-DK-103", title: "Level 3 Metal Deck Layout", areas: ["l3"], style: "deck",
+  { key: "bm-dk3", job: "bm", kind: "drawing", number: "Newby-2611-DK-103", title: "Level 3 Metal Deck Layout", areas: ["l3"], style: "deck",
     revisions: [
       { rev: "C01", daysAgo: 14, note: "First issue for construction", final: "approved" },
       { rev: "C02", daysAgo: 1, note: "Awaiting engineer comments — stair void", final: "draft" },
     ] },
-  { key: "bm-dk4", job: "bm", kind: "drawing", number: "MSW-2611-DK-104", title: "Level 4 Metal Deck Layout", areas: ["l4"], style: "deck",
+  { key: "bm-dk4", job: "bm", kind: "drawing", number: "Newby-2611-DK-104", title: "Level 4 Metal Deck Layout", areas: ["l4"], style: "deck",
     revisions: [{ rev: "P01", daysAgo: 4, note: "Preliminary — for comment", final: "draft" }] },
-  { key: "bm-sn", job: "bm", kind: "drawing", number: "MSW-2611-SN-201", title: "Safety Netting Layout — Levels 3 & 4", areas: ["l3", "l4"], style: "netting",
+  { key: "bm-sn", job: "bm", kind: "drawing", number: "Newby-2611-SN-201", title: "Safety Netting Layout — Levels 3 & 4", areas: ["l3", "l4"], style: "netting",
     revisions: [
       { rev: "A", daysAgo: 18, note: "First issue", final: "superseded" },
       { rev: "B", daysAgo: 7, note: "Net N4 extended to grid H", final: "approved" },
     ] },
-  { key: "bm-st", job: "bm", kind: "drawing", number: "MSW-2611-ST-301", title: "Shear Stud Layout — Level 1", areas: ["l1"], style: "studs",
+  { key: "bm-st", job: "bm", kind: "drawing", number: "Newby-2611-ST-301", title: "Shear Stud Layout — Level 1", areas: ["l1"], style: "studs",
     revisions: [{ rev: "C01", daysAgo: 16, note: "First issue for construction", final: "approved" }] },
-  { key: "bm-et", job: "bm", kind: "drawing", number: "MSW-2611-ET-401", title: "Edge Trim Details — Typical", areas: [], style: "trims",
+  { key: "bm-et", job: "bm", kind: "drawing", number: "Newby-2611-ET-401", title: "Edge Trim Details — Typical", areas: [], style: "trims",
     revisions: [{ rev: "C01", daysAgo: 20, note: "First issue for construction", final: "approved" }] },
   { key: "bm-rams-deck", job: "bm", kind: "rams", number: "RAMS-2611-01", title: "Metal Decking Installation", areas: [], activity: "Metal deck installation",
     revisions: [
@@ -300,14 +300,14 @@ export const demoDocuments: DemoDocument[] = [
     revisions: [{ rev: "1", daysAgo: 17, note: "First issue", final: "approved" }] },
 
   // Riverside
-  { key: "rq-dk1", job: "riverside", kind: "drawing", number: "MSW-2604-DK-201", title: "Phase 1 Core A Deck Layout", areas: ["p1"], style: "deck",
+  { key: "rq-dk1", job: "riverside", kind: "drawing", number: "Newby-2604-DK-201", title: "Phase 1 Core A Deck Layout", areas: ["p1"], style: "deck",
     revisions: [{ rev: "C01", daysAgo: 33, note: "First issue for construction", final: "approved" }] },
-  { key: "rq-dk2", job: "riverside", kind: "drawing", number: "MSW-2604-DK-202", title: "Phase 2 Core B Deck Layout", areas: ["p2"], style: "deck",
+  { key: "rq-dk2", job: "riverside", kind: "drawing", number: "Newby-2604-DK-202", title: "Phase 2 Core B Deck Layout", areas: ["p2"], style: "deck",
     revisions: [
       { rev: "P01", daysAgo: 20, note: "Preliminary", final: "withdrawn" },
       { rev: "P02", daysAgo: 5, note: "Revised steel sizes — awaiting approval", final: "draft" },
     ] },
-  { key: "rq-ga", job: "riverside", kind: "drawing", number: "MSW-2604-GA-001", title: "General Arrangement", areas: [], style: "ga",
+  { key: "rq-ga", job: "riverside", kind: "drawing", number: "Newby-2604-GA-001", title: "General Arrangement", areas: [], style: "ga",
     revisions: [{ rev: "C02", daysAgo: 28, note: "Issued for construction", final: "approved" }] },
   { key: "rq-rams-deck", job: "riverside", kind: "rams", number: "RAMS-2604-01", title: "Metal Decking Installation", areas: [], activity: "Metal deck installation",
     revisions: [{ rev: "1", daysAgo: 58, note: "First issue", final: "approved" }] },
@@ -315,12 +315,12 @@ export const demoDocuments: DemoDocument[] = [
     revisions: [{ rev: "1", daysAgo: 50, note: "First issue", final: "approved" }] },
 
   // Northgate
-  { key: "ng-et", job: "northgate", kind: "drawing", number: "MSW-2598-ET-101", title: "Edge Trim Layout — Decks 1–3", areas: [], style: "trims",
+  { key: "ng-et", job: "northgate", kind: "drawing", number: "Newby-2598-ET-101", title: "Edge Trim Layout — Decks 1–3", areas: [], style: "trims",
     revisions: [
       { rev: "C01", daysAgo: 80, note: "First issue for construction", final: "superseded" },
       { rev: "C02", daysAgo: 11, note: "Ramp trim height clarified", final: "approved" },
     ] },
-  { key: "ng-st", job: "northgate", kind: "drawing", number: "MSW-2598-ST-102", title: "Shear Stud Layout — Deck 3", areas: ["d3"], style: "studs",
+  { key: "ng-st", job: "northgate", kind: "drawing", number: "Newby-2598-ST-102", title: "Shear Stud Layout — Deck 3", areas: ["d3"], style: "studs",
     revisions: [{ rev: "C01", daysAgo: 60, note: "First issue for construction", final: "approved" }] },
   { key: "ng-rams", job: "northgate", kind: "rams", number: "RAMS-2598-01", title: "Edge Trims & Stud Welding", areas: [], activity: "Edge trim installation and shear stud welding",
     revisions: [{ rev: "2", daysAgo: 70, note: "Hospital site rules added", final: "approved" }] },
@@ -330,7 +330,7 @@ export const demoDocuments: DemoDocument[] = [
     revisions: [{ rev: "1", daysAgo: 2, note: "Draft for review", final: "draft" }] },
 
   // St Anne's (complete)
-  { key: "sa-dk", job: "stannes", kind: "drawing", number: "MSW-2552-DK-101", title: "First Floor Deck Layout", areas: [], style: "deck",
+  { key: "sa-dk", job: "stannes", kind: "drawing", number: "Newby-2552-DK-101", title: "First Floor Deck Layout", areas: [], style: "deck",
     revisions: [{ rev: "C01", daysAgo: 160, note: "First issue for construction", final: "approved" }] },
 ];
 
@@ -377,8 +377,8 @@ export const demoGrants: DemoGrant[] = [
   // Kieran was moved off the job (gang allocation change, history retained).
   { job: "bm", users: ["kieran"], areas: ["l3", "l4"], note: "Gang B", fromDays: -20, toDays: 40, daysAgo: 21, revokeDaysAgo: 5 },
   { job: "bm", users: ["tom"], areas: ["l1"], note: "Following on Level 1", fromDays: -10, toDays: 10, daysAgo: 12 },
-  { job: "bm", users: ["gareth"], allAreas: true, note: "MSW supervisor", daysAgo: 38 },
-  { job: "bm", users: ["ian"], allAreas: true, note: "MSW — netting, decking & studs", daysAgo: 2 },
+  { job: "bm", users: ["gareth"], allAreas: true, note: "Newby supervisor", daysAgo: 38 },
+  { job: "bm", users: ["ian"], allAreas: true, note: "Newby — netting, decking & studs", daysAgo: 2 },
   // Derby Decking's manager sees the whole of every job given to Derby Decking (given automatically).
   { job: "bm", users: ["dave"], allAreas: true, note: "Company manager", daysAgo: 25, managerReports: true },
 

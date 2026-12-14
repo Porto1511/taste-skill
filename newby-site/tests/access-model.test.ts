@@ -22,15 +22,15 @@ const jobNumbers = async (key: string) =>
 
 describe("job visibility — individual allocation only", () => {
   it("John and Mark (allocated) see the British Museum job", async () => {
-    expect(await jobNumbers("john")).toEqual(["MSW-2611"]);
-    expect(await jobNumbers("mark")).toEqual(["MSW-2611"]);
+    expect(await jobNumbers("john")).toEqual(["Newby-2611"]);
+    expect(await jobNumbers("mark")).toEqual(["Newby-2611"]);
   });
 
   it("Paul and Steve (same company, not allocated) cannot see it", async () => {
     for (const key of ["paul", "steve"]) {
       const jobs = await jobNumbers(key);
-      expect(jobs).not.toContain("MSW-2611");
-      expect(jobs).toEqual(["MSW-2604"]);
+      expect(jobs).not.toContain("Newby-2611");
+      expect(jobs).toEqual(["Newby-2604"]);
       const direct = await asUser(db, key).query("select id from jobs where id = $1", [ids.job("bm")]);
       expect(direct).toHaveLength(0);
     }
@@ -44,25 +44,25 @@ describe("job visibility — individual allocation only", () => {
 
   it("another subcontractor cannot see Derby Decking's other jobs", async () => {
     // Liam (SOS) works on BM but must never see Riverside, where Derby Decking's second gang is.
-    expect(await jobNumbers("liam")).toEqual(["MSW-2611"]);
+    expect(await jobNumbers("liam")).toEqual(["Newby-2611"]);
     const riverside = await asUser(db, "liam").query("select * from reports where job_id = $1", [ids.job("riverside")]);
     expect(riverside).toHaveLength(0);
   });
 
   it("a subcontractor boss sees every live job given to their company, and nothing else", async () => {
     // Derby Decking holds BM (John, Mark) and Riverside (Paul, Steve).
-    expect(await jobNumbers("dave")).toEqual(["MSW-2604", "MSW-2611"]);
+    expect(await jobNumbers("dave")).toEqual(["Newby-2604", "Newby-2611"]);
     // SOS holds BM only.
-    expect(await jobNumbers("sarah")).toEqual(["MSW-2611"]);
+    expect(await jobNumbers("sarah")).toEqual(["Newby-2611"]);
   });
 
-  it("MSW office users see every job", async () => {
+  it("Newby office users see every job", async () => {
     expect((await jobNumbers("claire")).length).toBe(6);
     expect((await jobNumbers("sam")).length).toBe(6);
   });
 
   it("completed jobs disappear once access is revoked, while history is kept", async () => {
-    expect(await jobNumbers("john")).not.toContain("MSW-2552");
+    expect(await jobNumbers("john")).not.toContain("Newby-2552");
     const history = await system(db)(
       "select revoked_at from job_assignments where job_id = $1 and user_id = $2",
       [ids.job("stannes"), ids.user("john")],
@@ -86,19 +86,19 @@ describe("floor / phase restrictions on the same job", () => {
   it("Gang A (Levels 1 & 2) sees only Level 1/2 and job-wide documents", async () => {
     const docs = await visibleDocs("john");
     expect(docs).toEqual([
-      "MSW-2611-DK-101", "MSW-2611-DK-102", "MSW-2611-ET-401", "MSW-2611-GA-001", "MSW-2611-ST-301",
+      "Newby-2611-DK-101", "Newby-2611-DK-102", "Newby-2611-ET-401", "Newby-2611-GA-001", "Newby-2611-ST-301",
       "RAMS-2611-01", "RAMS-2611-03",
     ]);
-    expect(docs).not.toContain("MSW-2611-DK-103");
-    expect(docs).not.toContain("MSW-2611-SN-201");
+    expect(docs).not.toContain("Newby-2611-DK-103");
+    expect(docs).not.toContain("Newby-2611-SN-201");
   });
 
   it("Gang B (Levels 3 & 4) sees only Level 3/4 and job-wide documents", async () => {
     const docs = await visibleDocs("liam");
     expect(docs).toEqual([
-      "MSW-2611-DK-103", "MSW-2611-ET-401", "MSW-2611-GA-001", "MSW-2611-SN-201", "RAMS-2611-01", "RAMS-2611-02",
+      "Newby-2611-DK-103", "Newby-2611-ET-401", "Newby-2611-GA-001", "Newby-2611-SN-201", "RAMS-2611-01", "RAMS-2611-02",
     ]);
-    expect(docs).not.toContain("MSW-2611-DK-101");
+    expect(docs).not.toContain("Newby-2611-DK-101");
   });
 
   it("areas are filtered too: operatives only see their allocated floors", async () => {
@@ -158,7 +158,7 @@ describe("document approval status", () => {
       `select p.full_name from notifications n join profiles p on p.id = n.user_id
        where n.kind = 'document.updated' and n.title like '%DK-103 now rev C02%' order by p.full_name`,
     );
-    // Level 3 users (Gang B + MSW's lads on all areas) — not Gang A, not Kieran (revoked), not the approver.
+    // Level 3 users (Gang B + Newby's lads on all areas) — not Gang A, not Kieran (revoked), not the approver.
     // Company bosses see the whole job, so they hear about new drawings too.
     expect(notified.map((n) => n.full_name)).toEqual(["Dave Clarke", "Gareth Evans", "Ian Spencer", "Liam Turner", "Ryan Hughes", "Sarah Booth"]);
   });
@@ -211,7 +211,7 @@ describe("access management is admin-only and auditable", () => {
         asUser(db, key).query("insert into job_assignments (job_id, user_id, all_areas) values ($1, $2, true)", [ids.job("bm"), ids.user("paul")]),
       ).rejects.toMatchObject({ code: "42501" });
     }
-    expect(await jobNumbers("paul")).not.toContain("MSW-2611");
+    expect(await jobNumbers("paul")).not.toContain("Newby-2611");
   });
 
   it("an admin grants several operatives from one company in one action, with areas", async () => {
@@ -220,7 +220,7 @@ describe("access management is admin-only and auditable", () => {
       [ids.job("northgate"), [ids.user("paul"), ids.user("steve")], [ids.area("northgate", "d3")]],
     );
     expect(n[0].grant_job_access).toBe(2);
-    expect(await jobNumbers("paul")).toEqual(["MSW-2598", "MSW-2604"]);
+    expect(await jobNumbers("paul")).toEqual(["Newby-2598", "Newby-2604"]);
     const areas = await asUser(db, "steve").query<{ name: string }>("select name from job_areas where job_id = $1", [ids.job("northgate")]);
     expect(areas.map((a) => a.name)).toEqual(["Deck 3"]);
   });
@@ -245,21 +245,21 @@ describe("access management is admin-only and auditable", () => {
       [ids.job("northgate"), ids.user("steve")],
     );
     await asUser(db, "claire").query("select public.revoke_job_access($1::uuid[])", [[a.id]]);
-    expect(await jobNumbers("steve")).toEqual(["MSW-2604"]);
+    expect(await jobNumbers("steve")).toEqual(["Newby-2604"]);
     const log = await asUser(db, "claire").query<{ action: string; summary: string; actor_name: string }>(
       "select action, summary, actor_name from activity_log where entity_id = $1 order by id",
       [a.id],
     );
     expect(log.map((l) => l.action)).toEqual(["access.granted", "access.revoked"]);
     expect(log[0].summary).toContain("Deck 3");
-    expect(log[1].actor_name).toBe("Damian Pendleton");
+    expect(log[1].actor_name).toBe("Billy Newby");
   });
 
   it("deactivating a user suspends all their access", async () => {
     await asUser(db, "claire").query("update profiles set active = false where id = $1", [ids.user("mark")]);
     expect(await jobNumbers("mark")).toEqual([]);
     await asUser(db, "claire").query("update profiles set active = true where id = $1", [ids.user("mark")]);
-    expect(await jobNumbers("mark")).toEqual(["MSW-2611"]);
+    expect(await jobNumbers("mark")).toEqual(["Newby-2611"]);
   });
 
   it("operatives cannot read the directory, the audit log or other people's notifications", async () => {
@@ -334,7 +334,7 @@ describe("site reports", () => {
       "select author_company_name, job_id from reports",
     );
     expect(dave.length).toBeGreaterThan(0);
-    expect(dave.every((r) => r.author_company_name === "Derby Decking" || r.author_company_name === "MSW UK Ltd")).toBe(true);
+    expect(dave.every((r) => r.author_company_name === "Derby Decking" || r.author_company_name === "Newby Decking Services Ltd")).toBe(true);
     // Paul's Riverside report is Derby Decking's, and Riverside is a Derby Decking job.
     expect(await asUser(db, "dave").query("select * from reports where id = $1", [ids.report("rq-short")])).toHaveLength(1);
     // Sarah (SOS) never sees Derby Decking's reports.
@@ -342,7 +342,7 @@ describe("site reports", () => {
     expect(sarah.some((r) => r.author_company_name === "Derby Decking")).toBe(false);
   });
 
-  it("only MSW office users change status; authors can reply; report content is immutable", async () => {
+  it("only Newby office users change status; authors can reply; report content is immutable", async () => {
     const id = ids.report("bm-hoist");
     await expect(asUser(db, "liam").query("select public.respond_to_report($1, null, 'resolved')", [id])).rejects.toMatchObject({ code: "42501" });
     await asUser(db, "liam").query("select public.respond_to_report($1, 'Engineer now on site', null)", [id]);
@@ -357,7 +357,7 @@ describe("site reports", () => {
     expect(r.title).toBe("Hoist out of service — no access to Level 3");
     expect(r.resolved_at).not.toBeNull();
     const liamNotes = await asUser(db, "liam").query<{ title: string }>("select title from notifications where title like '%Hoist%'");
-    expect(liamNotes.map((n) => n.title)).toContain("MSW replied and marked resolved: Hoist out of service — no access to Level 3");
+    expect(liamNotes.map((n) => n.title)).toContain("Newby replied and marked resolved: Hoist out of service — no access to Level 3");
   });
 
   it("photos inherit report visibility", async () => {

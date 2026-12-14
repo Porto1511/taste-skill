@@ -23,7 +23,7 @@ begin
       v_company || ' given the job');
     for v_user in select p.id from public.profiles p
                   where p.company_id = new.company_id and p.active and p.role = 'manager' loop
-      perform app.notify(v_user, 'company.granted', 'MSW have given you ' || v_job.job_number || ' — ' || v_job.name,
+      perform app.notify(v_user, 'company.granted', 'Newby have given you ' || v_job.job_number || ' — ' || v_job.name,
         'Tick which of your people can see it.', '/company/jobs/' || new.job_id, new.job_id);
     end loop;
   elsif new.revoked_at is not null and old.revoked_at is null then

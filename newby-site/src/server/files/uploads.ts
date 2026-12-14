@@ -71,7 +71,7 @@ export async function createReport(
   );
 }
 
-/** Create a drawing/RAMS record with its first revision (MSW office only — enforced by RLS). */
+/** Create a drawing/RAMS record with its first revision (Newby office only — enforced by RLS). */
 export async function createDocument(viewer: Viewer, input: z.infer<typeof documentInput>, file: IncomingFile) {
   assertPdf(file.bytes, "The file");
   return withFileCleanup(async (track) =>

@@ -1,7 +1,7 @@
 -- =============================================================================
--- MSW Site — subcontractor bosses run their own people.
+-- Newby Site — subcontractor bosses run their own people.
 --
---   * MSW (administrator) gives a job to a COMPANY (job_companies).  Taking it
+--   * Newby (administrator) gives a job to a COMPANY (job_companies).  Taking it
 --     away cuts off every one of that company's people on that job at once.
 --   * The company's boss (role 'manager') automatically sees the whole job
 --     and everything their own company records on it.
@@ -39,7 +39,7 @@ as $$
                  where jc.company_id = p_company and jc.job_id = p_job and jc.revoked_at is null)
 $$;
 
--- An active boss of a subcontractor (not MSW).
+-- An active boss of a subcontractor (not Newby).
 create or replace function app.user_is_company_boss(p_user uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -137,7 +137,7 @@ begin
       v_company || ' given the job');
     for v_user in select p.id from public.profiles p
                   where p.company_id = new.company_id and p.active and p.role = 'manager' loop
-      perform app.notify(v_user, 'company.granted', 'MSW have given you ' || v_job.job_number || ' — ' || v_job.name,
+      perform app.notify(v_user, 'company.granted', 'Newby have given you ' || v_job.job_number || ' — ' || v_job.name,
         'Tick which of your people can see it.', '/company/jobs/' || new.job_id, new.job_id);
     end loop;
   elsif new.revoked_at is not null and old.revoked_at is null then
@@ -159,8 +159,8 @@ $$;
 create trigger job_companies_changed after insert or update on public.job_companies
   for each row execute function app.job_companies_changed();
 
--- When MSW ticks a subcontractor person straight onto a job, their company is
--- given the job too (MSW meant them to have it).
+-- When Newby ticks a subcontractor person straight onto a job, their company is
+-- given the job too (Newby meant them to have it).
 create or replace function app.assignment_gives_company()
 returns trigger
 language plpgsql security definer set search_path = ''
@@ -366,7 +366,7 @@ create table public.operative_cards (
 create index operative_cards_user_idx on public.operative_cards (user_id, card_type);
 create index operative_cards_expiry_idx on public.operative_cards (expires_on);
 
--- The person themselves, their boss, and the MSW office.
+-- The person themselves, their boss, and the Newby office.
 create or replace function app.can_see_cards(p_user uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -433,7 +433,7 @@ create policy operative_cards_delete on public.operative_cards for delete to aut
 grant select, insert, delete on public.operative_cards to authenticated;
 
 -- Company certificates: everyone in the company can see them (to show on
--- site); only the boss or the MSW office add or remove them.
+-- site); only the boss or the Newby office add or remove them.
 create or replace function app.can_edit_certificates(p_company uuid)
 returns boolean
 language sql stable security definer set search_path = ''

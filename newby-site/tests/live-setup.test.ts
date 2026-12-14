@@ -1,4 +1,4 @@
-/** Real use: the first start wipes the demo and leaves MSW UK Ltd and one administrator, once only. */
+/** Real use: the first start wipes the demo and leaves Newby Decking Services Ltd and one administrator, once only. */
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Driver } from "@/server/db/types";
 import { setupLive } from "@/server/seed/live";
@@ -9,7 +9,7 @@ import { createSeededDb, system } from "./support/db";
 
 let db: Driver;
 beforeAll(async () => { ({ driver: db } = await createSeededDb()); setDriverForTesting(db); });
-const admin = { email: "Damian.Pendleton@mswukltd.com", name: "Damian Pendleton", password: "Clean-Start-2026!" };
+const admin = { email: "Damian.Pendleton@mswukltd.com", name: "Billy Newby", password: "Clean-Start-2026!" };
 const count = async (t: string) => (await system(db)<{ n: number }>(`select count(*)::int as n from ${t}`))[0].n;
 
 describe("real-use clean start", () => {
@@ -21,9 +21,9 @@ describe("real-use clean start", () => {
       expect(await count(t), t).toBe(0);
     }
     const companies = await system(db)<{ name: string; is_msw: boolean }>("select name, is_msw from companies");
-    expect(companies).toEqual([{ name: "MSW UK Ltd", is_msw: true }]);
+    expect(companies).toEqual([{ name: "Newby Decking Services Ltd", is_msw: true }]);
     const people = await system(db)<{ email: string; role: string; full_name: string }>("select email, role::text, full_name from profiles");
-    expect(people).toEqual([{ email: "damian.pendleton@mswukltd.com", role: "admin", full_name: "Damian Pendleton" }]);
+    expect(people).toEqual([{ email: "damian.pendleton@mswukltd.com", role: "admin", full_name: "Billy Newby" }]);
     expect(await count("auth.users")).toBe(1);
     // Only the set-up itself is in the history (the company and the administrator being created).
     expect(await count("public.activity_log")).toBeLessThanOrEqual(2);

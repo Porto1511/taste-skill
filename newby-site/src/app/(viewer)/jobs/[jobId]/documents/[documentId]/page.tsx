@@ -24,7 +24,7 @@ export default async function SiteDocumentPage({ params }: Props) {
         <div className="max-w-sm">
           <p className="font-mono text-sm text-muted">{doc.doc_number}</p>
           <h1 className="mt-1 text-xl font-semibold">No approved revision is currently issued</h1>
-          <p className="mt-2 text-muted">This document has been withdrawn or is awaiting approval. Do not work from any previous copy — check with the MSW office.</p>
+          <p className="mt-2 text-muted">This document has been withdrawn or is awaiting approval. Do not work from any previous copy — check with the Newby office.</p>
           <Link href={`/jobs/${jobId}`} className="mt-5 inline-flex h-12 items-center rounded-xl bg-ink px-5 font-semibold text-white">Back to job</Link>
         </div>
       </div>

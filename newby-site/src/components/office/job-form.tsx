@@ -19,7 +19,7 @@ export function JobForm({ job, staff }: { job?: OfficeJob["job"]; staff: OfficeJ
       <Card className="grid gap-4 p-5">
         <SectionTitle className="mb-0">Project</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
-          <Field label="MSW job number" htmlFor="jobNumber" error={e.jobNumber}><Input id="jobNumber" name="jobNumber" defaultValue={v("job_number")} className="font-mono uppercase" placeholder="MSW-2630" required /></Field>
+          <Field label="Newby job number" htmlFor="jobNumber" error={e.jobNumber}><Input id="jobNumber" name="jobNumber" defaultValue={v("job_number")} className="font-mono uppercase" placeholder="Newby-2630" required /></Field>
           <Field label="Project name" htmlFor="name" error={e.name}><Input id="name" name="name" defaultValue={v("name")} required /></Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -31,7 +31,7 @@ export function JobForm({ job, staff }: { job?: OfficeJob["job"]; staff: OfficeJ
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Main contractor" htmlFor="mainContractor" optional><Input id="mainContractor" name="mainContractor" defaultValue={v("main_contractor")} /></Field>
-          <Field label="MSW contracts manager" htmlFor="contractsManagerId" hint="Receives notifications for this job's site reports.">
+          <Field label="Newby contracts manager" htmlFor="contractsManagerId" hint="Receives notifications for this job's site reports.">
             <Select id="contractsManagerId" name="contractsManagerId" defaultValue={v("contracts_manager_id")}>
               <option value="">— All administrators —</option>
               {staff.map((s) => <option key={s.id} value={s.id}>{s.full_name}{s.job_title ? ` (${s.job_title})` : ""}</option>)}
