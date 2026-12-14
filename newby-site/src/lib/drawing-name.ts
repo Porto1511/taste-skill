@@ -1,7 +1,7 @@
 /**
  * Reads document number, revision and title from a drawing's file name so the
  * office doesn't have to type them, e.g.
- *   "Newby-2611-DK-105_C02_Level 5 Deck Layout.pdf" → Newby-2611-DK-105 / C02 / Level 5 Deck Layout
+ *   "NDS-2611-DK-105_C02_Level 5 Deck Layout.pdf" → NDS-2611-DK-105 / C02 / Level 5 Deck Layout
  *   "2611-SN-201 Rev P03 - Netting Layout L3.pdf" → 2611-SN-201 / P03 / Netting Layout L3
  * Anything it can't find is left blank for the user to fill in.
  */
@@ -24,7 +24,7 @@ export function parseDrawingFileName(fileName: string): ParsedName {
   const num = NUMBER.exec(stem);
   if (num) {
     docNumber = num[0];
-    // "Newby-2611-DK-105-C02": a revision code stuck on the end of the number.
+    // "NDS-2611-DK-105-C02": a revision code stuck on the end of the number.
     const tail = /-([PCT]\d{2})$/i.exec(docNumber);
     if (tail && !revision && docNumber.split("-").length > 3) { revision = tail[1]; docNumber = docNumber.slice(0, -tail[0].length); }
     stem = stem.replace(num[0], " ");

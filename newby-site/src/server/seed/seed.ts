@@ -12,6 +12,7 @@ import type { FileStore } from "../storage/types";
 import { storagePaths } from "../storage/types";
 import { makeDrawingPdf, makeRamsPdf } from "./pdfs";
 import { makeSamplePhoto } from "./photos";
+import { seedNewbyExtras } from "./newby-extras";
 import {
   areaId, companyId, demoCompanies, demoDocuments, demoEmail, demoGrants, demoId, demoJobs, demoReports,
   demoUsers, jobId, ramsHazards, userId, type CompanyKey,
@@ -362,6 +363,7 @@ export async function seedExtras(driver: Driver, store: FileStore) {
   }
   await patchDemoHandovers(driver, store);
   await runAsSystem(driver, (tx) => tx.query("update public.profiles set site_visits = true where id = $1", [userId("ian")]));
+  await seedNewbyExtras(driver, store, makeSignaturePng);
 }
 
 const L2_TITLE = "Level 2 — deck & studs handover";

@@ -73,6 +73,7 @@ declare
 begin
   select string_agg(i.quantity || ' x ' || i.item || coalesce(' (' || i.size || ')', ''), ', ' order by i.sort_order)
     into v_list from public.ppe_issue_items i where i.issue_id = new.id;
+  if new.status <> 'awaiting' then return null; end if;
   perform app.notify(new.user_id, 'ppe.issued', 'PPE to sign for',
     coalesce(v_list, 'PPE') || '. Sign once you''ve got it.', '/ppe/' || new.id, null);
   return null;

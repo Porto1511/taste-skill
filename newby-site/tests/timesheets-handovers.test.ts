@@ -34,21 +34,21 @@ describe("site users only see LIVE jobs", () => {
   it("a planned job is invisible to the operative booked on it until it goes live", async () => {
     expect(await jobs("chris")).toEqual([]); // allocated to Wharf Street, which is planned
     await asUser(db, "claire").query("update jobs set status = 'live' where id = $1", [ids.job("wharf")]);
-    expect(await jobs("chris")).toEqual(["Newby-2617"]);
+    expect(await jobs("chris")).toEqual(["NDS-2617"]);
     const note = await asUser(db, "chris").query<{ title: string }>("select title from notifications where kind = 'job.live'");
-    expect(note.map((n) => n.title)).toEqual(["Newby-2617 is now live"]);
+    expect(note.map((n) => n.title)).toEqual(["NDS-2617 is now live"]);
     await asUser(db, "claire").query("update jobs set status = 'planned' where id = $1", [ids.job("wharf")]);
   });
 
   it("putting a job on hold removes it, its drawings and its files from site immediately", async () => {
-    expect(await jobs("gareth")).toEqual(["Newby-2611"]);
+    expect(await jobs("gareth")).toEqual(["NDS-2611"]);
     await asUser(db, "claire").query("update jobs set status = 'on_hold' where id = $1", [ids.job("bm")]);
     expect(await jobs("gareth")).toEqual([]);
     expect(await asUser(db, "gareth").query("select id from documents where job_id = $1", [ids.job("bm")])).toHaveLength(0);
     expect((await serveRevision(ids.user("gareth"), ids.rev("bm-dk1", "C02"), false)).status).toBe(404);
     expect((await serveRevision(ids.user("sam"), ids.rev("bm-dk1", "C02"), false)).status).toBe(200); // office unaffected
     await asUser(db, "claire").query("update jobs set status = 'live' where id = $1", [ids.job("bm")]);
-    expect(await jobs("gareth")).toEqual(["Newby-2611"]);
+    expect(await jobs("gareth")).toEqual(["NDS-2611"]);
   });
 });
 
@@ -169,10 +169,10 @@ describe("handover sign-off", () => {
       "select captured_by_name, msw_signer_name, drawing_refs from handovers where id = $1", [res.id]);
     expect(h.captured_by_name).toBe("Mark Jones");
     expect(h.msw_signer_name).toBe("Mark Jones");
-    expect(h.drawing_refs.map((d) => d.doc_number)).toContain("Newby-2611-DK-101");
-    expect(h.drawing_refs.map((d) => d.doc_number)).not.toContain("Newby-2611-DK-103");
+    expect(h.drawing_refs.map((d) => d.doc_number)).toContain("NDS-2611-DK-101");
+    expect(h.drawing_refs.map((d) => d.doc_number)).not.toContain("NDS-2611-DK-103");
     const office = await asUser(db, "claire").query<{ title: string }>("select title from notifications where kind = 'handover.signed'");
-    expect(office.map((n) => n.title)).toContain("Handover signed on Newby-2611: Level 1 deck complete");
+    expect(office.map((n) => n.title)).toContain("Handover signed on NDS-2611: Level 1 deck complete");
   });
 
   it("trades can be handed over separately (nets first) and a handover must name at least one trade", async () => {
@@ -233,7 +233,7 @@ describe("daywork sheets and delivery notes", () => {
     mswName: "Mark Jones", description: "Standing time waiting for crane", materials: null, workComplete: true,
     clientName: "Martin Doyle", clientCompany: "Kingsgate Construction Ltd", clientPosition: null, clientEmail: null,
   });
-  const delivery = (job: string | null = ids.job("bm"), jobNumber = "Newby-2611", jobAddress = "Great Russell Street, London") => ({
+  const delivery = (job: string | null = ids.job("bm"), jobNumber = "NDS-2611", jobAddress = "Great Russell Street, London") => ({
     jobId: job, jobNumber, jobName: null, jobAddress, items: [{ description: "Deck sheets MD60", quantity: "40" }], deliveredBy: "Mark Jones", vehicleReg: "MS21 NET", notes: null,
     receiverName: "Martin Doyle", receiverCompany: "Kingsgate Construction Ltd", receiverPosition: null, receiverEmail: null,
   });
@@ -251,7 +251,7 @@ describe("daywork sheets and delivery notes", () => {
     const dl = await createDelivery(msw("gareth"), delivery(), { receiver: await two(), driver: await two() }); // allocated to BM
     const unallocated = await createDelivery(msw("chris"), delivery(), { receiver: await two(), driver: await two() }); // not on BM
     const [snap] = await system(db)<{ job_number: string; job_name: string }>("select job_number, job_name from deliveries where id = $1", [unallocated.id]);
-    expect(snap).toEqual({ job_number: "Newby-2611", job_name: "British Museum — Western Range Extension" });
+    expect(snap).toEqual({ job_number: "NDS-2611", job_name: "British Museum — Western Range Extension" });
     expect(dl.id).toBeTruthy();
     // Chris can see his own delivery but still not the job's drawings.
     expect(await asUser(db, "chris").query("select id from deliveries where id = $1", [unallocated.id])).toHaveLength(1);
@@ -263,7 +263,7 @@ describe("daywork sheets and delivery notes", () => {
     const [t] = await system(db)<{ job_id: string | null; job_number: string; job_address: string }>("select job_id, job_number, job_address from deliveries where id = $1", [typed.id]);
     expect(t).toEqual({ job_id: null, job_number: "NEW-0099", job_address: "Plot 4, Station Road, Derby DE1 2AB" });
     // A typed number that matches a job we have gets linked to it.
-    const matched = await createDelivery(msw("chris"), delivery(null, "msw-2611", "Site gate B"), { receiver: await two(), driver: await two() });
+    const matched = await createDelivery(msw("chris"), delivery(null, "nds-2611", "Site gate B"), { receiver: await two(), driver: await two() });
     const [m] = await system(db)<{ job_id: string; job_address: string }>("select job_id, job_address from deliveries where id = $1", [matched.id]);
     expect(m).toEqual({ job_id: ids.job("bm"), job_address: "Site gate B" });
     const options = await asUser(db, "chris").query<{ job_number: string }>("select job_number from app.delivery_jobs()");

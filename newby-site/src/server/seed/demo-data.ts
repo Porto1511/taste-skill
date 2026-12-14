@@ -112,7 +112,7 @@ export interface DemoJob {
 export const demoJobs: DemoJob[] = [
   {
     key: "bm",
-    number: "Newby-2611",
+    number: "NDS-2611",
     name: "British Museum — Western Range Extension",
     address: "Great Russell Street, Bloomsbury, London",
     postcode: "WC1B 3DG",
@@ -139,7 +139,7 @@ export const demoJobs: DemoJob[] = [
   },
   {
     key: "riverside",
-    number: "Newby-2604",
+    number: "NDS-2604",
     name: "Riverside Quarter Block B",
     address: "Kirkstall Road, Leeds",
     postcode: "LS3 1LH",
@@ -161,7 +161,7 @@ export const demoJobs: DemoJob[] = [
   },
   {
     key: "northgate",
-    number: "Newby-2598",
+    number: "NDS-2598",
     name: "Northgate Hospital Multi-Storey Car Park",
     address: "Northgate Road, Manchester",
     postcode: "M8 5RB",
@@ -182,7 +182,7 @@ export const demoJobs: DemoJob[] = [
   },
   {
     key: "wharf",
-    number: "Newby-2617",
+    number: "NDS-2617",
     name: "Wharf Street Offices Refurbishment",
     address: "Wharf Street, Bristol",
     postcode: "BS1 4RN",
@@ -202,7 +202,7 @@ export const demoJobs: DemoJob[] = [
   },
   {
     key: "stannes",
-    number: "Newby-2552",
+    number: "NDS-2552",
     name: "St Anne's Primary School Extension",
     address: "Bristol Road, Birmingham",
     postcode: "B29 6BD",
@@ -217,7 +217,7 @@ export const demoJobs: DemoJob[] = [
   },
   {
     key: "canal",
-    number: "Newby-2621",
+    number: "NDS-2621",
     name: "Canal Basin Residential",
     address: "Canal Street, Nottingham",
     postcode: "NG1 7EH",
@@ -260,34 +260,34 @@ export interface DemoDocument {
 
 export const demoDocuments: DemoDocument[] = [
   // British Museum — level-specific drawings demonstrate area restrictions.
-  { key: "bm-ga", job: "bm", kind: "drawing", number: "Newby-2611-GA-001", title: "General Arrangement & Setting Out", areas: [], style: "ga",
+  { key: "bm-ga", job: "bm", kind: "drawing", number: "NDS-2611-GA-001", title: "General Arrangement & Setting Out", areas: [], style: "ga",
     revisions: [
       { rev: "C01", daysAgo: 40, note: "First issue for construction", final: "superseded" },
       { rev: "C02", daysAgo: 26, note: "Grid H setting out revised", final: "superseded" },
       { rev: "C03", daysAgo: 9, note: "Roof plant zone added", final: "approved" },
     ] },
-  { key: "bm-dk1", job: "bm", kind: "drawing", number: "Newby-2611-DK-101", title: "Level 1 Metal Deck Layout", areas: ["l1"], style: "deck",
+  { key: "bm-dk1", job: "bm", kind: "drawing", number: "NDS-2611-DK-101", title: "Level 1 Metal Deck Layout", areas: ["l1"], style: "deck",
     revisions: [
       { rev: "C01", daysAgo: 30, note: "First issue for construction", final: "superseded" },
       { rev: "C02", daysAgo: 3, note: "Riser opening at C3 enlarged", final: "approved" },
     ] },
-  { key: "bm-dk2", job: "bm", kind: "drawing", number: "Newby-2611-DK-102", title: "Level 2 Metal Deck Layout", areas: ["l2"], style: "deck",
+  { key: "bm-dk2", job: "bm", kind: "drawing", number: "NDS-2611-DK-102", title: "Level 2 Metal Deck Layout", areas: ["l2"], style: "deck",
     revisions: [{ rev: "C01", daysAgo: 21, note: "First issue for construction", final: "approved" }] },
-  { key: "bm-dk3", job: "bm", kind: "drawing", number: "Newby-2611-DK-103", title: "Level 3 Metal Deck Layout", areas: ["l3"], style: "deck",
+  { key: "bm-dk3", job: "bm", kind: "drawing", number: "NDS-2611-DK-103", title: "Level 3 Metal Deck Layout", areas: ["l3"], style: "deck",
     revisions: [
       { rev: "C01", daysAgo: 14, note: "First issue for construction", final: "approved" },
       { rev: "C02", daysAgo: 1, note: "Awaiting engineer comments — stair void", final: "draft" },
     ] },
-  { key: "bm-dk4", job: "bm", kind: "drawing", number: "Newby-2611-DK-104", title: "Level 4 Metal Deck Layout", areas: ["l4"], style: "deck",
+  { key: "bm-dk4", job: "bm", kind: "drawing", number: "NDS-2611-DK-104", title: "Level 4 Metal Deck Layout", areas: ["l4"], style: "deck",
     revisions: [{ rev: "P01", daysAgo: 4, note: "Preliminary — for comment", final: "draft" }] },
-  { key: "bm-sn", job: "bm", kind: "drawing", number: "Newby-2611-SN-201", title: "Safety Netting Layout — Levels 3 & 4", areas: ["l3", "l4"], style: "netting",
+  { key: "bm-sn", job: "bm", kind: "drawing", number: "NDS-2611-SN-201", title: "Safety Netting Layout — Levels 3 & 4", areas: ["l3", "l4"], style: "netting",
     revisions: [
       { rev: "A", daysAgo: 18, note: "First issue", final: "superseded" },
       { rev: "B", daysAgo: 7, note: "Net N4 extended to grid H", final: "approved" },
     ] },
-  { key: "bm-st", job: "bm", kind: "drawing", number: "Newby-2611-ST-301", title: "Shear Stud Layout — Level 1", areas: ["l1"], style: "studs",
+  { key: "bm-st", job: "bm", kind: "drawing", number: "NDS-2611-ST-301", title: "Shear Stud Layout — Level 1", areas: ["l1"], style: "studs",
     revisions: [{ rev: "C01", daysAgo: 16, note: "First issue for construction", final: "approved" }] },
-  { key: "bm-et", job: "bm", kind: "drawing", number: "Newby-2611-ET-401", title: "Edge Trim Details — Typical", areas: [], style: "trims",
+  { key: "bm-et", job: "bm", kind: "drawing", number: "NDS-2611-ET-401", title: "Edge Trim Details — Typical", areas: [], style: "trims",
     revisions: [{ rev: "C01", daysAgo: 20, note: "First issue for construction", final: "approved" }] },
   { key: "bm-rams-deck", job: "bm", kind: "rams", number: "RAMS-2611-01", title: "Metal Decking Installation", areas: [], activity: "Metal deck installation",
     revisions: [
@@ -300,14 +300,14 @@ export const demoDocuments: DemoDocument[] = [
     revisions: [{ rev: "1", daysAgo: 17, note: "First issue", final: "approved" }] },
 
   // Riverside
-  { key: "rq-dk1", job: "riverside", kind: "drawing", number: "Newby-2604-DK-201", title: "Phase 1 Core A Deck Layout", areas: ["p1"], style: "deck",
+  { key: "rq-dk1", job: "riverside", kind: "drawing", number: "NDS-2604-DK-201", title: "Phase 1 Core A Deck Layout", areas: ["p1"], style: "deck",
     revisions: [{ rev: "C01", daysAgo: 33, note: "First issue for construction", final: "approved" }] },
-  { key: "rq-dk2", job: "riverside", kind: "drawing", number: "Newby-2604-DK-202", title: "Phase 2 Core B Deck Layout", areas: ["p2"], style: "deck",
+  { key: "rq-dk2", job: "riverside", kind: "drawing", number: "NDS-2604-DK-202", title: "Phase 2 Core B Deck Layout", areas: ["p2"], style: "deck",
     revisions: [
       { rev: "P01", daysAgo: 20, note: "Preliminary", final: "withdrawn" },
       { rev: "P02", daysAgo: 5, note: "Revised steel sizes — awaiting approval", final: "draft" },
     ] },
-  { key: "rq-ga", job: "riverside", kind: "drawing", number: "Newby-2604-GA-001", title: "General Arrangement", areas: [], style: "ga",
+  { key: "rq-ga", job: "riverside", kind: "drawing", number: "NDS-2604-GA-001", title: "General Arrangement", areas: [], style: "ga",
     revisions: [{ rev: "C02", daysAgo: 28, note: "Issued for construction", final: "approved" }] },
   { key: "rq-rams-deck", job: "riverside", kind: "rams", number: "RAMS-2604-01", title: "Metal Decking Installation", areas: [], activity: "Metal deck installation",
     revisions: [{ rev: "1", daysAgo: 58, note: "First issue", final: "approved" }] },
@@ -315,12 +315,12 @@ export const demoDocuments: DemoDocument[] = [
     revisions: [{ rev: "1", daysAgo: 50, note: "First issue", final: "approved" }] },
 
   // Northgate
-  { key: "ng-et", job: "northgate", kind: "drawing", number: "Newby-2598-ET-101", title: "Edge Trim Layout — Decks 1–3", areas: [], style: "trims",
+  { key: "ng-et", job: "northgate", kind: "drawing", number: "NDS-2598-ET-101", title: "Edge Trim Layout — Decks 1–3", areas: [], style: "trims",
     revisions: [
       { rev: "C01", daysAgo: 80, note: "First issue for construction", final: "superseded" },
       { rev: "C02", daysAgo: 11, note: "Ramp trim height clarified", final: "approved" },
     ] },
-  { key: "ng-st", job: "northgate", kind: "drawing", number: "Newby-2598-ST-102", title: "Shear Stud Layout — Deck 3", areas: ["d3"], style: "studs",
+  { key: "ng-st", job: "northgate", kind: "drawing", number: "NDS-2598-ST-102", title: "Shear Stud Layout — Deck 3", areas: ["d3"], style: "studs",
     revisions: [{ rev: "C01", daysAgo: 60, note: "First issue for construction", final: "approved" }] },
   { key: "ng-rams", job: "northgate", kind: "rams", number: "RAMS-2598-01", title: "Edge Trims & Stud Welding", areas: [], activity: "Edge trim installation and shear stud welding",
     revisions: [{ rev: "2", daysAgo: 70, note: "Hospital site rules added", final: "approved" }] },
@@ -330,7 +330,7 @@ export const demoDocuments: DemoDocument[] = [
     revisions: [{ rev: "1", daysAgo: 2, note: "Draft for review", final: "draft" }] },
 
   // St Anne's (complete)
-  { key: "sa-dk", job: "stannes", kind: "drawing", number: "Newby-2552-DK-101", title: "First Floor Deck Layout", areas: [], style: "deck",
+  { key: "sa-dk", job: "stannes", kind: "drawing", number: "NDS-2552-DK-101", title: "First Floor Deck Layout", areas: [], style: "deck",
     revisions: [{ rev: "C01", daysAgo: 160, note: "First issue for construction", final: "approved" }] },
 ];
 

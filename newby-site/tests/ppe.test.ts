@@ -28,7 +28,7 @@ describe("PPE issue", () => {
   it("the person gets an alert listing the items, signs on their own phone, and the issuer hears about it", async () => {
     const [{ id }] = await issue("claire", "gareth", [["Gloves", "L", 2], ["Hard hat", null, 1]]);
     const [alert] = await system(db)<{ title: string; body: string; href: string }>(
-      "select title, body, href from notifications where user_id = $1 and kind = 'ppe.issued'", [ids.user("gareth")]);
+      "select title, body, href from notifications where user_id = $1 and kind = 'ppe.issued' and href = $2", [ids.user("gareth"), `/ppe/${id}`]);
     expect(alert.title).toBe("PPE to sign for");
     expect(alert.body).toContain("2 x Gloves (L), 1 x Hard hat");
     expect(alert.href).toBe(`/ppe/${id}`);

@@ -31,7 +31,7 @@ const photo = () => sharp({ create: { width: 800, height: 600, channels: 3, back
 
 describe("site visits", () => {
   it("the office records a visit; a known job number links to the job, a new one doesn't", async () => {
-    const known = await createSiteVisit(v("claire", "admin"), visit("msw-2611"), [{ bytes: await photo(), caption: "Level 3 east" }]);
+    const known = await createSiteVisit(v("claire", "admin"), visit("nds-2611"), [{ bytes: await photo(), caption: "Level 3 east" }]);
     const fresh = await createSiteVisit(v("sam", "office"), visit("NEW-0200"), []);
     const [k] = await system(db)<{ job_id: string | null; visited_by_name: string; checklist: Record<string, unknown> }>("select job_id, visited_by_name, checklist from site_visits where id = $1", [known.id]);
     expect(k.job_id).toBe(ids.job("bm"));
@@ -71,7 +71,7 @@ describe("site visits", () => {
 
   it("an Newby lad given site visits (Ian) can record and see them; other lads can't", async () => {
     const ian: Viewer = { ...v("ian", "operative"), isMswEmployee: true, keepsTimesheet: true, canSiteVisit: true };
-    const { id } = await createSiteVisit(ian, visit("Newby-2611"), []);
+    const { id } = await createSiteVisit(ian, visit("NDS-2611"), []);
     expect((await asUser(db, "ian").query("select id from site_visits where id = $1", [id]))).toHaveLength(1);
     expect(await asUser(db, "gareth").query("select id from site_visits")).toHaveLength(0);
     await expect(asUser(db, "gareth").query(

@@ -52,7 +52,7 @@ describe("phone notifications", () => {
     const n = await flushPush();
     expect(n).toBeGreaterThan(0);
     const mine = sent.filter((s) => s.endpoint === "https://push.example/claire");
-    expect(mine.map((s) => JSON.parse(s.payload).title).join(" ")).toMatch(/Bundle 12 dented|Newby-2611/);
+    expect(mine.map((s) => JSON.parse(s.payload).title).join(" ")).toMatch(/Bundle 12 dented|NDS-2611/);
     expect(JSON.parse(mine[0].payload).url).toMatch(/^\//);
     expect(await system(db)("select * from push_subscriptions where endpoint = 'https://push.example/gone'")).toHaveLength(0);
     // Sending again sends nothing new.

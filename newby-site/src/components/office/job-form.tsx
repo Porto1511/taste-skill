@@ -19,7 +19,7 @@ export function JobForm({ job, staff }: { job?: OfficeJob["job"]; staff: OfficeJ
       <Card className="grid gap-4 p-5">
         <SectionTitle className="mb-0">Project</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
-          <Field label="Newby job number" htmlFor="jobNumber" error={e.jobNumber}><Input id="jobNumber" name="jobNumber" defaultValue={v("job_number")} className="font-mono uppercase" placeholder="Newby-2630" required /></Field>
+          <Field label="Newby job number" htmlFor="jobNumber" error={e.jobNumber}><Input id="jobNumber" name="jobNumber" defaultValue={v("job_number")} className="font-mono uppercase" placeholder="NDS-2630" required /></Field>
           <Field label="Project name" htmlFor="name" error={e.name}><Input id="name" name="name" defaultValue={v("name")} required /></Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">

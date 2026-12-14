@@ -25,10 +25,10 @@ test.describe("office workflows", () => {
 
     await signIn(page, "steve.wilson@derbydecking.example");
     await page.getByRole("link", { name: /British Museum/ }).click();
-    await expect(page.getByRole("link", { name: /Newby-2611-DK-103/ })).toBeVisible();
-    await expect(page.getByText("Newby-2611-DK-101")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /NDS-2611-DK-103/ })).toBeVisible();
+    await expect(page.getByText("NDS-2611-DK-101")).toHaveCount(0);
     await page.goto("/notifications");
-    await expect(page.getByText(/You have been added to Newby-2611/)).toBeVisible();
+    await expect(page.getByText(/You have been added to NDS-2611/)).toBeVisible();
   });
 
   test("office (non-admin) can view but not change access", async ({ page }) => {
@@ -99,12 +99,12 @@ test.describe("office workflows", () => {
     await page.goto(`/office/jobs/${BM}/documents`);
     await page.waitForLoadState("networkidle"); // the drop box only reacts once the page has fully loaded
     await page.getByLabel("Choose PDFs").setInputFiles([
-      { name: "Newby-2611-DK-105_C01_Level 2 Deck Infill.pdf", mimeType: "application/pdf", buffer: pdf },
-      { name: "Newby-2611-DK-101 C03.pdf", mimeType: "application/pdf", buffer: pdf },
+      { name: "NDS-2611-DK-105_C01_Level 2 Deck Infill.pdf", mimeType: "application/pdf", buffer: pdf },
+      { name: "NDS-2611-DK-101 C03.pdf", mimeType: "application/pdf", buffer: pdf },
     ]);
     const rows = page.locator("li").filter({ has: page.getByLabel("Revision") });
     await expect(rows).toHaveCount(2);
-    await expect(rows.nth(0).getByLabel("Number")).toHaveValue("Newby-2611-DK-105");
+    await expect(rows.nth(0).getByLabel("Number")).toHaveValue("NDS-2611-DK-105");
     await expect(rows.nth(0).getByLabel("Title")).toHaveValue("Level 2 Deck Infill");
     await expect(rows.nth(0).getByLabel("Area")).toHaveValue(await rows.nth(0).getByLabel("Area").locator("option", { hasText: "Level 2" }).getAttribute("value") as string);
     await expect(rows.nth(1).getByText("New revision · was C02")).toBeVisible();
@@ -112,8 +112,8 @@ test.describe("office workflows", () => {
     await page.getByRole("button", { name: "Upload 2 files" }).click();
     await expect(page.getByLabel("Uploaded")).toHaveCount(2);
     await page.reload();
-    await expect(page.getByText("Newby-2611-DK-105")).toBeVisible();
-    await expect(page.getByRole("link").filter({ hasText: "Newby-2611-DK-101" })).toContainText("Rev C03 current");
+    await expect(page.getByText("NDS-2611-DK-105")).toBeVisible();
+    await expect(page.getByRole("link").filter({ hasText: "NDS-2611-DK-101" })).toContainText("Rev C03 current");
   });
 
   test("Pete (QS) sees sign-offs, daywork hours by company and site issues, and can export them", async ({ page }) => {
@@ -121,7 +121,7 @@ test.describe("office workflows", () => {
     await page.getByRole("link", { name: "QS check" }).click();
     await page.getByRole("link", { name: "This month" }).click();
     await expect(page.getByText(/Jobs · click one/)).toBeVisible();
-    await page.getByRole("link", { name: /Newby-2611/ }).filter({ hasText: "British Museum" }).click();
+    await page.getByRole("link", { name: /NDS-2611/ }).filter({ hasText: "British Museum" }).click();
     await expect(page.getByRole("link", { name: "← All jobs" })).toBeVisible();
     await expect(page.getByText(/Daywork by gang/)).toBeVisible();
     await expect(page.getByRole("heading", { name: "Derby Decking" })).toBeVisible();
@@ -156,7 +156,7 @@ test.describe("office workflows", () => {
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Delete drawing" }).click();
     await expect(page.getByText("Drawing deleted")).toBeVisible();
-    await expect(page.getByRole("link").filter({ hasText: "Newby-2611-DK-104" })).toHaveCount(0);
+    await expect(page.getByRole("link").filter({ hasText: "NDS-2611-DK-104" })).toHaveCount(0);
   });
 
   test("certificates: the office uploads for a subcontractor; that subcontractor sees only their own", async ({ page }) => {
@@ -198,7 +198,7 @@ test.describe("office workflows", () => {
       await page.getByRole("button", { name: /Menu/ }).click();
       await page.getByRole("link", { name: "Site visits" }).click();
       await page.getByRole("link", { name: /New site visit/ }).click();
-      await page.getByLabel("Job number").fill("Newby-2611");
+      await page.getByLabel("Job number").fill("NDS-2611");
       await expect(page.getByLabel("Site address")).toHaveValue(/Great Russell Street/);
       await expect(page.getByLabel("Area 1", { exact: true })).toHaveValue("Level 1"); // floors come from the job
       await page.getByRole("group", { name: "Handrails / edge protection on" }).getByRole("button", { name: "Partial" }).click();
@@ -256,13 +256,13 @@ test.describe("office workflows", () => {
   test("the administrator ticks jobs on a person's page; they see them straight away", async ({ page }) => {
     await signIn(page, "billy.newby@newby.example");
     await page.goto(`/office/people/${demoId("user:chris")}`);
-    await page.getByRole("checkbox", { name: /Newby-2611/ }).check();
+    await page.getByRole("checkbox", { name: /NDS-2611/ }).check();
     await page.getByRole("button", { name: /Give 1 job/ }).click();
     await expect(page.getByText(/Given 1 job/)).toBeVisible();
     await signOut(page);
     await signIn(page, "chris.dawson@newby.example");
     await page.goto("/jobs");
-    await expect(page.getByText("Newby-2611").first()).toBeVisible();
+    await expect(page.getByText("NDS-2611").first()).toBeVisible();
   });
 
   test("ticking a subcontractor's manager onto a job their company hasn't got gives them both the job (no 'already exists')", async ({ page }) => {

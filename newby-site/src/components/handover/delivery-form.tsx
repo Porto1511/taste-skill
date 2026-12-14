@@ -141,7 +141,7 @@ export function DeliveryForm({ defaultJob, knownJobs, me, defaultReceiver }: {
         <>
           <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-[var(--shadow-card)] ring-1 ring-line">
             <Field label="Job number" htmlFor="jobNumber" hint={job.jobId ? "Matched to a job we already have — details filled in." : undefined}>
-              <Input id="jobNumber" value={job.number} onChange={(e) => onJobNumber(e.target.value)} list="known-jobs" autoComplete="off" className="font-mono uppercase" maxLength={40} placeholder="e.g. Newby-2611" />
+              <Input id="jobNumber" value={job.number} onChange={(e) => onJobNumber(e.target.value)} list="known-jobs" autoComplete="off" className="font-mono uppercase" maxLength={40} placeholder="e.g. NDS-2611" />
               <datalist id="known-jobs">{knownJobs.map((k) => <option key={k.id} value={k.job_number}>{k.name}</option>)}</datalist>
             </Field>
             <Field label="Site / job name" htmlFor="jobName" optional>
