@@ -10,10 +10,10 @@ const tone = { awaiting: "signal", signed: "ok", cancelled: "neutral" } as const
 const label = { awaiting: "Waiting to sign", signed: "Signed", cancelled: "Cancelled" } as const;
 
 /** PPE issues, newest first, with the signature once signed. */
-export function PpeList({ issues, showPerson = false, cancel, linkTo }: {
-  issues: PpeIssue[]; showPerson?: boolean; cancel?: (id: string) => ReactNode; linkTo?: (id: string) => string;
+export function PpeList({ issues, showPerson = false, cancel, linkTo, empty = "No PPE issued yet." }: {
+  issues: PpeIssue[]; showPerson?: boolean; cancel?: (id: string) => ReactNode; linkTo?: (id: string) => string; empty?: string;
 }) {
-  if (!issues.length) return <Card className="p-4 text-[14px] text-muted">No PPE issued yet.</Card>;
+  if (!issues.length) return <Card className="p-4 text-[14px] text-muted">{empty}</Card>;
   return (
     <Card className="divide-y divide-line overflow-hidden p-0">
       {issues.map((x) => {
@@ -30,6 +30,7 @@ export function PpeList({ issues, showPerson = false, cancel, linkTo }: {
               Issued {formatDateTime(x.issued_at)}{x.issued_by_name ? ` by ${x.issued_by_name}` : ""}
               {x.signed_at ? ` · signed ${formatDateTime(x.signed_at)}` : ""}
             </p>
+            {linkTo && x.status === "awaiting" && <p className="mt-2 text-[15px] font-semibold text-brand">Tap to sign →</p>}
           </>
         );
         return (

@@ -23,7 +23,7 @@ export default async function MyPpePage() {
       )}
       <section>
         <SectionTitle>Your record</SectionTitle>
-        <PpeList issues={rest} />
+        <PpeList issues={rest} empty="Nothing signed for yet." />
       </section>
     </div>
   );

@@ -1,4 +1,3 @@
-import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Driver } from "../db/types";
 import { runAsSystem } from "../db/session";

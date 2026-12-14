@@ -804,7 +804,7 @@ export async function buildToolboxRegisterPdf(
 /** Front page of a job pack: the job, then what's in the pack, section by section. A4 upright; runs onto more pages if long. */
 export async function buildJobPackCover(
   job: { job_number: string; name: string; site_address: string | null; main_contractor: string | null; start_date: string | null; end_date: string | null; status: string },
-  sections: { title: string; lines: string[] }[],
+  sections: { title: string; lines: string[]; count?: number }[],
   printed: string,
 ): Promise<PDFDocument> {
   const pdf = await PDFDocument.create();
@@ -814,15 +814,15 @@ export async function buildJobPackCover(
   let p = pdf.addPage([PW, PH]);
   letterhead(p, f, PW - M - 85);
   txt(p, "JOB PACK", M, PH - 60, 22, f.bold, red);
-  txt(p, fit(`${job.job_number}  ${job.name}`, f.bold, 13, PW - 2 * M - 190), M, PH - 84, 13, f.bold);
+  const uk = (d: string | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`)) : null);
+  let y = para(p, `${job.job_number}  ${job.name}`, M, PH - 84, PW - 2 * M - 190, 13, f.bold) - 10;
   const rows: [string, string][] = [
     ["Client", job.main_contractor ?? "-"],
     ["Site", job.site_address ?? "-"],
-    ["Dates", [job.start_date, job.end_date].filter(Boolean).join(" to ") || "-"],
-    ["Status", job.status.replace("_", " ")],
+    ["Dates", [uk(job.start_date), uk(job.end_date)].filter(Boolean).join(" to ") || "-"],
+    ["Status", { planned: "Planned", live: "Live", on_hold: "On hold", complete: "Complete" }[job.status] ?? job.status],
     ["Printed", printed],
   ];
-  let y = PH - 112;
   for (const [k, v] of rows) {
     txt(p, k, M, y, 9.5, f.bold, grey);
     y = para(p, v, M + 70, y, PW - 2 * M - 70 - 190, 9.5, f.reg) - 4;
@@ -834,9 +834,9 @@ export async function buildJobPackCover(
   for (const s of sections) {
     if (y < M + 60) newPage();
     p.drawRectangle({ x: M, y: y - 4, width: PW - 2 * M, height: 18, color: rgb(0.93, 0.94, 0.97) });
-    txt(p, `${s.title} (${s.lines.length})`, M + 6, y + 1, 10.5, f.bold);
+    txt(p, s.count === undefined ? `${s.title} (${s.lines.length})` : `${s.title}${s.count ? ` (${s.count})` : ""}`, M + 6, y + 1, 10.5, f.bold);
     y -= 20;
-    if (!s.lines.length) { txt(p, "None", M + 12, y, 9, f.reg, grey); y -= 16; continue; }
+    if (!s.lines.length) { txt(p, "None", M + 12, y, 9, f.reg, grey); y -= 24; continue; }
     for (const line of s.lines) {
       if (y < M + 30) newPage();
       txt(p, "•", M + 8, y, 9, f.reg);

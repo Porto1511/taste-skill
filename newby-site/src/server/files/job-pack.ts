@@ -102,7 +102,7 @@ export async function buildJobPack(viewer: Viewer, jobId: string): Promise<{ pdf
   const titles = ["Handover certificates", "Daywork sheets", "Variations", "Delivery notes", "Site reports", "Toolbox talks", ...(viewer.canSiteVisit ? ["Site visits"] : [])];
   const today = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Europe/London" }).format(new Date());
   const pack = await buildJobPackCover(job, [
-    { title: "Site diary", lines: diary.length ? [`${diary.length} day${diary.length === 1 ? "" : "s"}, ${ukDate(diary[0].diary_date)} to ${ukDate(diary[diary.length - 1].diary_date)}`] : [] },
+    { title: "Site diary", count: diary.length, lines: diary.length ? [`${diary.length} day${diary.length === 1 ? "" : "s"}, ${ukDate(diary[0].diary_date)} to ${ukDate(diary[diary.length - 1].diary_date)}`] : [] },
     ...titles.map((t) => ({ title: t, lines: parts.filter((p) => p.title === t).map((p) => p.line) })),
   ], today);
   const append = async (src: Uint8Array | PDFDocument) => {
