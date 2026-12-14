@@ -5,6 +5,7 @@ import type { FileStore } from "../storage/types";
 import { storagePaths } from "../storage/types";
 import { makeSamplePhoto } from "./photos";
 import { userId, jobId as jobIdOf } from "./demo-data";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 const DAY = 86_400_000;
 const dayFromToday = (days: number) => new Date(Date.now() + days * DAY).toISOString().slice(0, 10);
@@ -59,6 +60,92 @@ export async function seedNewbyExtras(driver: Driver, store: FileStore, signatur
       }
     });
   }
+}
+
+/** A made-up test certificate, clearly marked as a sample. */
+async function sampleCert(serial: string, size: string, tested: string) {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([595, 842]);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold), reg = await pdf.embedFont(StandardFonts.Helvetica);
+  page.drawText("SAFETY NET TEST - SAMPLE", { x: 50, y: 770, size: 20, font: bold });
+  page.drawText("Made-up certificate for the demo. Not a real test.", { x: 50, y: 745, size: 11, font: reg, color: rgb(0.7, 0.1, 0.1) });
+  const rows: [string, string][] = [["Customer", "Newby Decking Services Ltd"], ["Serial number", serial], ["Net size", size], ["Test date", tested], ["Test", "Tensile, mesh sample"], ["Result", "PASS"]];
+  rows.forEach(([k, v], i) => { page.drawText(k, { x: 50, y: 690 - i * 26, size: 12, font: bold }); page.drawText(v, { x: 200, y: 690 - i * 26, size: 12, font: reg }); });
+  return Buffer.from(await pdf.save());
+}
+
+/**
+ * Sample nets (made-up tag numbers) and yard stock, with a bit of history:
+ * nets on the two live jobs, one failed and out of use, some lads' takings,
+ * one item running low and an order waiting.  Only added once.
+ */
+export async function seedNetsAndStock(driver: Driver, store: FileStore) {
+  const done = await driver.query<{ n: number }>("select (select count(*)::int from public.nets) + (select count(*)::int from public.stock_items) as n");
+  if (done.rows[0].n > 0) return;
+  const sizes = ["3x15", "6x15", "6x8", "3x10", "5x10", "6x20", "4x20", "7x15", "10x15", "5x5"];
+  const jobs = { bm: jobIdOf("bm"), riverside: jobIdOf("riverside") };
+  const jobLabel = async (id: string) => (await driver.query<{ l: string }>("select job_number || ' ' || name as l from public.jobs where id = $1", [id])).rows[0].l;
+  const labels = { bm: await jobLabel(jobs.bm), riverside: await jobLabel(jobs.riverside) };
+  const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
+  for (let i = 0; i < 28; i++) {
+    const id = randomUUID();
+    const scan = String(900100001 + i * 37);
+    const serial = String(810200 + i * 13);
+    const size = sizes[i % sizes.length];
+    const maker = i % 5 === 4 ? "Visor" : "Leon de oro";
+    const where = i < 8 ? "bm" : i < 12 ? "riverside" : null;
+    const failed = i === 12;
+    const withCert = i % 6 !== 5;
+    let certPath: string | null = null;
+    if (withCert) { certPath = storagePaths.netCert(id, randomUUID()); await store.put(certPath, await sampleCert(serial, size, `${(i % 27) + 1}/03/2026`), "application/pdf"); }
+    await driver.query(
+      `insert into public.nets (id, scan_code, serial, manufacturer, model, size, status, job_id, cert_path, cert_name, cert_uploaded_at, last_inspected_at, last_inspection, moved_at, created_at)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+      [id, scan, serial, maker, `${serial} ${size}`, size, failed ? "quarantine" : where ? "on_job" : "yard", where ? jobs[where] : null,
+        certPath, withCert ? `${serial}.pdf` : null, withCert ? ago(60) : null,
+        where || failed ? ago(failed ? 2 : 3 + (i % 4)) : null, failed ? "fail" : where ? "pass" : null, where ? ago(10 + i) : null, ago(90)]);
+    const ev = (kind: string, at: string, o: { job?: "bm" | "riverside"; result?: string; note?: string; by?: [string, string] } = {}) => driver.query(
+      "insert into public.net_events (net_id, kind, job_id, job_label, result, note, by_user, by_name, at) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+      [id, kind, o.job ? jobs[o.job] : null, o.job ? labels[o.job] : null, o.result ?? null, o.note ?? null, o.by ? userId(o.by[0]) : null, o.by?.[1] ?? null, at]);
+    await ev("added", ago(90), { note: "Loaded from ON!Track export", by: ["claire", "Billy Newby"] });
+    if (withCert) await ev("cert", ago(60), { note: `Certificate ${serial}.pdf`, by: ["claire", "Billy Newby"] });
+    if (where) {
+      await ev("to_job", ago(10 + i), { job: where, by: where === "bm" ? ["gareth", "Gareth Evans"] : ["luke", "Luke Bennett"] });
+      await ev("inspected", ago(3 + (i % 4)), { job: where, result: "pass", by: where === "bm" ? ["gareth", "Gareth Evans"] : ["luke", "Luke Bennett"] });
+    }
+    if (failed) {
+      await ev("to_job", ago(30), { job: "bm", by: ["gareth", "Gareth Evans"] });
+      await ev("to_yard", ago(5), { job: "bm", by: ["gareth", "Gareth Evans"] });
+      await ev("inspected", ago(2), { result: "fail", note: "Cut through 3 meshes near the border rope", by: ["ian", "Ian Spencer"] });
+    }
+  }
+
+  // Yard stock.  Units and levels are guesses for the demo.
+  const items: [string, string, number, number][] = [
+    ["Blades", "each", 14, 5], ["4.8x19 screws", "box", 22, 8], ["5.5x25 screws", "box", 9, 6], ["Gas & nails", "box", 3, 4],
+    ["ENPs DX76", "box", 18, 6], ["Shot DX76", "box", 12, 5], ["ENPs DX9", "box", 7, 4], ["Shot DX9", "box", 10, 4],
+    ["Shear studs 19x100", "box", 26, 10], ["Ferrules 19mm", "box", 24, 10],
+  ];
+  const ids: Record<string, string> = {};
+  for (const [k, [name, unit, start, low]] of items.entries()) {
+    const id = randomUUID(); ids[name] = id;
+    await driver.query("insert into public.stock_items (id, name, unit, on_hand, low_at, sort_order) values ($1,$2,$3,$4,$5,$6)", [id, name, unit, start, low, k]);
+    await driver.query("insert into public.stock_moves (item_id, kind, change, balance, note, by_user, by_name, at) values ($1,'count',$2,$2,'Stock-take',$3,'Billy Newby',$4)", [id, start, userId("claire"), ago(14)]);
+  }
+  const takes: [string, string, number, "bm" | "riverside", number][] = [
+    ["gareth", "4.8x19 screws", 4, "bm", 9], ["gareth", "ENPs DX76", 3, "bm", 9], ["chris", "Shear studs 19x100", 6, "bm", 6],
+    ["chris", "Ferrules 19mm", 6, "bm", 6], ["luke", "Gas & nails", 2, "riverside", 4], ["luke", "5.5x25 screws", 2, "riverside", 4],
+    ["gareth", "Shot DX76", 2, "bm", 1],
+  ];
+  const names: Record<string, string> = { gareth: "Gareth Evans", chris: "Chris Dawson", luke: "Luke Bennett" };
+  for (const [who, item, qty, job, days] of takes) {
+    const { rows: [r] } = await driver.query<{ on_hand: number }>("update public.stock_items set on_hand = on_hand - $2 where id = $1 returning on_hand", [ids[item], qty]);
+    await driver.query("insert into public.stock_moves (item_id, kind, change, balance, job_id, job_label, by_user, by_name, at) values ($1,'take',$2,$3,$4,$5,$6,$7,$8)",
+      [ids[item], -qty, r.on_hand, jobs[job], labels[job], userId(who), names[who], ago(days)]);
+  }
+  const order = randomUUID();
+  await driver.query("insert into public.stock_orders (id, requested_by, by_name, note, created_at) values ($1,$2,'Luke Bennett','Need them for Monday',$3)", [order, userId("luke"), ago(0.3)]);
+  await driver.query("insert into public.stock_order_lines (order_id, item_id, item_name, quantity, sort_order) values ($1,$2,'Gas & nails',4,0), ($1,$3,'ENPs DX9',2,1)", [order, ids["Gas & nails"], ids["ENPs DX9"]]);
 }
 
 /**

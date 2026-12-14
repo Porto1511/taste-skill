@@ -9,6 +9,7 @@ import { listDiary } from "../queries/diary";
 import { getSession, listJobSessions } from "../queries/toolbox";
 import { getSiteVisit, listSiteVisits } from "../queries/site-visits";
 import { siteReportPdf } from "./report-pdfs";
+import { appendCerts, jobNets, netLine } from "./nets";
 import {
   buildDayworkSheet, buildDiaryPdf, buildHandoverCertificate, buildJobPackCover, buildSiteVisitReport,
   buildToolboxRegisterPdf, buildVariationSheet,
@@ -23,7 +24,8 @@ type Part = { title: string; line: string; pdf: Uint8Array | PDFDocument };
 /**
  * Everything on a job in one PDF: a front page listing what's inside, then the
  * site diary, handover certificates, daywork sheets, variations,
- * site reports, toolbox talk registers and site visits, oldest first.
+ * site reports, toolbox talk registers, site visits and the certificates of
+ * every net that's been on the job.
  * Built with the viewer's own access, so it holds only what they could open one by one.
  */
 export async function buildJobPack(viewer: Viewer, jobId: string): Promise<{ pdf: Uint8Array; jobNumber: string } | null> {
@@ -90,6 +92,7 @@ export async function buildJobPack(viewer: Viewer, jobId: string): Promise<{ pdf
     }
   }
 
+  const nets = await jobNets(viewer, jobId);
   const diary = (await listDiary(viewer, jobId, 5000)).reverse(); // oldest first
   const parts = [...handovers, ...dayworks, ...variations, ...reports, ...talks, ...visits];
   const titles = ["Handover certificates", "Daywork sheets", "Variations", "Site reports", "Toolbox talks", ...(viewer.canSiteVisit ? ["Site visits"] : [])];
@@ -97,6 +100,7 @@ export async function buildJobPack(viewer: Viewer, jobId: string): Promise<{ pdf
   const pack = await buildJobPackCover(job, [
     { title: "Site diary", count: diary.length, lines: diary.length ? [`${diary.length} day${diary.length === 1 ? "" : "s"}, ${ukDate(diary[0].diary_date)} to ${ukDate(diary[diary.length - 1].diary_date)}`] : [] },
     ...titles.map((t) => ({ title: t, lines: parts.filter((p) => p.title === t).map((p) => p.line) })),
+    { title: "Net certificates", lines: nets.map(netLine) },
   ], today);
   const append = async (src: Uint8Array | PDFDocument) => {
     const doc = src instanceof PDFDocument ? src : await PDFDocument.load(src);
@@ -104,5 +108,6 @@ export async function buildJobPack(viewer: Viewer, jobId: string): Promise<{ pdf
   };
   if (diary.length) await append(await buildDiaryPdf(job, diary, `${ukDate(diary[0].diary_date)} to ${ukDate(diary[diary.length - 1].diary_date)}`, { heading: "SITE DIARY" }));
   for (const p of parts) await append(p.pdf);
+  await appendCerts(pack, nets);
   return { pdf: await pack.save(), jobNumber: job.job_number };
 }

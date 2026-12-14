@@ -47,6 +47,7 @@ export async function createHostedDemoDriver(): Promise<Driver> {
       await patchDemoHandovers(driver, store);
       await patchDemoRoles(driver);
       await patchDemoIan(driver, localAuthUserFactory(driver), DEMO_PASSWORD);
+      await (await import("../seed/newby-extras")).seedNetsAndStock(driver, store);
     } else {
       log.info(`demo.${outcome}`, { ms: Date.now() - started });
     }

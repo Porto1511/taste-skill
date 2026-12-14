@@ -10,12 +10,14 @@ import { JobForm } from "@/components/office/job-form";
 import { AreasManager } from "@/components/office/areas-manager";
 import { EditLock } from "@/components/ui/edit-lock";
 import { ShareCopy } from "@/components/handover/share-copy";
+import { listNets } from "@/server/queries/nets";
 
 export default async function JobOverview({ params, searchParams }: { params: Promise<{ jobId: string }>; searchParams: Promise<{ created?: string }> }) {
   const viewer = await requireStaff();
   const { jobId } = await params;
   const { created } = await searchParams;
-  const [data, visits] = await Promise.all([getOfficeJob(viewer, jobId), listSiteVisits(viewer, jobId)]);
+  const [data, visits, nets] = await Promise.all([getOfficeJob(viewer, jobId), listSiteVisits(viewer, jobId), listNets(viewer, { jobId })]);
+  const noCert = nets.filter((n) => !n.has_cert).length;
   if (!data) notFound();
   const s = data.summary;
   return (
@@ -39,8 +41,20 @@ export default async function JobOverview({ params, searchParams }: { params: Pr
         <section>
           <SectionTitle>Job pack</SectionTitle>
           <Card className="grid gap-3 p-4">
-            <p className="text-[13.5px] text-muted">Everything on this job in one PDF: site diary, handovers, daywork, variations, site reports and toolbox talks.</p>
+            <p className="text-[13.5px] text-muted">Everything on this job in one PDF: site diary, handovers, daywork, variations, site reports, toolbox talks and net certificates.</p>
             <ShareCopy url={`/api/jobs/${jobId}/pack`} fileName={`Newby_job_pack_${data.job.job_number}.pdf`} title={`Newby job pack: ${data.job.job_number} ${data.job.name}`} email={data.job.client_email} />
+          </Card>
+        </section>
+        <section>
+          <SectionTitle action={<Link href={`/office/nets?job=${jobId}`} className="text-sm font-semibold text-brand hover:underline">See them →</Link>}>Nets on this job</SectionTitle>
+          <Card className="grid gap-3 p-4">
+            <p className="text-[14px]"><b className="text-[22px]">{nets.length}</b> net{nets.length === 1 ? "" : "s"} on site{noCert ? <span className="text-warn"> · {noCert} without a certificate</span> : null}</p>
+            {nets.length > 0 ? (
+              <>
+                <p className="text-[13.5px] text-muted">All their test certificates in one PDF, with a front page listing the nets. Send it to the client.</p>
+                <ShareCopy url={`/api/jobs/${jobId}/net-certs`} fileName={`Newby_net_certificates_${data.job.job_number}.pdf`} title={`Net certificates: ${data.job.job_number} ${data.job.name}`} email={data.job.client_email} />
+              </>
+            ) : <p className="text-[13.5px] text-muted">The lads scan nets onto the job from their phones (Nets, then Load or return a batch).</p>}
           </Card>
         </section>
         <section>

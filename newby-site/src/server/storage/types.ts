@@ -8,7 +8,7 @@ export interface FileStore {
 const UUID = "[0-9a-f-]{36}";
 const SAFE_PATH = new RegExp(
   `^(jobs/${UUID}/(revisions/${UUID}\\.pdf|photos/${UUID}\\.jpg|signatures/${UUID}\\.png)` +
-  `|deliveries/${UUID}/${UUID}\\.png|deliveries/${UUID}/photos/${UUID}\\.jpg|companies/${UUID}/certificates/${UUID}\\.pdf|site-visits/${UUID}/${UUID}\\.jpg|companies/${UUID}/cards/${UUID}\\.(pdf|jpg)|companies/${UUID}/invoices/${UUID}\\.pdf|toolbox/${UUID}/${UUID}\\.png|ppe/${UUID}/${UUID}\\.png)$`,
+  `|deliveries/${UUID}/${UUID}\\.png|deliveries/${UUID}/photos/${UUID}\\.jpg|companies/${UUID}/certificates/${UUID}\\.pdf|site-visits/${UUID}/${UUID}\\.jpg|companies/${UUID}/cards/${UUID}\\.(pdf|jpg)|companies/${UUID}/invoices/${UUID}\\.pdf|toolbox/${UUID}/${UUID}\\.png|ppe/${UUID}/${UUID}\\.png|nets/${UUID}/${UUID}\\.pdf)$`,
 );
 
 /** Storage paths are always generated server-side; reject anything else. */
@@ -30,4 +30,5 @@ export const storagePaths = {
   invoice: (companyId: string, invoiceId: string) => `companies/${companyId}/invoices/${invoiceId}.pdf`,
   toolboxSignature: (sessionId: string, signatureId: string) => `toolbox/${sessionId}/${signatureId}.png`,
   ppeSignature: (issueId: string, signatureId: string) => `ppe/${issueId}/${signatureId}.png`,
+  netCert: (netId: string, certId: string) => `nets/${netId}/${certId}.pdf`,
 };

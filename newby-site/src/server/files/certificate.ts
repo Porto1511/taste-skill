@@ -806,14 +806,15 @@ export async function buildJobPackCover(
   job: { job_number: string; name: string; site_address: string | null; main_contractor: string | null; start_date: string | null; end_date: string | null; status: string },
   sections: { title: string; lines: string[]; count?: number }[],
   printed: string,
+  heading = "JOB PACK",
 ): Promise<PDFDocument> {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`Job pack ${job.job_number}`);
+  pdf.setTitle(`${heading === "JOB PACK" ? "Job pack" : heading.charAt(0) + heading.slice(1).toLowerCase()} ${job.job_number}`);
   pdf.setAuthor(COMPANY.name);
   const f = await pdfKit(pdf);
   let p = pdf.addPage([PW, PH]);
   letterhead(p, f, PW - M - 85);
-  txt(p, "JOB PACK", M, PH - 60, 22, f.bold, red);
+  txt(p, heading, M, PH - 60, 22, f.bold, red);
   const uk = (d: string | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`)) : null);
   let y = para(p, `${job.job_number}  ${job.name}`, M, PH - 84, PW - 2 * M - 190, 13, f.bold) - 10;
   const rows: [string, string][] = [

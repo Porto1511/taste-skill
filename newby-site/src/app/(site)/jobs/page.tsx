@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Binoculars, HardHat, Phone, Shield, Handshake, Receipt, Warning, ChatsCircle, Clock, IdentificationCard } from "@phosphor-icons/react/dist/ssr";
+import { Binoculars, HardHat, Phone, Shield, Handshake, Receipt, Warning, ChatsCircle, Clock, GridFour, Package } from "@phosphor-icons/react/dist/ssr";
 import { listPpe } from "@/server/queries/ppe";
 import { requireViewer } from "@/server/auth/viewer";
 import { listMyJobs } from "@/server/queries/site";
@@ -40,6 +40,7 @@ export default async function MyJobsPage() {
           )}
           <div className="grid grid-cols-3 gap-2">
             {[
+              ...(viewer.isMswEmployee ? [{ href: "/nets", label: "Nets", icon: GridFour }, { href: "/yard", label: "Yard stock", icon: Package }] : []),
               { href: "/ppe", label: "My PPE", icon: Shield },
               ...(one ? [
                 { href: `/jobs/${one.id}/handover`, label: "Handover", icon: Handshake },
@@ -48,7 +49,6 @@ export default async function MyJobsPage() {
                 { href: `/jobs/${one.id}/toolbox`, label: "Toolbox talk", icon: ChatsCircle },
               ] : []),
               ...(viewer.keepsTimesheet ? [{ href: "/timesheet", label: "Timesheet", icon: Clock }] : []),
-              { href: "/account/cards", label: "My cards", icon: IdentificationCard },
             ].map(({ href, label, icon: Icon }) => (
               <Link key={href} href={href} data-quick className="flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-xl bg-card px-2 text-center ring-1 ring-line transition-colors hover:ring-brand active:bg-brand-soft">
                 <Icon className="size-8 text-brand" weight="duotone" />

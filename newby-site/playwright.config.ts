@@ -10,8 +10,8 @@ export default defineConfig({
   reporter: [["list"]],
   use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
   projects: [
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(site|drafts|toolbox|ppe)\.spec\.ts/ },
-    { name: "desktop", use: { viewport: { width: 1440, height: 1000 } }, testMatch: /office\.spec\.ts/ },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(site|drafts|toolbox|ppe|nets)\.spec\.ts/ },
+    { name: "desktop", use: { viewport: { width: 1440, height: 1000 } }, testMatch: /office(-yard)?\.spec\.ts/ },
   ],
   webServer: {
     // Fresh, isolated demo database for every run; production build.
