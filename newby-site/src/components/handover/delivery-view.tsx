@@ -10,7 +10,7 @@ export function DeliveryView({ d }: { d: DeliveryDetail }) {
         <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-ok">Delivery note · signed by the receiver</p>
         <h1 className="mt-1 text-[20px] font-semibold leading-snug">{d.item_count} item{d.item_count === 1 ? "" : "s"} delivered to {d.job_number}</h1>
         <p className="mt-1 text-[13px] text-muted">{d.job_name ? `${d.job_name} · ` : ""}{d.site_address}{d.postcode ? `, ${d.postcode}` : ""}</p>
-        <div className="mt-4"><ShareCopy url={pdf} fileName={`MSW_delivery_${d.job_number}_${d.signed_at.slice(0, 10)}.pdf`} title={`Newby delivery note — ${d.job_number}`} email={d.receiver_email} who="receiver" /></div>
+        <div className="mt-4"><ShareCopy url={pdf} fileName={`Newby_delivery_${d.job_number}_${d.signed_at.slice(0, 10)}.pdf`} title={`Newby delivery note — ${d.job_number}`} email={d.receiver_email} who="receiver" /></div>
       </div>
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
         {d.items.map((it, i) => <li key={i} className="flex justify-between gap-3 px-4 py-3 text-[14px]"><span>{it.description}</span><span className="tabular font-semibold">{it.quantity}</span></li>)}

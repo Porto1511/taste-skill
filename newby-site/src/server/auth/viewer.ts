@@ -19,7 +19,7 @@ export interface Viewer {
   isAdmin: boolean;
   /** Newby's own operatives keep a daily timesheet. */
   keepsTimesheet: boolean;
-  /** Office staff, or an Newby lad given site visits. */
+  /** Office staff, or a Newby lad given site visits. */
   canSiteVisit: boolean;
   /** The manager of a subcontractor: runs their own people, cards and who sees which job. */
   isBoss: boolean;

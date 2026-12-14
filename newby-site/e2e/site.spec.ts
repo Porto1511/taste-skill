@@ -212,7 +212,7 @@ test.describe("operative mobile experience", () => {
     expect((await page.request.get("/office")).status()).toBe(404); // still not an office login
   });
 
-  test("an Newby operative logs today's timesheet; subcontractors have no timesheet", async ({ page }) => {
+  test("a Newby operative logs today's timesheet; subcontractors have no timesheet", async ({ page }) => {
     await signIn(page, "gareth.evans@newby.example");
     await page.getByRole("link", { name: "Timesheet" }).click();
     await page.locator('a[href^="/timesheet/"]').filter({ hasText: "Nothing logged" }).last().click();

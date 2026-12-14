@@ -16,7 +16,7 @@ export function HandoverView({ h }: { h: HandoverDetail }) {
         <TradeChips scopes={h.scopes} className="mt-2" />
         <p className="mt-1.5 text-[13px] text-muted"><span className="font-mono">{h.job_number}</span> · {h.job_name}{h.area_name ? ` · ${h.area_name}` : ""}</p>
         <div className="mt-4">
-          <ShareCopy url={pdf} fileName={`MSW_${h.job_number}_${h.title.replace(/[^\w]+/g, "_")}.pdf`} title={`Newby completion certificate — ${h.job_number} ${h.title}`} email={h.signer_email} />
+          <ShareCopy url={pdf} fileName={`Newby_${h.job_number}_${h.title.replace(/[^\w]+/g, "_")}.pdf`} title={`Newby completion certificate — ${h.job_number} ${h.title}`} email={h.signer_email} />
         </div>
       </div>
 

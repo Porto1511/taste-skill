@@ -14,7 +14,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const store = getFileStore();
   const photos = (await Promise.all(v.photos.map((p) => store.get(p.storage_path)))).filter((b): b is Buffer => Boolean(b));
   const pdf = await buildSiteVisitReport(v, photos);
-  const name = `MSW_site_visit_${v.job_number}_${v.visit_date}.pdf`.replace(/[^\w.-]+/g, "_");
+  const name = `Newby_site_visit_${v.job_number}_${v.visit_date}.pdf`.replace(/[^\w.-]+/g, "_");
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",

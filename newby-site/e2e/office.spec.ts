@@ -145,7 +145,7 @@ test.describe("office workflows", () => {
   test("only the administrator sees upload and delete; deleting a drawing removes it", async ({ page }) => {
     await signIn(page, "sam.patel@newby.example");
     await page.goto(`/office/jobs/${BM}/documents`);
-    await expect(page.getByText("Only an Newby administrator can upload or delete drawings and RAMS.")).toBeVisible();
+    await expect(page.getByText("Only a Newby administrator can upload or delete drawings and RAMS.")).toBeVisible();
     await expect(page.getByRole("link", { name: /New job/ })).toHaveCount(0);
     await page.goto(`/office/jobs/${BM}/documents/${demoId("doc:bm-dk4")}`);
     await expect(page.getByRole("button", { name: "Delete drawing" })).toHaveCount(0);

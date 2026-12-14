@@ -63,7 +63,7 @@ describe("timesheets", () => {
       [ids.user("claire"), date, ids.job("bm")],
     );
 
-  it("an Newby operative records a job; hours are worked out from the four times; author and status are forced", async () => {
+  it("a Newby operative records a job; hours are worked out from the four times; author and status are forced", async () => {
     const [row] = await insert("gareth", "2026-09-01", "approved");
     expect(row.user_id).toBe(ids.user("gareth")); // not Claire, whatever was sent
     expect(row.status).toBe("submitted");

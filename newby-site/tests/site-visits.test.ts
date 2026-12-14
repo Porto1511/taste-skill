@@ -69,7 +69,7 @@ describe("site visits", () => {
     expect(await getSiteVisit(staff, first.id)).toBeNull();
   });
 
-  it("an Newby lad given site visits (Ian) can record and see them; other lads can't", async () => {
+  it("a Newby lad given site visits (Ian) can record and see them; other lads can't", async () => {
     const ian: Viewer = { ...v("ian", "operative"), isMswEmployee: true, keepsTimesheet: true, canSiteVisit: true };
     const { id } = await createSiteVisit(ian, visit("NDS-2611"), []);
     expect((await asUser(db, "ian").query("select id from site_visits where id = $1", [id]))).toHaveLength(1);

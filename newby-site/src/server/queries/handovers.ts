@@ -122,7 +122,7 @@ export async function getDelivery(viewer: Viewer, id: string): Promise<DeliveryD
 
 export interface DeliveryJob { id: string; job_number: string; name: string; site_address: string; postcode: string | null; main_contractor: string | null; site_contact_name: string | null }
 
-/** Live jobs an Newby driver can book a delivery to (names and addresses only; empty for anyone else). */
+/** Live jobs a Newby driver can book a delivery to (names and addresses only; empty for anyone else). */
 export async function listDeliveryJobs(viewer: Viewer) {
   return withUser(viewer.id, async (tx) => (await tx.query<DeliveryJob>("select * from app.delivery_jobs()")).rows);
 }

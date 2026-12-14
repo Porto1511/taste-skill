@@ -12,7 +12,7 @@ export function DayworkView({ d }: { d: DayworkDetail }) {
         <h1 className="mt-1 text-[20px] font-semibold leading-snug">{d.description}</h1>
         <p className="mt-1 text-[13px] text-muted"><span className="font-mono">{d.job_number}</span> · W/C {formatDate(d.week_commencing)} · Work complete: <span className="font-semibold text-ink">{d.work_complete ? "Yes" : "No"}</span></p>
         <div className="mt-4">
-          <ShareCopy url={pdf} fileName={`MSW_daywork_${d.job_number}_${d.week_commencing}.pdf`} title={`Newby daywork sheet — ${d.job_number} w/c ${formatDate(d.week_commencing)}`} email={d.client_email} />
+          <ShareCopy url={pdf} fileName={`Newby_daywork_${d.job_number}_${d.week_commencing}.pdf`} title={`Newby daywork sheet — ${d.job_number} w/c ${formatDate(d.week_commencing)}`} email={d.client_email} />
         </div>
       </div>
       <div className="overflow-x-auto rounded-2xl border border-line bg-card">

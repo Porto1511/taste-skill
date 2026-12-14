@@ -72,7 +72,7 @@ export function SessionView({ viewer, data }: { viewer: Viewer; data: NonNullabl
       <Card className="p-4">
         <p className="mb-1 text-[15px] font-semibold">Register (PDF)</p>
         <p className="mb-3 text-[13px] text-muted">The talk and everyone&apos;s signatures, Newby-branded, for the site file or the main contractor.</p>
-        <ShareCopy url={`/api/toolbox/${s.id}/pdf`} who="site / client" fileName={`MSW_toolbox_talk_${job.job_number}_${s.given_on}.pdf`} title={`Newby toolbox talk — ${job.job_number}: ${s.title}`} />
+        <ShareCopy url={`/api/toolbox/${s.id}/pdf`} who="site / client" fileName={`Newby_toolbox_talk_${job.job_number}_${s.given_on}.pdf`} title={`Newby toolbox talk — ${job.job_number}: ${s.title}`} />
       </Card>
     </div>
   );

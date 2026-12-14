@@ -42,7 +42,7 @@ describe("subcontractor invoices", () => {
     expect(await sees("mark")).toBe(0);
     expect(await sees("sarah")).toBe(0); // another company's boss
     expect(await sees("liam")).toBe(0);
-    expect(await sees("gareth")).toBe(0); // an Newby lad
+    expect(await sees("gareth")).toBe(0); // a Newby lad
     expect((await serveInvoice(ids.user("dave"), invoiceId, false)).status).toBe(200);
     expect((await serveInvoice(ids.user("pete"), invoiceId, false)).status).toBe(200);
     expect((await serveInvoice(ids.user("john"), invoiceId, false)).status).toBe(404);

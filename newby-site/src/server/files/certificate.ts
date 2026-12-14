@@ -800,3 +800,50 @@ export async function buildToolboxRegisterPdf(
   foot();
   return Buffer.from(await pdf.save());
 }
+
+/** Front page of a job pack: the job, then what's in the pack, section by section. A4 upright; runs onto more pages if long. */
+export async function buildJobPackCover(
+  job: { job_number: string; name: string; site_address: string | null; main_contractor: string | null; start_date: string | null; end_date: string | null; status: string },
+  sections: { title: string; lines: string[] }[],
+  printed: string,
+): Promise<PDFDocument> {
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(`Job pack ${job.job_number}`);
+  pdf.setAuthor(COMPANY.name);
+  const f = await pdfKit(pdf);
+  let p = pdf.addPage([PW, PH]);
+  letterhead(p, f, PW - M - 85);
+  txt(p, "JOB PACK", M, PH - 60, 22, f.bold, red);
+  txt(p, fit(`${job.job_number}  ${job.name}`, f.bold, 13, PW - 2 * M - 190), M, PH - 84, 13, f.bold);
+  const rows: [string, string][] = [
+    ["Client", job.main_contractor ?? "-"],
+    ["Site", job.site_address ?? "-"],
+    ["Dates", [job.start_date, job.end_date].filter(Boolean).join(" to ") || "-"],
+    ["Status", job.status.replace("_", " ")],
+    ["Printed", printed],
+  ];
+  let y = PH - 112;
+  for (const [k, v] of rows) {
+    txt(p, k, M, y, 9.5, f.bold, grey);
+    y = para(p, v, M + 70, y, PW - 2 * M - 70 - 190, 9.5, f.reg) - 4;
+  }
+  y = Math.min(y, PH - 200) - 14;
+  txt(p, "What's in this pack", M, y, 13, f.bold);
+  y -= 22;
+  const newPage = () => { footer(p, f, `${COMPANY.name} · Job pack ${job.job_number}`); p = pdf.addPage([PW, PH]); y = PH - M - 10; };
+  for (const s of sections) {
+    if (y < M + 60) newPage();
+    p.drawRectangle({ x: M, y: y - 4, width: PW - 2 * M, height: 18, color: rgb(0.93, 0.94, 0.97) });
+    txt(p, `${s.title} (${s.lines.length})`, M + 6, y + 1, 10.5, f.bold);
+    y -= 20;
+    if (!s.lines.length) { txt(p, "None", M + 12, y, 9, f.reg, grey); y -= 16; continue; }
+    for (const line of s.lines) {
+      if (y < M + 30) newPage();
+      txt(p, "•", M + 8, y, 9, f.reg);
+      y = para(p, line, M + 18, y, PW - 2 * M - 24, 9, f.reg) - 2;
+    }
+    y -= 8;
+  }
+  footer(p, f, `${COMPANY.name} · Job pack ${job.job_number}`);
+  return pdf;
+}

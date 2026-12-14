@@ -19,5 +19,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const images = new Map<string, Buffer>();
   for (const p of paths) { const b = await store.get(p.signature_path); if (b) images.set(p.id, b); }
   const pdf = await buildToolboxRegisterPdf(data, images);
-  return pdfResponse(pdf, `MSW_toolbox_talk_${data.job.job_number}_${data.session.given_on}.pdf`, request);
+  return pdfResponse(pdf, `Newby_toolbox_talk_${data.job.job_number}_${data.session.given_on}.pdf`, request);
 }

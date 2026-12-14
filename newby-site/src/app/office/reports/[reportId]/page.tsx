@@ -32,7 +32,7 @@ export default async function OfficeReportPage({ params }: { params: Promise<{ r
         <aside className="grid content-start gap-6">
           <section>
             <SectionTitle>Send to the client</SectionTitle>
-            <Card className="p-4"><ShareCopy url={`/api/reports/${reportId}/pdf`} fileName={`MSW_report_${data.job.job_number}_${data.report.created_at.slice(0, 10)}.pdf`} title={`Newby site report — ${data.job.job_number}: ${data.report.title}`} /><p className="mt-2 text-[12.5px] text-muted">A branded PDF with the details and photos. The office&apos;s replies aren&apos;t included.</p></Card>
+            <Card className="p-4"><ShareCopy url={`/api/reports/${reportId}/pdf`} fileName={`Newby_report_${data.job.job_number}_${data.report.created_at.slice(0, 10)}.pdf`} title={`Newby site report — ${data.job.job_number}: ${data.report.title}`} /><p className="mt-2 text-[12.5px] text-muted">A branded PDF with the details and photos. The office&apos;s replies aren&apos;t included.</p></Card>
           </section>
           <section>
           <SectionTitle>Manage</SectionTitle>

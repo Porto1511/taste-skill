@@ -27,7 +27,7 @@ export default async function JobDocumentsPage({ params, searchParams }: { param
             latest: d.revisions[0]?.revision ?? null, areas: d.areas.length ? d.areas.map((a) => a.name).join(", ") : "Whole job",
           }))} />
         </Card>
-      </section> : <Card className="p-4 text-[14px] text-muted">Only an Newby administrator can upload or delete drawings and RAMS.</Card>}
+      </section> : <Card className="p-4 text-[14px] text-muted">Only a Newby administrator can upload or delete drawings and RAMS.</Card>}
       <div className="grid content-start gap-6">
         {(["drawing", "rams"] as const).map((kind) => {
           const list = docs.filter((d) => d.kind === kind);

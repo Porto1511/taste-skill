@@ -100,7 +100,7 @@ export default async function OfficeDocumentPage({ params }: { params: Promise<{
             <Card className="p-5"><EditLock label="Edit details"><DocumentDetailsForm doc={doc} jobAreas={jobAreas} /></EditLock></Card>
           </section>
         </aside> : (
-          <aside><Card className="p-5 text-[14px] text-muted">Only an Newby administrator can upload, issue or delete drawings.</Card></aside>
+          <aside><Card className="p-5 text-[14px] text-muted">Only a Newby administrator can upload, issue or delete drawings.</Card></aside>
         )}
       </div>
     </div>

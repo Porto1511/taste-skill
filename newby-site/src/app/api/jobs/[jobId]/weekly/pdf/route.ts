@@ -45,5 +45,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ jobI
     const doc = await PDFDocument.load(r.pdf);
     for (const pg of await pack.copyPages(doc, doc.getPageIndices())) pack.addPage(pg);
   }
-  return pdfResponse(await pack.save(), `MSW_weekly_${job.job_number}_${mon}.pdf`, request);
+  return pdfResponse(await pack.save(), `Newby_weekly_${job.job_number}_${mon}.pdf`, request);
 }

@@ -8,7 +8,7 @@ import { withUser } from "@/server/db";
 const ukDate = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 
 /**
- * A job's site diary as an Newby-branded PDF (A4 portrait).  ?days=7 or ?days=30 for
+ * A job's site diary as a Newby-branded PDF (A4 portrait).  ?days=7 or ?days=30 for
  * just the recent part; otherwise the whole diary.  RLS decides whose entries appear:
  * the office gets every gang's, a company only its own.
  */
@@ -28,5 +28,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ jobI
   const period = !entries.length ? (days ? `Last ${days} days` : "Whole job")
     : `${ukDate(entries[entries.length - 1].diary_date)} to ${ukDate(entries[0].diary_date)}`;
   const pdf = await (await buildDiaryPdf(job, entries, period)).save();
-  return pdfResponse(pdf, `MSW_diary_${job.job_number}${days ? `_last_${days}_days` : ""}.pdf`, request);
+  return pdfResponse(pdf, `Newby_diary_${job.job_number}${days ? `_last_${days}_days` : ""}.pdf`, request);
 }

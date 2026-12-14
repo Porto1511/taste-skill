@@ -9,6 +9,8 @@ import { Alert } from "@/components/ui/form";
 import { JobForm } from "@/components/office/job-form";
 import { AreasManager } from "@/components/office/areas-manager";
 import { EditLock } from "@/components/ui/edit-lock";
+import { ShareCopy } from "@/components/handover/share-copy";
+import { buttonClass } from "@/components/ui/button";
 
 export default async function JobOverview({ params, searchParams }: { params: Promise<{ jobId: string }>; searchParams: Promise<{ created?: string }> }) {
   const viewer = await requireStaff();
@@ -23,7 +25,7 @@ export default async function JobOverview({ params, searchParams }: { params: Pr
         {created && <Alert tone="ok" className="mb-4" title="Job created">Next: add floors or phases on the right, upload drawings, then allocate people.</Alert>}
         {viewer.isAdmin ? <EditLock label="Edit job details"><JobForm job={data.job} staff={data.staff} /></EditLock> : (
           <fieldset disabled className="grid gap-3">
-            <p className="text-[14px] text-muted">Only an Newby administrator can change job details.</p>
+            <p className="text-[14px] text-muted">Only a Newby administrator can change job details.</p>
             <JobForm job={data.job} staff={data.staff} />
           </fieldset>
         )}
@@ -35,6 +37,14 @@ export default async function JobOverview({ params, searchParams }: { params: Pr
           <Stat label="Current documents" value={s.current_docs} href={`/office/jobs/${jobId}/documents`} />
           <Stat label="Drafts pending" value={s.drafts} hint="Hidden from site" href={`/office/jobs/${jobId}/documents`} />
         </div>
+        <section>
+          <SectionTitle>Job pack</SectionTitle>
+          <Card className="grid gap-3 p-4">
+            <p className="text-[13.5px] text-muted">Everything on this job in one PDF: site diary, handovers, daywork, variations, deliveries, site reports and toolbox talks.</p>
+            <a href={`/api/jobs/${jobId}/pack`} target="_blank" rel="noopener" className={buttonClass("secondary", "md")}>Open the job pack</a>
+            <ShareCopy url={`/api/jobs/${jobId}/pack`} fileName={`Newby_job_pack_${data.job.job_number}.pdf`} title={`Newby job pack: ${data.job.job_number} ${data.job.name}`} email={data.job.client_email} />
+          </Card>
+        </section>
         <section>
           <SectionTitle action={<Link href={`/office/site-visits/new?job=${jobId}`} className="text-sm font-semibold text-brand hover:underline">New visit →</Link>}>Site visits</SectionTitle>
           <Card className="divide-y divide-line overflow-hidden">
