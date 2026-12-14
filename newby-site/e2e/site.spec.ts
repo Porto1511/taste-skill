@@ -8,7 +8,7 @@ test.describe("operative mobile experience", () => {
   test("John sees only his allocated job and only Level 1–2 drawings", async ({ page }) => {
     await signIn(page, "john.smith@derbydecking.example");
     await expect(page.getByRole("heading", { name: "Your jobs" })).toBeVisible();
-    const cards = page.locator('a[href^="/jobs/"]');
+    const cards = page.locator('a[href^="/jobs/"]:not([data-quick])');
     await expect(cards).toHaveCount(1);
     await expect(cards.first()).toContainText("British Museum");
     await expect(cards.first()).toContainText("Level 1");
@@ -70,7 +70,7 @@ test.describe("operative mobile experience", () => {
 
   test("Paul (same company, not allocated) cannot reach the job, its drawings or its files", async ({ page, request }) => {
     await signIn(page, "paul.brown@derbydecking.example");
-    await expect(page.locator('a[href^="/jobs/"]')).toHaveCount(1);
+    await expect(page.locator('a[href^="/jobs/"]:not([data-quick])')).toHaveCount(1);
     await expect(page.getByText("British Museum")).toHaveCount(0);
 
     const job = await page.goto(`/jobs/${BM}`);
@@ -116,39 +116,6 @@ test.describe("operative mobile experience", () => {
     await expect(page.getByLabel("Nets handed over").first()).toBeVisible();
   });
 
-  test("Gareth records a delivery and the receiver signs for it", async ({ page }) => {
-    await signIn(page, "gareth.evans@newby.example");
-    await page.goto(`/jobs/${BM}#reports`);
-    await page.getByRole("link", { name: "Delivery note" }).click();
-    await expect(page.getByText("NDS-2611").first()).toBeVisible();
-    await page.getByLabel("Item 1").fill("MD60 deck sheets");
-    await page.getByLabel("Quantity 1").fill("40");
-    await expect(page.getByLabel("Delivered by")).toHaveValue("Gareth Evans");
-    // Photos for proof, straight from the phone.
-    const shot = await sharp({ create: { width: 1600, height: 1200, channels: 3, background: "#8a8" } }).jpeg().toBuffer();
-    await page.getByLabel("Choose photos").setInputFiles([1, 2].map((n) => ({ name: `load-${n}.jpg`, mimeType: "image/jpeg", buffer: shot })));
-    await expect(page.locator("img[src^='blob:']")).toHaveCount(2);
-    await page.getByLabel("Caption for photo 1").fill("Sheets on the pallet");
-    await page.getByRole("button", { name: /Next: driver signs/ }).click();
-    await draw(page, 0);
-    await page.getByRole("button", { name: /Next: receiver signs/ }).click();
-    await expect(page.getByText("Hand the phone to the person receiving the delivery")).toBeVisible();
-    await page.getByLabel(/Received by — print name/).fill("Martin Doyle");
-    await draw(page, 0);
-    await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Sign & submit" }).click();
-    await expect(page.getByText(/Signed — the Newby copy is saved/)).toBeVisible();
-    await expect(page.getByText("MD60 deck sheets")).toBeVisible();
-    await expect(page.getByText(/Delivered by Gareth Evans/)).toBeVisible();
-    const pdf = await page.request.get(await page.getByRole("link", { name: /Open PDF/ }).getAttribute("href") as string);
-    expect(pdf.headers()["content-type"]).toBe("application/pdf");
-    await expect(page.locator("img[src*='/api/files/delivery-photos/']")).toHaveCount(2);
-    await expect(page.getByText("Sheets on the pallet")).toBeVisible();
-    const thumb = await page.request.get(await page.locator("img[src*='/api/files/delivery-photos/']").first().getAttribute("src") as string);
-    expect(thumb.headers()["content-type"]).toBe("image/jpeg");
-    expect((await PDFDocument.load(await pdf.body())).getPageCount()).toBe(2); // the note, then a page of photos
-  });
-
   test("a daywork sheet starts with four rows; spare rows are left blank", async ({ page }) => {
     await signIn(page, "john.smith@derbydecking.example");
     await page.goto(`/jobs/${BM}/daywork`);
@@ -173,33 +140,9 @@ test.describe("operative mobile experience", () => {
     await expect(page.getByText("Mark Jones")).toBeVisible();
   });
 
-  test("deliveries are for Newby's own lads: job typed in from the Deliveries button; subcontractors don't get them", async ({ page }) => {
-    await signIn(page, "chris.dawson@newby.example"); // Newby, not allocated to the British Museum job
-    await page.getByRole("link", { name: "Deliveries" }).click();
-    await page.getByRole("link", { name: /New delivery/ }).click();
-    // Typed in, not picked: a job number we know fills in the address…
-    await page.getByLabel("Job number").fill("NDS-2611");
-    await expect(page.getByLabel("Delivery address")).toHaveValue(/Great Russell Street/);
-    // …and one we don't is fine too.
-    await page.getByLabel("Job number").fill("NEW-0101");
-    await page.getByLabel("Delivery address").fill("Plot 4, Station Road, Derby");
-    await page.getByLabel("Item 1").fill("Edge trim 150 mm x 3 m");
-    await page.getByRole("button", { name: /Next: driver signs/ }).click();
-    await expect(page.getByText("NEW-0101").first()).toBeVisible();
-    await signOut(page);
-
-    await signIn(page, "john.smith@derbydecking.example");
-    await expect(page.getByRole("link", { name: "Deliveries" })).toHaveCount(0);
-    await page.goto(`/jobs/${BM}#reports`);
-    await expect(page.getByRole("link", { name: "Daywork sheet" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Delivery note" })).toHaveCount(0);
-    expect((await page.request.get("/deliveries/new")).status()).toBe(404);
-  });
-
-  test("Ian (Newby lad with site visits) has timesheet, deliveries and site visits on his phone", async ({ page }) => {
+  test("Ian (Newby lad with site visits) has timesheet and site visits on his phone", async ({ page }) => {
     await signIn(page, "ian.spencer@newby.example");
-    await expect(page.getByRole("link", { name: "Timesheet" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Deliveries" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Timesheet" })).toBeVisible();
     await expect(page.getByText("British Museum").first()).toBeVisible();
     await page.getByRole("link", { name: "Site visits" }).click();
     await page.getByRole("link", { name: /New site visit/ }).click();
@@ -214,7 +157,7 @@ test.describe("operative mobile experience", () => {
 
   test("a Newby operative logs today's timesheet; subcontractors have no timesheet", async ({ page }) => {
     await signIn(page, "gareth.evans@newby.example");
-    await page.getByRole("link", { name: "Timesheet" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Timesheet" }).click();
     await page.locator('a[href^="/timesheet/"]').filter({ hasText: "Nothing logged" }).last().click();
     await expect(page.getByRole("checkbox", { name: /Premium time/ })).toBeVisible();
     await page.getByRole("button", { name: "Netting", exact: true }).click();
@@ -243,46 +186,8 @@ test.describe("operative mobile experience", () => {
     await expect(page.getByText("Passenger with Luke Bennett")).toBeVisible();
     await signOut(page);
     await signIn(page, "john.smith@derbydecking.example");
-    await expect(page.getByRole("link", { name: "Timesheet" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Timesheet" })).toHaveCount(0);
     expect((await page.goto("/timesheet"))?.status()).toBe(404);
-  });
-
-  test("a boss adds a lad, files his CSCS card and ticks him onto a job; the lad then sees only that", async ({ page }) => {
-    await signIn(page, "dave.clarke@derbydecking.example");
-    await page.getByRole("link", { name: "Company" }).click();
-    await expect(page.getByRole("heading", { name: "Derby Decking" })).toBeVisible();
-    await page.getByRole("link", { name: /Add a person/ }).click();
-    await page.getByLabel("Name").fill("Sam Fisher");
-    await page.getByLabel("Email").fill("sam.fisher@derbydecking.example");
-    await page.getByLabel("Password", { exact: true }).fill("Netting-2026!");
-    await page.getByRole("button", { name: "Add to my company" }).click();
-    await expect(page.getByText("Sam Fisher has been added")).toBeVisible();
-
-    await page.getByLabel("What is it?").fill("CSCS card");
-    await page.getByLabel("Expiry date").fill("2027-01-31");
-    const card = await sharp({ create: { width: 900, height: 560, channels: 3, background: "#2b6" } }).jpeg().toBuffer();
-    await page.getByLabel("Photo of the card", { exact: true }).setInputFiles({ name: "cscs.jpg", mimeType: "image/jpeg", buffer: card });
-    await page.getByRole("button", { name: "Save card" }).click();
-    await expect(page.getByText(/Expires 31 Jan 2027/)).toBeVisible();
-
-    const tick = page.getByRole("switch", { name: /NDS-2611/ });
-    await expect(tick).toHaveAttribute("aria-checked", "false");
-    await tick.click();
-    await expect(tick).toHaveAttribute("aria-checked", "true");
-    await signOut(page);
-
-    await page.goto("/login");
-    await page.getByLabel("Email").fill("sam.fisher@derbydecking.example");
-    await page.getByLabel("Password").fill("Netting-2026!");
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.locator('a[href^="/jobs/"]')).toHaveCount(1);
-    await expect(page.locator('a[href^="/jobs/"]').first()).toContainText("British Museum");
-    await expect(page.getByRole("link", { name: "Company" })).toHaveCount(0); // lads don't get the boss pages
-    expect((await page.request.get("/company")).status()).toBe(404);
-    await page.goto("/account/cards");
-    await expect(page.getByText("CSCS card")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Send or print/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Remove/ })).toHaveCount(0);
   });
 
   test("variation: what was asked, a photo, the operative signs, then the client", async ({ page }) => {
@@ -310,39 +215,6 @@ test.describe("operative mobile experience", () => {
     expect(pdf.headers()["content-type"]).toBe("application/pdf");
   });
 
-  test("a boss sends an invoice; their own lads can't see it", async ({ page }) => {
-    await signIn(page, "dave.clarke@derbydecking.example");
-    await page.goto("/company/invoices");
-    await page.getByLabel("Job", { exact: true }).selectOption({ index: 1 });
-    await page.getByLabel("Invoice number").fill("DD-2001");
-    await page.getByLabel(/Amount/).fill("3,150.00");
-    await page.getByLabel("Choose the invoice PDF").setInputFiles({ name: "inv.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF") });
-    await page.getByRole("button", { name: "Send to Newby" }).click();
-    await expect(page.getByText("Invoice DD-2001")).toBeVisible();
-    await expect(page.getByText("£3,150.00")).toBeVisible();
-    const href = await page.getByRole("link", { name: /Invoice DD-2001/ }).getAttribute("href");
-    await signOut(page);
-    await signIn(page, "john.smith@derbydecking.example");
-    expect((await page.request.get("/company/invoices")).status()).toBe(404);
-    expect((await page.request.get(href!)).status()).toBe(404);
-  });
-
-  test("a manager resets one of their lad's passwords; the lad signs in with the new one", async ({ page }) => {
-    await signIn(page, "dave.clarke@derbydecking.example");
-    await page.goto("/company");
-    await page.locator('a[href^="/company/people/"]').filter({ hasText: "Paul Brown" }).last().click();
-    await page.getByRole("button", { name: "Password / switch off" }).click(); // locked until Edit is pressed
-    page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Reset their password" }).click();
-    const temp = (await page.locator(".select-all").innerText()).trim();
-    expect(temp.length).toBeGreaterThanOrEqual(10);
-    await signOut(page);
-    await page.goto("/login");
-    await page.getByLabel("Email").fill("paul.brown@derbydecking.example");
-    await page.getByLabel("Password").fill(temp);
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).not.toHaveURL(/\/login/);
-  });
 });
 
 async function draw(page: import("@playwright/test").Page, index: number) {

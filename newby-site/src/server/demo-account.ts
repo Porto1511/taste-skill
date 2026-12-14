@@ -3,10 +3,9 @@ import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { config } from "./config";
 
-/** The three people the demo account shows round as. */
+/** The people the demo account shows round as. */
 export const DEMO_VIEWS = [
   { id: "site", label: "Site lad", key: "ian" },
-  { id: "manager", label: "Manager", key: "dave" },
   { id: "office", label: "Office", key: "claire" },
 ] as const;
 

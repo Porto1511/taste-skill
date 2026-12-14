@@ -303,6 +303,7 @@ export async function seedExtras(driver: Driver, store: FileStore) {
   ];
   const today = londonDate(0);
   const monday = (() => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
+  const weekMonday = (day: string) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
   const workdays: string[] = [];
   for (let back = 1; workdays.length < 6 && back < 14; back++) {
     const d = londonDate(back * DAY);
@@ -313,7 +314,7 @@ export async function seedExtras(driver: Driver, store: FileStore) {
   for (const p of plan) {
     for (const d of workdays) {
       i++;
-      const thisWeek = d >= monday;
+      const thisWeek = d >= (monday > workdays[0] ? weekMonday(workdays[0]) : monday); // on a Monday, last week is the one waiting
       const query = p.user === "luke" && d === workdays[0];
       const status = query ? "query" : thisWeek ? "submitted" : "approved";
       const outStart = ["05:45", "06:00", "06:10", "05:50"][i % 4];

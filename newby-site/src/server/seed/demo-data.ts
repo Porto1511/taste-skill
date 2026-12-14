@@ -383,7 +383,7 @@ export const demoGrants: DemoGrant[] = [
   { job: "bm", users: ["dave"], allAreas: true, note: "Company manager", daysAgo: 25, managerReports: true },
 
   // Riverside: Derby Decking's other gang (Paul & Steve) — Dave has NOT been granted this job.
-  { job: "riverside", users: ["paul", "steve"], allAreas: true, note: "Derby Decking gang 2", fromDays: -45, toDays: 30, daysAgo: 46 },
+  { job: "riverside", users: ["paul", "steve"], allAreas: true, note: "Gang 2", fromDays: -45, toDays: 30, daysAgo: 46 },
   { job: "riverside", users: ["adam", "jason"], areas: ["p1"], note: "Pours in Phase 1", daysAgo: 40 },
   { job: "riverside", users: ["luke"], allAreas: true, daysAgo: 58 },
 

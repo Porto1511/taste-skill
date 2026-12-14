@@ -4,7 +4,7 @@ import { runAsSystem } from "../db/session";
 import type { FileStore } from "../storage/types";
 import { storagePaths } from "../storage/types";
 import { makeSamplePhoto } from "./photos";
-import { userId } from "./demo-data";
+import { userId, jobId as jobIdOf } from "./demo-data";
 
 const DAY = 86_400_000;
 const dayFromToday = (days: number) => new Date(Date.now() + days * DAY).toISOString().slice(0, 10);
@@ -59,4 +59,61 @@ export async function seedNewbyExtras(driver: Driver, store: FileStore, signatur
       }
     });
   }
+}
+
+/**
+ * Showcase tidy (NEWBY_SHOWCASE=1 only): Newby works for main contractors and
+ * has no subcontractors, so fold the sample people into Newby, drop the other
+ * firms and their paperwork, and put MSW down as the client on the main jobs.
+ * Safe to run again. Tests and the normal demo don't run it.
+ */
+export async function newbyShowcase(driver: Driver) {
+  await driver.transaction(async (tx) => {
+    const { rows } = await tx.query<{ id: string }>("select id from public.companies where is_msw");
+    const newby = rows[0]?.id;
+    if (!newby) return;
+    const others = (await tx.query<{ n: number }>("select count(*)::int as n from public.companies where id <> $1", [newby])).rows[0].n;
+    if (others > 0) {
+      // Sample data only: skip the "never change who wrote it" triggers for this tidy.
+      await tx.query("set local session_replication_role = replica");
+      await tx.query("delete from public.subcontractor_invoices");
+      await tx.query("delete from public.deliveries");
+      await tx.query("delete from public.company_certificates where company_id <> $1", [newby]);
+      await tx.query("delete from public.job_companies where company_id <> $1", [newby]);
+      await tx.query("delete from public.site_diaries where company_id <> $1", [newby]);
+      await tx.query("update public.profiles set role = 'operative' where role = 'manager'");
+      // Every other column that points at a company now points at Newby.
+      const fks = await tx.query<{ tbl: string; col: string }>(`
+        select format('%I.%I', n.nspname, c.relname) as tbl, a.attname as col
+        from pg_constraint k
+        join pg_class c on c.oid = k.conrelid join pg_namespace n on n.oid = c.relnamespace
+        join pg_attribute a on a.attrelid = k.conrelid and a.attnum = k.conkey[1]
+        where k.contype = 'f' and k.confrelid = 'public.companies'::regclass`);
+      for (const { tbl, col } of fks.rows) {
+        await tx.query(`update ${tbl} set ${JSON.stringify(col)} = $1 where ${JSON.stringify(col)} is not null and ${JSON.stringify(col)} <> $1`, [newby]);
+      }
+      // Copies of the firm's name kept on old records.
+      const named = await tx.query<{ tbl: string; col: string }>(`
+        select format('%I.%I', table_schema, table_name) as tbl, column_name as col from information_schema.columns
+        where table_schema = 'public' and column_name like '%company_name' and data_type = 'text'
+          and table_name in (select table_name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE')`);
+      for (const { tbl, col } of named.rows) {
+        await tx.query(`update ${tbl} set ${JSON.stringify(col)} = (select name from public.companies where id = $1) where ${JSON.stringify(col)} is not null`, [newby]);
+      }
+      // Old alerts and history that name the other firms or deliveries.
+      await tx.query("delete from public.notifications where title ilike '%deliver%' or body ilike '%deliver%' or href ilike '%deliver%'");
+      await tx.query("delete from public.activity_log where entity_type ilike '%deliver%' or entity_type ilike '%invoice%' or summary ilike '%deliver%' or summary ilike '%invoice%'");
+      const names = (await tx.query<{ name: string }>("select name from public.companies where id <> $1", [newby])).rows.map((r) => r.name);
+      for (const name of names) {
+        for (const [from, to] of [[` (${name})`, ""], [name, "Newby"]]) {
+          await tx.query("update public.notifications set title = replace(title, $1, $2), body = replace(body, $1, $2)", [from, to]);
+          await tx.query("update public.activity_log set summary = replace(summary, $1, $2)", [from, to]);
+        }
+      }
+      await tx.query("delete from public.companies where id <> $1", [newby]);
+      await tx.query("set local session_replication_role = origin");
+    }
+    await tx.query("update public.jobs set main_contractor = 'MSW UK Ltd' where main_contractor <> 'MSW UK Ltd' and id = any($1)",
+      [[jobIdOf("bm"), jobIdOf("riverside")]]);
+  });
 }

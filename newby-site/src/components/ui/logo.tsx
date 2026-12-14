@@ -3,7 +3,7 @@ import { COMPANY } from "@/lib/company";
 
 /* Newby Decking Services roundel logo (PNG from their website, in /public/brand). */
 // eslint-disable-next-line @next/next/no-img-element
-const Img = ({ className }: { className?: string }) => <img src="/brand/newby-logo.png" alt={COMPANY.name} width={480} height={448} className={cn("h-7 w-auto", className)} />;
+const Img = ({ className }: { className?: string }) => <img src="/brand/newby-logo.png" alt={COMPANY.name} width={480} height={448} className={className ?? "h-7 w-auto"} />;
 
 /** The full logo. On dark backgrounds it sits on a white disc so it stays readable. */
 export function NewbyLogo({ className, onDark = false }: { className?: string; onDark?: boolean }) {

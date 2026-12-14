@@ -11,6 +11,7 @@ import { createLocalStore } from "../src/server/storage/local";
 import { seedDemo } from "../src/server/seed/seed";
 import { localAuthUserFactory } from "../src/server/seed/local-auth";
 import { DEMO_PASSWORD } from "../src/server/seed/demo-data";
+import { newbyShowcase } from "../src/server/seed/newby-extras";
 
 const reset = process.argv.includes("--reset");
 
@@ -28,6 +29,7 @@ async function main() {
     await migrateLocal(driver);
     const { rows } = await driver.query<{ n: number }>("select count(*)::int as n from public.profiles");
     if (rows[0].n > 0) {
+      if (process.env.NEWBY_SHOWCASE === "1") await newbyShowcase(driver);
       console.log("Demo database already set up (use `npm run demo:reset` to start again).");
       return;
     }
@@ -39,6 +41,7 @@ async function main() {
     console.log(
       `Demo data ready in ${((Date.now() - started) / 1000).toFixed(1)}s: ${counts.jobs} jobs, ${counts.users} users, ${counts.revisions} document revisions, ${counts.reports} reports.`,
     );
+    if (process.env.NEWBY_SHOWCASE === "1") { await newbyShowcase(driver); console.log("Showcase: Newby-only sample data."); }
     console.log(`All demo accounts use the password: ${DEMO_PASSWORD}`);
   } finally {
     await driver.close();

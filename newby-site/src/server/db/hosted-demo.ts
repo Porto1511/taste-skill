@@ -50,6 +50,7 @@ export async function createHostedDemoDriver(): Promise<Driver> {
     } else {
       log.info(`demo.${outcome}`, { ms: Date.now() - started });
     }
+    if (process.env.NEWBY_SHOWCASE === "1") await (await import("../seed/newby-extras")).newbyShowcase(driver);
     log.info("db.connect", { mode: "hosted-demo", migrationsApplied: ran.length, ms: Date.now() - started });
   });
   return driver;

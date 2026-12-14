@@ -18,20 +18,16 @@ export const metadata: Metadata = { title: "Sign in" };
 const personas: { group: string; people: { key: string; hint: string }[] }[] = [
   { group: "Newby office", people: [
     { key: "claire", hint: "Admin · controls access" },
-    { key: "sam", hint: "Office · documents & reports" },
-    { key: "pete", hint: "QS · checks hours & deliveries against invoices" },
+    { key: "sam", hint: "Office · documents, PPE & reports" },
   ] },
-  { group: "Newby's own lads", people: [
-    { key: "ian", hint: "Netting, decking & studs · deliveries · site visits" },
-  ] },
-  { group: "British Museum gangs", people: [
-    { key: "john", hint: "Derby Decking · Levels 1–2" },
-    { key: "liam", hint: "SOS · Levels 3–4" },
+  { group: "Newby's lads", people: [
+    { key: "gareth", hint: "Netting supervisor · keeps a timesheet" },
+    { key: "ian", hint: "Netting, decking & studs · site visits" },
+    { key: "john", hint: "British Museum · Levels 1–2 only" },
+    { key: "liam", hint: "British Museum · Levels 3–4 only" },
   ] },
   { group: "Check who can see what", people: [
-    { key: "paul", hint: "Derby Decking · not on the British Museum job, so sees none of it" },
-    { key: "dave", hint: "Derby Decking director · sees Derby Decking's own reports, only where the office allows" },
-    { key: "gareth", hint: "Newby operative · every area, keeps a timesheet" },
+    { key: "paul", hint: "Not on the British Museum job, so sees none of it" },
   ] },
 ];
 
@@ -44,22 +40,31 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const viewHints = { site: "What the lads see on their phone", manager: "A subcontractor's manager", office: "The Newby office" } as const;
 
   return (
-    <main className="flex min-h-[100dvh] flex-col lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      {/* Photo panel */}
-      <section aria-hidden className="relative h-[42vh] min-h-64 shrink-0 overflow-hidden bg-ink lg:m-3 lg:h-auto lg:rounded-[2rem]">
-        <div className="absolute inset-0 bg-[url('/img/login-bg.webp')] bg-cover bg-[center_35%]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_9_12/0.35)_0%,transparent_30%,transparent_55%,rgb(8_9_12/0.7)_100%)]" />
-        <p className="absolute left-5 top-[max(1.25rem,env(safe-area-inset-top))] text-[13px] font-medium text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.5)] lg:bottom-8 lg:left-8 lg:top-auto">{COMPANY.name} · {COMPANY.trades}</p>
+    <main className="flex min-h-[100dvh] flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      {/* Brand panel */}
+      <section className="relative shrink-0 overflow-hidden bg-navy px-6 pb-14 pt-[max(2rem,env(safe-area-inset-top))] text-white lg:flex lg:flex-col lg:justify-between lg:border-r-4 lg:border-accent lg:px-14 lg:py-14">
+        <div aria-hidden className="absolute -right-24 -top-24 size-80 rounded-full border-[40px] border-white/[0.04]" />
+        <div aria-hidden className="absolute -bottom-32 -left-20 size-96 rounded-full border-[48px] border-white/[0.03]" />
+        <div className="relative flex items-center gap-4 lg:block">
+          <span className="grid size-20 shrink-0 place-items-center rounded-2xl bg-white p-2 lg:size-36 lg:rounded-3xl lg:p-3"><NewbyLogo className="h-full w-full object-contain" /></span>
+          <div className="lg:mt-10">
+            <p className="text-[22px] font-bold leading-tight tracking-tight lg:text-[40px]">{COMPANY.name}</p>
+            <p className="mt-1 text-[14px] text-white/75 lg:mt-3 lg:text-[18px]">{COMPANY.trades}</p>
+          </div>
+        </div>
+        <ul className="relative mt-6 hidden gap-3 text-[15px] text-white/85 lg:grid">
+          {["Handovers, daywork & variations signed on site", "PPE issued and signed for", "Every job's paperwork in one PDF"].map((t) => (
+            <li key={t} className="flex items-center gap-3"><span className="h-0.5 w-6 bg-accent" />{t}</li>
+          ))}
+        </ul>
       </section>
 
       {/* Sign-in */}
-      <section className="relative z-10 -mt-8 flex flex-1 flex-col rounded-t-[2rem] bg-[#f8f9fb] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-7 shadow-[0_-20px_40px_-20px_rgb(0_0_0/0.35)] sm:px-10 lg:mt-0 lg:rounded-none lg:bg-transparent lg:px-16 lg:py-10 lg:shadow-none">
+      <section className="relative z-10 -mt-6 flex flex-1 flex-col rounded-t-2xl bg-[#f2f4f8] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-7 shadow-[0_-20px_40px_-20px_rgb(0_0_0/0.35)] sm:px-10 lg:mt-0 lg:rounded-none lg:bg-transparent lg:px-16 lg:py-10 lg:shadow-none">
         <div className="flex flex-1 flex-col justify-center">
           <div className="mx-auto w-full max-w-[400px]">
-            <span aria-hidden className="mx-auto mb-5 block h-1 w-10 rounded-full bg-ink/15 lg:hidden" />
-            <NewbyLogo className="h-24" />
-            <h1 className="mt-7 text-[30px] font-semibold tracking-[-0.025em]">Sign in</h1>
-            <p className="mt-1.5 text-[15px] text-muted">For Newby staff and approved subcontractors.</p>
+                        <h1 className=" text-[30px] font-semibold tracking-[-0.025em]">Sign in</h1>
+            <p className="mt-1.5 text-[15px] text-muted">For the Newby team.</p>
             {config.demoAccount && (
               <form action={demoSignInAction} className="mt-7 grid gap-2.5">
                 <p className="w-fit rounded-lg bg-signal px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.12em] text-ink">Demo account</p>
@@ -71,7 +76,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                   const Icon = viewIcons[v.id];
                   return (
                     <button key={v.id} type="submit" name="view" value={v.id}
-                      className="flex min-h-16 items-center gap-3 rounded-2xl bg-ink px-4 text-left text-white transition-transform active:scale-[0.99]">
+                      className="flex min-h-16 items-center gap-3 rounded-xl bg-navy px-4 text-left text-white transition-transform active:scale-[0.99]">
                       <Icon className="size-7 shrink-0" weight="duotone" />
                       <span className="min-w-0 flex-1"><span className="block text-[17px] font-bold">{v.label}</span><span className="block text-[13px] text-white/70">{viewHints[v.id]}</span></span>
                       <ArrowRight className="size-5 shrink-0" weight="bold" />

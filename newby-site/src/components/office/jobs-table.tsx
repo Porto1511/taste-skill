@@ -30,7 +30,7 @@ export function JobsTable({ jobs, now }: { jobs: JobSummary[]; now: number }) {
               </td>
               <td className="px-3 py-3"><JobStatusBadge status={j.status} /></td>
               <td className="px-3 py-3 text-muted">{j.contracts_manager_name ?? "—"}</td>
-              <td className="tabular px-3 py-3 text-right">{j.people}<span className="text-muted"> / {j.companies} co.</span></td>
+              <td className="tabular px-3 py-3 text-right">{j.people}</td>
               <td className="px-3 py-3 text-right">
                 {j.urgent_issues > 0 ? <Badge tone="danger">{j.open_issues} · {j.urgent_issues} urgent</Badge> : j.open_issues > 0 ? <Badge tone="warn">{j.open_issues}</Badge> : <span className="text-subtle">0</span>}
               </td>

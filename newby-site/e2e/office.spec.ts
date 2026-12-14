@@ -116,32 +116,6 @@ test.describe("office workflows", () => {
     await expect(page.getByRole("link").filter({ hasText: "NDS-2611-DK-101" })).toContainText("Rev C03 current");
   });
 
-  test("Pete (QS) sees sign-offs, daywork hours by company and site issues, and can export them", async ({ page }) => {
-    await signIn(page, "pete@newby.example");
-    await page.getByRole("link", { name: "QS check" }).click();
-    await page.getByRole("link", { name: "This month" }).click();
-    await expect(page.getByText(/Jobs · click one/)).toBeVisible();
-    await page.getByRole("link", { name: /NDS-2611/ }).filter({ hasText: "British Museum" }).click();
-    await expect(page.getByRole("link", { name: "← All jobs" })).toBeVisible();
-    await expect(page.getByText(/Daywork by gang/)).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Derby Decking" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "SOS" })).toBeVisible();
-    await expect(page.getByText(/Sign-offs \(handovers\)/)).toBeVisible();
-    await expect(page.getByText(/Site issues ·/)).toBeVisible();
-    await expect(page.getByText("Newby driving")).toHaveCount(0); // driving is for timesheet sign-off, not the QS
-    await page.locator("summary").filter({ hasText: "Extra edge trim" }).first().click();
-    await expect(page.getByRole("cell", { name: "John Smith" })).toBeVisible();
-    const href = await page.getByRole("link", { name: /Export CSV/ }).getAttribute("href");
-    const res = await page.request.get(href!);
-    expect(res.headers()["content-type"]).toContain("text/csv");
-    expect(await res.text()).toContain("Extra edge trim");
-    // Not for site users.
-    await signOut(page);
-    await signIn(page, "john.smith@derbydecking.example");
-    expect((await page.request.get("/office/qs")).status()).toBe(404);
-    expect((await page.request.get(href!)).status()).toBe(404);
-  });
-
   test("only the administrator sees upload and delete; deleting a drawing removes it", async ({ page }) => {
     await signIn(page, "sam.patel@newby.example");
     await page.goto(`/office/jobs/${BM}/documents`);
@@ -183,10 +157,10 @@ test.describe("office workflows", () => {
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
     test("the office menu is a drop-down with every page and a working Sign out", async ({ page }) => {
-      await signIn(page, "pete@newby.example");
+      await signIn(page, "sam.patel@newby.example");
       await page.getByRole("button", { name: /Menu/ }).click();
-      await page.getByRole("link", { name: "QS check" }).click();
-      await expect(page).toHaveURL(/\/office\/qs/);
+      await page.getByRole("link", { name: "PPE issue" }).click();
+      await expect(page).toHaveURL(/\/office\/ppe/);
       await expect(page.locator("#office-menu")).toHaveCount(0); // closes after navigating
       await page.getByRole("button", { name: /Menu/ }).click();
       await page.getByRole("button", { name: "Sign out" }).click();
@@ -265,20 +239,6 @@ test.describe("office workflows", () => {
     await expect(page.getByText("NDS-2611").first()).toBeVisible();
   });
 
-  test("ticking a subcontractor's manager onto a job their company hasn't got gives them both the job (no 'already exists')", async ({ page }) => {
-    await signIn(page, "billy.newby@newby.example");
-    await page.goto(`/office/jobs/${demoId("job:wharf")}/access`);
-    await page.getByRole("button", { name: "Change who sees this job" }).click();
-    await expect(page.getByRole("group", { name: "Derby Decking", exact: true })).toHaveCount(0); // Derby Decking hasn't got this job
-    await page.getByRole("button", { name: "Derby Decking", exact: true }).click();
-    await page.getByRole("checkbox", { name: /Dave Clarke/ }).first().check();
-    await page.getByRole("button", { name: "All areas" }).click();
-    await page.getByRole("button", { name: /Give access to 1 person/ }).click();
-    await expect(page.getByText(/Access saved for 1 person/)).toBeVisible();
-    await expect(page.getByText("That record already exists")).toHaveCount(0);
-    await expect(page.getByRole("group", { name: "Derby Decking", exact: true })).toBeVisible(); // company now holds the job
-  });
-
   test("a site report goes to the client as a branded PDF with its photos; only people who can see the report can get it", async ({ page }) => {
     await signIn(page, "billy.newby@newby.example");
     const id = demoId("report:bm-edge");
@@ -349,7 +309,12 @@ test.describe("office workflows", () => {
   test("timesheets: the whole week shows on one page; approve it, then undo by mistake", async ({ page }) => {
     await signIn(page, "billy.newby@newby.example");
     await page.goto("/office/timesheets");
+    await expect(page.getByRole("heading", { name: "Timesheets", level: 1 })).toBeVisible();
     const sheet = page.locator("section").filter({ has: page.getByRole("heading", { name: "Chris Dawson" }) });
+    if ((await sheet.count()) === 0) { // on a Monday, last week is the one waiting
+      await page.getByRole("link", { name: "Previous week" }).click();
+      await expect(page).toHaveURL(/week=/);
+    }
     await expect(sheet.getByText("Week total")).toBeVisible();
     await sheet.getByRole("button", { name: "Approve whole week" }).click();
     await expect(sheet.getByText("Every day this week is approved")).toBeVisible();

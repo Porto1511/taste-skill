@@ -8,7 +8,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
 export function SectionTitle({ children, action, className, id }: { children: ReactNode; action?: ReactNode; className?: string; id?: string }) {
   return (
     <div className={cn("mb-3 flex items-end justify-between gap-3", className)}>
-      <h2 id={id} className="text-[13px] font-semibold uppercase tracking-[0.14em] text-muted">{children}</h2>
+      <h2 id={id} className="border-l-[3px] border-accent pl-2 text-[14px] font-bold uppercase tracking-[0.08em] text-ink-2">{children}</h2>
       {action}
     </div>
   );
