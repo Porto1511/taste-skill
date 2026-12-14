@@ -39,7 +39,7 @@ export default async function JobOverview({ params, searchParams }: { params: Pr
         <section>
           <SectionTitle>Job pack</SectionTitle>
           <Card className="grid gap-3 p-4">
-            <p className="text-[13.5px] text-muted">Everything on this job in one PDF: site diary, handovers, daywork, variations, deliveries, site reports and toolbox talks.</p>
+            <p className="text-[13.5px] text-muted">Everything on this job in one PDF: site diary, handovers, daywork, variations, site reports and toolbox talks.</p>
             <ShareCopy url={`/api/jobs/${jobId}/pack`} fileName={`Newby_job_pack_${data.job.job_number}.pdf`} title={`Newby job pack: ${data.job.job_number} ${data.job.name}`} email={data.job.client_email} />
           </Card>
         </section>

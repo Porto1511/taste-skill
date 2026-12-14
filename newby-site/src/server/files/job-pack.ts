@@ -3,14 +3,14 @@ import { PDFDocument } from "pdf-lib";
 import type { Viewer } from "../auth/viewer";
 import { withUser } from "../db";
 import { getFileStore } from "../storage";
-import { getDaywork, getDelivery, getHandover, listDayworks, listDeliveries, listHandovers } from "../queries/handovers";
+import { getDaywork, getHandover, listDayworks, listHandovers } from "../queries/handovers";
 import { getVariation, listVariations } from "../queries/variations";
 import { listDiary } from "../queries/diary";
 import { getSession, listJobSessions } from "../queries/toolbox";
 import { getSiteVisit, listSiteVisits } from "../queries/site-visits";
 import { siteReportPdf } from "./report-pdfs";
 import {
-  buildDayworkSheet, buildDeliveryNote, buildDiaryPdf, buildHandoverCertificate, buildJobPackCover, buildSiteVisitReport,
+  buildDayworkSheet, buildDiaryPdf, buildHandoverCertificate, buildJobPackCover, buildSiteVisitReport,
   buildToolboxRegisterPdf, buildVariationSheet,
 } from "./certificate";
 
@@ -22,7 +22,7 @@ type Part = { title: string; line: string; pdf: Uint8Array | PDFDocument };
 
 /**
  * Everything on a job in one PDF: a front page listing what's inside, then the
- * site diary, handover certificates, daywork sheets, variations, delivery notes,
+ * site diary, handover certificates, daywork sheets, variations,
  * site reports, toolbox talk registers and site visits, oldest first.
  * Built with the viewer's own access, so it holds only what they could open one by one.
  */
@@ -64,13 +64,6 @@ export async function buildJobPack(viewer: Viewer, jobId: string): Promise<{ pdf
     if (!v || !client || !operative) continue;
     variations.push({ title: "Variations", line: `${ukWhen(v.signed_at)}: signed by ${v.client_name} (${v.client_company})`, pdf: await buildVariationSheet(v, { client, operative }, await photosOf("variation_photos", "variation_id", v.id)) });
   }
-  const deliveries: Part[] = [];
-  for (const s of byDate((await listDeliveries(viewer, jobId)).map((d) => ({ id: d.id, at: d.signed_at })))) {
-    const d = await getDelivery(viewer, s.id);
-    const [receiver, driver] = d ? await Promise.all([get(d.receiver_signature_path), get(d.driver_signature_path)]) : [null, null];
-    if (!d || !receiver || !driver) continue;
-    deliveries.push({ title: "Delivery notes", line: `${ukWhen(d.signed_at)}: received by ${d.receiver_name}`, pdf: await buildDeliveryNote(d, { receiver, driver }, await photosOf("delivery_photos", "delivery_id", d.id)) });
-  }
   const reportIds = await withUser(viewer.id, async (tx) => (await tx.query<{ id: string }>(
     "select id from reports where job_id = $1 order by created_at, id", [jobId])).rows.map((r) => r.id));
   const reports: Part[] = [];
@@ -98,8 +91,8 @@ export async function buildJobPack(viewer: Viewer, jobId: string): Promise<{ pdf
   }
 
   const diary = (await listDiary(viewer, jobId, 5000)).reverse(); // oldest first
-  const parts = [...handovers, ...dayworks, ...variations, ...deliveries, ...reports, ...talks, ...visits];
-  const titles = ["Handover certificates", "Daywork sheets", "Variations", "Delivery notes", "Site reports", "Toolbox talks", ...(viewer.canSiteVisit ? ["Site visits"] : [])];
+  const parts = [...handovers, ...dayworks, ...variations, ...reports, ...talks, ...visits];
+  const titles = ["Handover certificates", "Daywork sheets", "Variations", "Site reports", "Toolbox talks", ...(viewer.canSiteVisit ? ["Site visits"] : [])];
   const today = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Europe/London" }).format(new Date());
   const pack = await buildJobPackCover(job, [
     { title: "Site diary", count: diary.length, lines: diary.length ? [`${diary.length} day${diary.length === 1 ? "" : "s"}, ${ukDate(diary[0].diary_date)} to ${ukDate(diary[diary.length - 1].diary_date)}`] : [] },

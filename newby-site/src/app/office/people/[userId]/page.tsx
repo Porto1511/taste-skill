@@ -36,7 +36,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const jobsToGive = canGive ? (await listJobOptions(viewer)).filter((j) => j.status !== "complete" && !haveJob.has(j.id)) : [];
   return (
     <div>
-      <PageHeader back={{ href: `/office/people/companies/${p.company_id}`, label: p.company_name }} title={p.full_name}
+      <PageHeader back={{ href: "/office/people", label: "People" }} title={p.full_name}
         eyebrow={<span className="flex items-center gap-2">{labels.role[p.role]}{!p.active && <Badge tone="danger">Deactivated</Badge>}</span>}
         description={<>{p.job_title ? `${p.job_title} · ` : ""}{p.email}{p.phone && <> · <a className="font-medium text-ink hover:underline" href={telHref(p.phone)}>{p.phone}</a></>}</>} />
       {invited && <Alert tone="ok" className="mb-4" title="Invitation sent">Tick the jobs to give them under Job access below.</Alert>}

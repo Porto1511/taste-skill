@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SquaresFour, Buildings, WarningCircle, UsersThree, ClockCounterClockwise, Bell, Signature, ClockClockwise, Timer, Truck, ListChecks, Certificate, Binoculars, ChalkboardTeacher, Swap, Receipt, HardHat, IdentificationCard } from "@phosphor-icons/react";
+import { SquaresFour, Buildings, WarningCircle, UsersThree, ClockCounterClockwise, Bell, Signature, ClockClockwise, Timer, Certificate, Binoculars, ChalkboardTeacher, Swap, HardHat, IdentificationCard } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 
 /** `vertical`: always a stacked list (the phone drop-down). Otherwise the desktop side rail. */
@@ -21,14 +21,11 @@ export function OfficeNav({ openReports, urgent, unread, vertical = false }: { o
       { href: "/office/handovers", label: "Handovers", icon: Signature },
       { href: "/office/daywork", label: "Daywork sheets", icon: Timer },
       { href: "/office/variations", label: "Variations", icon: Swap },
-      { href: "/office/deliveries", label: "Deliveries", icon: Truck },
       { href: "/office/certificates", label: "Certificates", icon: Certificate },
     ] },
     { title: "Office", items: [
       { href: "/office/timesheets", label: "Timesheets", icon: ClockClockwise },
-      { href: "/office/qs", label: "QS check", icon: ListChecks },
-      { href: "/office/invoices", label: "Invoices", icon: Receipt },
-      { href: "/office/people", label: "People & access", icon: UsersThree },
+      { href: "/office/people", label: "People", icon: UsersThree },
       { href: "/office/ppe", label: "PPE issue", icon: HardHat },
       { href: "/office/training", label: "Training matrix", icon: IdentificationCard },
       { href: "/office/activity", label: "Activity", icon: ClockCounterClockwise },

@@ -25,7 +25,7 @@ export function activityHref(a: Pick<ActivityRow, "entity_type" | "entity_id" | 
     case "handover": return id ? `/office/handovers/${id}` : job;
     case "daywork": return id ? `/office/daywork/${id}` : job;
     case "variation": return id ? `/office/variations/${id}` : job;
-    case "delivery": return id ? `/office/deliveries/${id}` : job;
+    case "delivery": return job;
     case "site_visit": return id ? `/office/site-visits/${id}` : job;
     case "diary": return job ? `${job}/diary` : null;
     case "profile": case "user": return id ? `/office/people/${id}` : null;

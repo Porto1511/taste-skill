@@ -17,10 +17,9 @@ function RoleSelect({ defaultValue }: { defaultValue?: string }) {
   return (
     <Select id="role" name="role" defaultValue={defaultValue ?? ""} required>
       {!defaultValue && <option value="" disabled>Choose their role…</option>}
-      <option value="manager">Subcontractor manager — runs their company&apos;s lads; sees every job you give the company</option>
-      <option value="operative">Operative — sees only the jobs they&apos;re put on</option>
-      <option value="office">Newby office — sees everything; can&apos;t change who sees what</option>
-      <option value="admin">Newby administrator — full control</option>
+      <option value="operative">Site lad — sees only the jobs they&apos;re put on</option>
+      <option value="office">Office — sees everything; can&apos;t change who sees what</option>
+      <option value="admin">Administrator — full control</option>
     </Select>
   );
 }
@@ -51,11 +50,8 @@ export function InvitePersonForm({ companies, defaultCompanyId, demo }: { compan
         <Field label="Email" htmlFor="email" error={e.email} hint="They sign in with this."><Input id="email" name="email" type="email" required /></Field>
         <Field label="Mobile" htmlFor="phone" optional><Input id="phone" name="phone" type="tel" /></Field>
         <Field label="Job title" htmlFor="jobTitle" optional><Input id="jobTitle" name="jobTitle" placeholder="Metal Deck Fixer" /></Field>
-        <Field label="Employer" htmlFor="companyId" error={e.companyId}>
-          <Select id="companyId" name="companyId" defaultValue={defaultCompanyId ?? companies.find((c) => !c.is_msw)?.id}>
-            {companies.map((c) => <option key={c.id} value={c.id}>{c.name}{c.is_msw ? " (direct employee)" : ""}</option>)}
-          </Select>
-        </Field>
+        {/* Everyone works for Newby: no employer to pick. */}
+        <input type="hidden" name="companyId" value={defaultCompanyId ?? companies.find((c) => c.is_msw)?.id ?? companies[0]?.id ?? ""} />
         <Field label="Role" htmlFor="role" error={e.role}><RoleSelect /></Field>
       </div>
       <Alert tone="info">
@@ -67,7 +63,7 @@ export function InvitePersonForm({ companies, defaultCompanyId, demo }: { compan
   );
 }
 
-export function EditPersonForm({ person, companies, isSelf }: {
+export function EditPersonForm({ person, isSelf }: {
   person: { id: string; full_name: string; email: string; phone: string | null; job_title: string | null; company_id: string; role: string };
   companies: Company[]; isSelf: boolean;
 }) {
@@ -83,10 +79,8 @@ export function EditPersonForm({ person, companies, isSelf }: {
         </Field>
         <Field label="Mobile" htmlFor="phone" optional><Input id="phone" name="phone" defaultValue={person.phone ?? ""} /></Field>
         <Field label="Job title" htmlFor="jobTitle" optional><Input id="jobTitle" name="jobTitle" defaultValue={person.job_title ?? ""} /></Field>
-        <Field label="Employer" htmlFor="companyId">
-          <Select id="companyId" name="companyId" defaultValue={person.company_id}>{companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
-        </Field>
-        <Field label="Role" htmlFor="role" className="sm:col-span-2" hint={isSelf ? "You can't remove your own administrator role." : "Changing employer does not change their job access."}><RoleSelect defaultValue={person.role} /></Field>
+        <input type="hidden" name="companyId" value={person.company_id} />
+        <Field label="Role" htmlFor="role" className="sm:col-span-2" hint={isSelf ? "You can't remove your own administrator role." : undefined}><RoleSelect defaultValue={person.role} /></Field>
       </div>
       <FormMessage state={state} />
       <SubmitButton size="md" variant="dark" className="justify-self-start">Save</SubmitButton>

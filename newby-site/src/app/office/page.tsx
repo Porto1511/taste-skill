@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus, Buildings, WarningCircle, Siren, ClockCounterClockwise, FileDashed, UsersThree, Bell, ClockClockwise, Receipt, CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { Plus, Buildings, WarningCircle, Siren, ClockCounterClockwise, FileDashed, UsersThree, Bell, ClockClockwise, CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { openNotificationAction } from "@/server/actions/notifications";
 import { PushToggle } from "@/components/layout/push-toggle";
 import { AlertSettings } from "@/components/office/alert-settings";
@@ -80,7 +80,6 @@ export default async function OfficeDashboard() {
             </Card>
             {([
               ["Timesheets to approve", s.timesheets_waiting, "/office/timesheets", ClockClockwise, "days waiting"],
-              ["Invoices to check", s.invoices_waiting, "/office/invoices", Receipt, "sent by subcontractors"],
               ["Open site issues", s.open_issues, "/office/reports?status=active", WarningCircle, s.urgent_open ? `${s.urgent_open} urgent` : "none urgent"],
               ["Drawings to approve", s.drafts_pending, "/office/jobs", FileDashed, "not on site yet"],
             ] as const).map(([label, n, href, Icon, hint]) => (
