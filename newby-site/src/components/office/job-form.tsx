@@ -30,7 +30,8 @@ export function JobForm({ job, staff }: { job?: OfficeJob["job"]; staff: OfficeJ
           <Field label="End date" htmlFor="endDate" optional error={e.endDate}><Input id="endDate" name="endDate" type="date" defaultValue={v("end_date")} /></Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Main contractor" htmlFor="mainContractor" optional><Input id="mainContractor" name="mainContractor" defaultValue={v("main_contractor")} /></Field>
+          <Field label="Client" htmlFor="mainContractor" optional hint="Who you're working for on this job. Fills in the sign-off forms."><Input id="mainContractor" name="mainContractor" defaultValue={v("main_contractor")} /></Field>
+          <Field label="Client email" htmlFor="clientEmail" optional error={e.clientEmail} hint="For sending them the job pack and net certificates."><Input id="clientEmail" name="clientEmail" type="email" defaultValue={v("client_email")} /></Field>
           <Field label="Newby contracts manager" htmlFor="contractsManagerId" hint="Receives notifications for this job's site reports.">
             <Select id="contractsManagerId" name="contractsManagerId" defaultValue={v("contracts_manager_id")}>
               <option value="">— All administrators —</option>

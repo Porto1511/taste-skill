@@ -12,7 +12,7 @@ import type { ActionState } from "@/lib/action-state";
 function readJob(f: FormData) {
   return jobInput.safeParse({
     jobNumber: str(f, "jobNumber"), name: str(f, "name"), siteAddress: str(f, "siteAddress"), postcode: str(f, "postcode"),
-    what3words: str(f, "what3words"), directions: str(f, "directions"), mainContractor: str(f, "mainContractor"),
+    what3words: str(f, "what3words"), directions: str(f, "directions"), mainContractor: str(f, "mainContractor"), clientEmail: str(f, "clientEmail"),
     siteContactName: str(f, "siteContactName"), siteContactRole: str(f, "siteContactRole"), siteContactPhone: str(f, "siteContactPhone"),
     startDate: str(f, "startDate"), endDate: str(f, "endDate"), inductionUrl: str(f, "inductionUrl"), inductionNotes: str(f, "inductionNotes"),
     siteInstructions: str(f, "siteInstructions"), status: str(f, "status") ?? "planned", contractsManagerId: str(f, "contractsManagerId"),
@@ -20,12 +20,12 @@ function readJob(f: FormData) {
 }
 
 const columns = `job_number, name, site_address, postcode, what3words, directions, main_contractor, site_contact_name,
-  site_contact_role, site_contact_phone, start_date, end_date, induction_url, induction_notes, site_instructions, status, contracts_manager_id`;
+  site_contact_role, site_contact_phone, start_date, end_date, induction_url, induction_notes, site_instructions, status, contracts_manager_id, client_email`;
 
 function values(j: z.infer<typeof jobInput>) {
   return [j.jobNumber.toUpperCase(), j.name, j.siteAddress, j.postcode?.toUpperCase() ?? null, j.what3words, j.directions, j.mainContractor,
     j.siteContactName, j.siteContactRole, j.siteContactPhone, j.startDate, j.endDate, j.inductionUrl, j.inductionNotes, j.siteInstructions,
-    j.status, j.contractsManagerId];
+    j.status, j.contractsManagerId, j.clientEmail];
 }
 
 export async function createJobAction(_p: ActionState, f: FormData): Promise<ActionState> {
@@ -36,7 +36,7 @@ export async function createJobAction(_p: ActionState, f: FormData): Promise<Act
   const res = await attempt("jobs.create", async () => {
     id = await withUser(viewer.id, async (tx) => {
       const { rows } = await tx.query<{ id: string }>(
-        `insert into jobs (${columns}, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17, auth.uid()) returning id`,
+        `insert into jobs (${columns}, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18, auth.uid()) returning id`,
         values(parsed.data),
       );
       // Sensible starting areas can be added straight away from the job page.
@@ -56,7 +56,7 @@ export async function updateJobAction(_p: ActionState, f: FormData): Promise<Act
   return attempt("jobs.update", async () => {
     await withUser(viewer.id, (tx) =>
       tx.query(
-        `update jobs set (${columns}) = ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) where id = $18`,
+        `update jobs set (${columns}) = ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) where id = $19`,
         [...values(parsed.data), jobId],
       ),
     );

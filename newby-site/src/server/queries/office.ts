@@ -114,7 +114,7 @@ export async function listJobs(viewer: Viewer, opts: { q?: string; status?: stri
 export interface OfficeJob {
   job: {
     id: string; job_number: string; name: string; site_address: string; postcode: string | null; what3words: string | null;
-    directions: string | null; main_contractor: string | null; site_contact_name: string | null; site_contact_role: string | null;
+    directions: string | null; main_contractor: string | null; client_email: string | null; site_contact_name: string | null; site_contact_role: string | null;
     site_contact_phone: string | null; start_date: string | null; end_date: string | null; induction_url: string | null;
     induction_notes: string | null; site_instructions: string | null; status: JobStatus; contracts_manager_id: string | null;
     created_at: string; updated_at: string;

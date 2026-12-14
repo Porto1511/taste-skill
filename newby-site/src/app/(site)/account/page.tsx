@@ -28,6 +28,10 @@ export default async function AccountPage() {
         </dl>
         <p className="mt-4 text-[13px] text-muted">{viewer.isMswEmployee || viewer.isBoss ? "Your details and job access are managed by the Newby office." : "Your details and the jobs you can see are managed by your manager."}</p>
       </Card>
+      <Link href="/ppe" className="flex min-h-14 items-center justify-between rounded-[var(--radius-card)] bg-card px-4 font-semibold shadow-[var(--shadow-card)] ring-1 ring-line">
+        <span>My PPE<span className="block text-[13px] font-normal text-muted">What you&apos;ve been issued, and anything to sign for</span></span>
+        <span aria-hidden>→</span>
+      </Link>
       {viewer.canSiteVisit && !viewer.isStaff && (
         <Link href="/site-visits" className="flex min-h-14 items-center justify-between rounded-[var(--radius-card)] bg-card px-4 font-semibold shadow-[var(--shadow-card)] ring-1 ring-line">
           <span>Site visits<span className="block text-[13px] font-normal text-muted">Record what&apos;s ready, blockers and photos</span></span>

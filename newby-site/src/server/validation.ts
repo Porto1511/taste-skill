@@ -53,6 +53,7 @@ export const jobInput = z
     what3words: optionalText(80),
     directions: optionalText(2000),
     mainContractor: optionalText(160),
+    clientEmail: optionalText(200).refine((v) => v === null || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), "Enter a valid email address"),
     siteContactName: optionalText(120),
     siteContactRole: optionalText(120),
     siteContactPhone: optionalText(40),

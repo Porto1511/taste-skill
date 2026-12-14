@@ -16,6 +16,8 @@ import { listCards } from "@/server/queries/company";
 import { AddCard, CardList } from "@/components/company/cards";
 import { londonToday } from "@/lib/week";
 import { EditLock } from "@/components/ui/edit-lock";
+import { listPpe } from "@/server/queries/ppe";
+import { PpeList } from "@/components/ppe/ppe-list";
 
 export default async function PersonPage({ params, searchParams }: { params: Promise<{ userId: string }>; searchParams: Promise<{ invited?: string }> }) {
   const viewer = await requireStaff();
@@ -25,7 +27,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const data = await getPerson(viewer, userId);
   if (!data) notFound();
   const { person: p, assignments, activity, companies } = data;
-  const cards = await listCards(viewer, [p.id]);
+  const [cards, ppe] = await Promise.all([listCards(viewer, [p.id]), listPpe(viewer, { userId: p.id })]);
   const active = assignments.filter((a) => !a.revoked_at);
   const past = assignments.filter((a) => a.revoked_at);
   const staff = p.role === "admin" || p.role === "office";
@@ -85,6 +87,10 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
               </div>
             </section>
           )}
+          <section>
+            <SectionTitle action={p.active ? <Link href={`/office/ppe?for=${p.id}`} className="text-[13px] font-semibold text-brand">+ Issue PPE</Link> : undefined}>PPE issued · {ppe.length}</SectionTitle>
+            <PpeList issues={ppe} />
+          </section>
           <section>
             <SectionTitle>Recent activity</SectionTitle>
             <Card className="overflow-hidden"><ActivityFeed items={activity} now={requestNow()} dense /></Card>

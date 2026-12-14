@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SquaresFour, Buildings, WarningCircle, UsersThree, ClockCounterClockwise, Bell, Signature, ClockClockwise, Timer, Truck, ListChecks, Certificate, Binoculars, ChalkboardTeacher, Swap, Receipt } from "@phosphor-icons/react";
+import { SquaresFour, Buildings, WarningCircle, UsersThree, ClockCounterClockwise, Bell, Signature, ClockClockwise, Timer, Truck, ListChecks, Certificate, Binoculars, ChalkboardTeacher, Swap, Receipt, HardHat, IdentificationCard } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 
 /** `vertical`: always a stacked list (the phone drop-down). Otherwise the desktop side rail. */
@@ -29,6 +29,8 @@ export function OfficeNav({ openReports, urgent, unread, vertical = false }: { o
       { href: "/office/qs", label: "QS check", icon: ListChecks },
       { href: "/office/invoices", label: "Invoices", icon: Receipt },
       { href: "/office/people", label: "People & access", icon: UsersThree },
+      { href: "/office/ppe", label: "PPE issue", icon: HardHat },
+      { href: "/office/training", label: "Training matrix", icon: IdentificationCard },
       { href: "/office/activity", label: "Activity", icon: ClockCounterClockwise },
     ] },
   ];
