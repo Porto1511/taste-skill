@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireStaff } from "@/server/auth/viewer";
+import { requireYard } from "@/server/auth/viewer";
 import { listStock, stockMoves, stockOrders } from "@/server/queries/stock";
 import { handleOrderAction } from "@/server/actions/stock";
 import { PageHeader } from "@/components/layout/page-header";
@@ -15,7 +15,7 @@ const when = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric",
 const kindText = { take: "Taken", return: "Brought back", delivery: "Delivered", count: "Stock-take" } as const;
 
 export default async function OfficeStockPage() {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const [items, all, moves, orders] = await Promise.all([listStock(viewer), listStock(viewer, true), stockMoves(viewer, { limit: 60 }), stockOrders(viewer, { limit: 30 })]);
   const low = items.filter((i) => i.low);
   const open = orders.filter((o) => o.status === "open" || o.status === "ordered");

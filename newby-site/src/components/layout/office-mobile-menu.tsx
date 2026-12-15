@@ -8,8 +8,8 @@ import { signOutAction } from "@/app/login/actions";
 import { OfficeNav } from "./office-nav";
 
 /** Phone/tablet office menu: one button opens a drop-down with every page, the account and Sign out. */
-export function OfficeMobileMenu({ name, role, company, counts }: {
-  name: string; role: string; company: string; counts: { openReports: number; urgent: number; unread: number };
+export function OfficeMobileMenu({ name, role, company, counts, yardOnly = false }: {
+  name: string; role: string; company: string; counts: { openReports: number; urgent: number; unread: number }; yardOnly?: boolean;
 }) {
   const path = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -35,7 +35,7 @@ export function OfficeMobileMenu({ name, role, company, counts }: {
         <>
           <button type="button" aria-label="Close menu" onClick={() => setOpenOn(null)} className="fixed inset-x-0 bottom-0 top-[4.5rem] z-40 cursor-default bg-ink/40 backdrop-blur-[2px]" />
           <div id="office-menu" className="glass-dark fixed inset-x-2 top-[4.75rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-[1.5rem] py-3 text-white">
-            <OfficeNav vertical openReports={counts.openReports} urgent={counts.urgent} unread={counts.unread} />
+            <OfficeNav vertical yardOnly={yardOnly} openReports={counts.openReports} urgent={counts.urgent} unread={counts.unread} />
             <div className="mx-3 mt-3 rounded-2xl bg-white/[0.06] p-2 ring-1 ring-white/[0.08]">
               <div className="flex items-center gap-3 px-2 py-2">
                 <span className="grid size-10 place-items-center rounded-full bg-white/[0.1] text-[13px] font-semibold">{initials}</span>

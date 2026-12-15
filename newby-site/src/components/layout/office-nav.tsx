@@ -6,9 +6,17 @@ import { SquaresFour, Buildings, WarningCircle, UsersThree, ClockCounterClockwis
 import { cn } from "@/lib/cn";
 
 /** `vertical`: always a stacked list (the phone drop-down). Otherwise the desktop side rail. */
-export function OfficeNav({ openReports, urgent, unread, vertical = false, light = false }: { openReports: number; urgent: number; unread: number; vertical?: boolean; light?: boolean }) {
+/** `yardOnly`: a lad with the Yard tick-box sees just nets, yard stock and PPE issue. */
+export function OfficeNav({ openReports, urgent, unread, vertical = false, light = false, yardOnly = false }: { openReports: number; urgent: number; unread: number; vertical?: boolean; light?: boolean; yardOnly?: boolean }) {
   const path = usePathname();
-  const groups = [
+  const yard: { title: string; items: { href: string; label: string; icon: typeof GridFour; exact?: boolean; count?: number; alert?: boolean }[] }[] = [
+    { title: "Yard", items: [
+      { href: "/office/nets", label: "Nets", icon: GridFour },
+      { href: "/office/stock", label: "Yard stock", icon: Package },
+      { href: "/office/ppe", label: "PPE issue", icon: HardHat },
+    ] },
+  ];
+  const groups = yardOnly ? yard : [
     { title: "Overview", items: [
       { href: "/office", label: "Dashboard", icon: SquaresFour, exact: true },
       { href: "/office/jobs", label: "Jobs", icon: Buildings },

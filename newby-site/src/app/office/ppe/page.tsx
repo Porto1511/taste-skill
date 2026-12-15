@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireStaff } from "@/server/auth/viewer";
+import { requireYard } from "@/server/auth/viewer";
 import { listPpe, ppePeople } from "@/server/queries/ppe";
 import { cancelPpeAction } from "@/server/actions/ppe";
 import { PageHeader } from "@/components/layout/page-header";
@@ -13,7 +13,7 @@ import { PpeList } from "@/components/ppe/ppe-list";
 export const metadata: Metadata = { title: "PPE issue" };
 
 export default async function OfficePpePage({ searchParams }: { searchParams: Promise<{ issued?: string; for?: string }> }) {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const sp = await searchParams;
   const [people, issues] = await Promise.all([ppePeople(viewer), listPpe(viewer)]);
   const awaiting = issues.filter((i) => i.status === "awaiting").length;
@@ -37,7 +37,7 @@ export default async function OfficePpePage({ searchParams }: { searchParams: Pr
                 <button className={buttonClass("ghost", "sm")}>Cancel</button>
               </form>
             )} />
-          <p className="mt-3 text-[13px] text-muted">Each person&apos;s full record is on their page in <Link href="/office/people" className="font-semibold text-brand">People &amp; access</Link>.</p>
+          {viewer.isStaff && <p className="mt-3 text-[13px] text-muted">Each person&apos;s full record is on their page in <Link href="/office/people" className="font-semibold text-brand">People &amp; access</Link>.</p>}
         </section>
       </div>
     </div>

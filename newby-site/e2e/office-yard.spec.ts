@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { BM, signIn } from "./helpers";
+import { BM, signIn, signOut } from "./helpers";
+import { demoId } from "../src/server/seed/demo-data";
 import { PDFDocument } from "pdf-lib";
 
 test.describe("office: nets and yard stock", () => {
@@ -35,5 +36,31 @@ test.describe("office: nets and yard stock", () => {
     const order = page.locator("li").filter({ hasText: "4 x Gas & nails, 2 x ENPs DX9" });
     await order.getByRole("button", { name: "Received: add to stock" }).click();
     await expect(page.getByRole("row").filter({ hasText: "ENPs DX9" }).first()).toContainText("9");
+  });
+  test("Billy ticks 'Runs the yard' for a lad; he gets nets, yard stock and PPE issue but not the rest of the office", async ({ page }) => {
+    await signIn(page, "billy.newby@newby.example");
+    await page.goto(`/office/people/${demoId("user:chris")}`);
+    await page.getByRole("button", { name: "Edit details" }).click();
+    await page.getByLabel("Runs the yard").check();
+    await page.getByRole("button", { name: "Save" }).first().click();
+    await expect(page.getByText("Saved.")).toBeVisible();
+    await expect(page.getByText("Runs the yard").first()).toBeVisible();
+    await signOut(page);
+
+    await signIn(page, "chris.dawson@newby.example");
+    await page.goto("/jobs");
+    await page.getByRole("link", { name: "Run the yard" }).click();
+    await expect(page.getByRole("heading", { name: "Yard stock" })).toBeVisible();
+    const menu = page.getByRole("navigation", { name: "Office" });
+    await expect(menu.getByRole("link", { name: "PPE issue" })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Timesheets" })).toHaveCount(0);
+    await page.goto("/office/nets");
+    await expect(page.getByRole("heading", { name: "Nets" })).toBeVisible();
+    await page.goto("/office/ppe");
+    await expect(page.getByRole("heading", { name: "PPE issue" })).toBeVisible();
+    for (const url of ["/office/timesheets", "/office", "/office/people"]) {
+      await page.goto(url);
+      await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
+    }
   });
 });

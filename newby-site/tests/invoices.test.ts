@@ -24,7 +24,7 @@ beforeAll(async () => {
 
 const boss = (key: string, companyId: string): Viewer => ({
   id: ids.user(key), fullName: key, email: "", role: "manager", jobTitle: null, companyId, companyName: "",
-  isMswEmployee: false, isStaff: false, isAdmin: false, keepsTimesheet: false, canSiteVisit: false, isBoss: true, unreadNotifications: 0,
+  isMswEmployee: false, isStaff: false, isAdmin: false, keepsTimesheet: false, canSiteVisit: false, runsYard: false, isBoss: true, unreadNotifications: 0,
 });
 const pdf = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF");
 const input = (job: string, n: string) => ({ jobId: ids.job(job), invoiceNumber: n, invoiceDate: "2026-11-20", amount: 4250.5, notes: null });

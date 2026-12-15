@@ -174,8 +174,8 @@ export async function updatePersonAction(_p: ActionState, f: FormData): Promise<
       log.info("people.email_changed", { by: viewer.id, userId: id });
     }
     await withUser(viewer.id, (tx) =>
-      tx.query("update profiles set full_name=$1, phone=$2, job_title=$3, company_id=$4, role=$5, email=$6 where id=$7",
-        [p.fullName, p.phone, p.jobTitle, p.companyId, p.role, p.email, id]),
+      tx.query("update profiles set full_name=$1, phone=$2, job_title=$3, company_id=$4, role=$5, email=$6, yard=$8 where id=$7",
+        [p.fullName, p.phone, p.jobTitle, p.companyId, p.role, p.email, id, p.role === "operative" && str(f, "yard") === "on"]),
     );
     refresh();
     return { ok: true, message: "Saved.", nonce: Date.now() };

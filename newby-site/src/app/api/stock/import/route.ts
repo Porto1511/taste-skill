@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return Response.json({ error: "Forbidden" }, { status: 403 });
   const viewer = await getViewer();
   if (!viewer) return Response.json({ error: "Your session has expired. Sign in again." }, { status: 401 });
-  if (!viewer.isStaff) return Response.json({ error: "Office only." }, { status: 403 });
+  if (!viewer.runsYard) return Response.json({ error: "Office or yard only." }, { status: 403 });
   const file = await fileFrom((await request.formData()).get("file"));
   if (!file) return Response.json({ error: "Choose the spreadsheet." }, { status: 422 });
   try {

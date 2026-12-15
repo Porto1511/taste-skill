@@ -104,6 +104,53 @@ describe("yard stock", () => {
   });
 });
 
+describe("a lad who runs the yard", () => {
+  it("can't tick it for himself; once the admin does, he runs nets, stock and PPE but his own job list stays his", async () => {
+    await expect(asUser(db, "luke").query("update profiles set yard = true where id = $1 returning id", [ids.user("luke")])).resolves.toHaveLength(0);
+    const myJobs = async () => (await asUser(db, "luke").query("select id from jobs where status = 'live'")).length;
+    const before = await myJobs();
+    const s = await item("Test screws");
+    const n = await newNet("700000050");
+    await expect(asUser(db, "luke").query("select public.office_stock($1, 'delivery', 5)", [s.id])).rejects.toThrow(/Office only/);
+    await expect(asUser(db, "luke").query("select public.move_net($1, $2)", [n.id, ids.job("bm")])).rejects.toThrow(/jobs you're on/);
+    await expect(asUser(db, "luke").query("insert into ppe_issues (user_id) values ($1)", [ids.user("gareth")])).rejects.toBeTruthy();
+
+    await asUser(db, "claire").query("update profiles set yard = true where id = $1", [ids.user("luke")]);
+
+    expect(await myJobs()).toBe(before); // still only the jobs he's on
+    expect((await asUser(db, "luke").query("select id from public.yard_jobs() where id = $1", [ids.job("bm")]))).toHaveLength(1);
+    expect((await asUser(db, "gareth").query("select id from public.yard_jobs() where id = $1", [ids.job("riverside")]))).toHaveLength(0);
+    expect((await asUser(db, "luke").query<{ r: string }>("select public.move_net($1, $2) as r", [n.id, ids.job("bm")]))[0].r).toBe("moved");
+    const was = (await item("Test screws")).on_hand;
+    await asUser(db, "luke").query("select public.office_stock($1, 'delivery', 5)", [s.id]);
+    expect((await item("Test screws")).on_hand).toBe(was + 5);
+    await asUser(db, "luke").query("update nets set status = 'retired', job_id = null where id = $1", [n.id]);
+    // He sees Newby's people (to issue PPE), not other firms'.
+    expect(await asUser(db, "luke").query("select id from profiles where id = $1", [ids.user("gareth")])).toHaveLength(1);
+    expect(await asUser(db, "luke").query("select id from profiles where id = $1", [ids.user("john")])).toHaveLength(0);
+    const [{ id }] = await asUser(db, "luke").query<{ id: string }>("insert into ppe_issues (user_id) values ($1) returning id", [ids.user("gareth")]);
+    await asUser(db, "luke").query("insert into ppe_issue_items (issue_id, item, quantity) values ($1, 'Gloves', 2)", [id]);
+    expect(await asUser(db, "luke").query("select id from ppe_issues where id = $1", [id])).toHaveLength(1);
+    await asUser(db, "luke").query("select public.cancel_ppe_issue($1)", [id]);
+  });
+
+  it("gets the yard alerts and deals with the lads' orders", async () => {
+    const s = await item("Test screws");
+    const [{ id }] = await asUser(db, "gareth").query<{ id: string }>("select public.request_stock($1::jsonb) as id", [JSON.stringify([{ item: s.id, qty: 3 }])]);
+    expect(await system(db)("select 1 from notifications where user_id = $1 and kind = 'stock.order' and body like '%3 x Test screws%'", [ids.user("luke")])).toHaveLength(1);
+    expect(await asUser(db, "luke").query("select id from stock_orders where id = $1", [id])).toHaveLength(1);
+    await asUser(db, "luke").query("select public.handle_stock_order($1, 'ordered')", [id]);
+    await asUser(db, "luke").query("update stock_items set low_at = 100 where id = $1", [s.id]); // he can set the low level
+    await asUser(db, "luke").query("update stock_items set low_at = 4 where id = $1", [s.id]);
+    await asUser(db, "luke").query("select public.office_stock($1, 'count', 6)", [s.id]);
+    await asUser(db, "gareth").query("select public.take_stock($1::jsonb, $2)", [JSON.stringify([{ item: s.id, qty: 3 }]), ids.job("bm")]);
+    expect(await system(db)("select 1 from notifications where user_id = $1 and kind = 'stock.low' and title = 'Low stock: Test screws'", [ids.user("luke")])).toHaveLength(1);
+    // Untick: back to an ordinary lad.
+    await asUser(db, "claire").query("update profiles set yard = false where id = $1", [ids.user("luke")]);
+    await expect(asUser(db, "luke").query("select public.office_stock($1, 'count', 9)", [s.id])).rejects.toThrow(/Office only/);
+  });
+});
+
 describe("spreadsheets and tags", () => {
   it("reads the ON!Track export layout from an .xlsx", () => {
     const xml = (s: string) => strToU8(s);

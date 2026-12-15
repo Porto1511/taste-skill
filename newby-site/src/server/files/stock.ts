@@ -9,7 +9,7 @@ import { headerIndex, readTable } from "../xlsx";
  * on the system; names not on the list yet are added.
  */
 export async function importStockTake(viewer: Viewer, file: { name: string; bytes: Buffer }) {
-  if (!viewer.isStaff) throw new UserError("Office only.", 403);
+  if (!viewer.runsYard) throw new UserError("Office or yard only.", 403);
   let rows: string[][];
   try { rows = readTable(file.name, file.bytes); } catch (e) { throw new UserError((e as Error).message, 422); }
   let nameCol = 0, qtyCol = 1, start = 0;

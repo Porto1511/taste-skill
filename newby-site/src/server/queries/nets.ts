@@ -18,7 +18,7 @@ const select = `
   select n.id, n.scan_code, n.serial, n.inventory_no, n.manufacturer, n.model, n.size, n.name, n.status, n.job_id,
          j.job_number, j.name as job_name, (n.cert_path is not null) as has_cert, n.cert_name, n.cert_uploaded_at,
          n.last_inspected_at, n.last_inspection, n.moved_at
-  from nets n left join jobs j on j.id = n.job_id`;
+  from nets n left join public.yard_jobs() j on j.id = n.job_id`;
 
 export async function listNets(viewer: Viewer, o: { status?: string; jobId?: string; q?: string; noCert?: boolean; limit?: number } = {}) {
   return withUser(viewer.id, async (tx) => {
@@ -65,5 +65,5 @@ export async function netHistory(viewer: Viewer, netId: string) {
 /** Jobs this person can put nets (or book stock) on. */
 export async function movableJobs(viewer: Viewer) {
   return withUser(viewer.id, async (tx) => (await tx.query<{ id: string; job_number: string; name: string }>(
-    "select id, job_number, name from jobs where status in ('live', 'planned') order by status = 'live' desc, job_number")).rows);
+    "select id, job_number, name from public.yard_jobs() where status in ('live', 'planned') order by status = 'live' desc, job_number")).rows);
 }

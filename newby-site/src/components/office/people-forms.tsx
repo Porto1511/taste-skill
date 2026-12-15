@@ -7,7 +7,7 @@ import {
   updateCompanyAction, updatePersonAction,
 } from "@/server/actions/people";
 import { idle } from "@/lib/action-state";
-import { Alert, Field, Input, Select } from "@/components/ui/form";
+import { Alert, Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { FormMessage, SubmitButton } from "@/components/ui/form-client";
 import { buttonClass } from "@/components/ui/button";
 
@@ -64,7 +64,7 @@ export function InvitePersonForm({ companies, defaultCompanyId, demo }: { compan
 }
 
 export function EditPersonForm({ person, isSelf }: {
-  person: { id: string; full_name: string; email: string; phone: string | null; job_title: string | null; company_id: string; role: string };
+  person: { id: string; full_name: string; email: string; phone: string | null; job_title: string | null; company_id: string; role: string; yard?: boolean };
   companies: Company[]; isSelf: boolean;
 }) {
   const [state, action] = useActionState(updatePersonAction, idle);
@@ -81,6 +81,8 @@ export function EditPersonForm({ person, isSelf }: {
         <Field label="Job title" htmlFor="jobTitle" optional><Input id="jobTitle" name="jobTitle" defaultValue={person.job_title ?? ""} /></Field>
         <input type="hidden" name="companyId" value={person.company_id} />
         <Field label="Role" htmlFor="role" className="sm:col-span-2" hint={isSelf ? "You can't remove your own administrator role." : undefined}><RoleSelect defaultValue={person.role} /></Field>
+        <Checkbox name="yard" defaultChecked={Boolean(person.yard)} className="sm:col-span-2" label="Runs the yard"
+          description="For a site lad: they can also put any net on any job, book stock in, do stock-takes, deal with orders and issue PPE. Office and administrators can always do this." />
       </div>
       <FormMessage state={state} />
       <SubmitButton size="md" variant="dark" className="justify-self-start">Save</SubmitButton>

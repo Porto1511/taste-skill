@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { requireStaff, requireViewer } from "../auth/viewer";
+import { requireYard, requireViewer } from "../auth/viewer";
 import { withUser } from "../db";
 import { attempt, str } from "./helpers";
 import { findNet } from "../queries/nets";
@@ -73,7 +73,7 @@ export async function findNetAction(_p: ActionState, f: FormData): Promise<Actio
 
 /** Office: take a net out of use, retire it, or put it back in use (in the yard). */
 export async function setNetStatusAction(f: FormData) {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const id = uuid.parse(str(f, "id"));
   const status = z.enum(["yard", "quarantine", "retired"]).parse(str(f, "status"));
   const note = (str(f, "note") ?? "").slice(0, 1000) || null;

@@ -13,7 +13,7 @@ beforeAll(async () => { const s = await createSeededDb(); db = s.driver; setDriv
 
 const office: Viewer = {
   id: ids.user("claire"), fullName: "Billy Newby", email: "", role: "admin", jobTitle: null, companyId: "", companyName: "",
-  isMswEmployee: true, isStaff: true, isAdmin: true, keepsTimesheet: false, canSiteVisit: true, isBoss: false, unreadNotifications: 0,
+  isMswEmployee: true, isStaff: true, isAdmin: true, keepsTimesheet: false, canSiteVisit: true, runsYard: true, isBoss: false, unreadNotifications: 0,
 };
 
 describe("job pack", () => {

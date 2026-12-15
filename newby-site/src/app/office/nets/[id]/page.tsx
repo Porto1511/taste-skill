@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { requireStaff } from "@/server/auth/viewer";
+import { requireYard } from "@/server/auth/viewer";
 import { getNet, movableJobs, netHistory } from "@/server/queries/nets";
 import { setNetStatusAction } from "@/server/actions/nets";
 import { PageHeader } from "@/components/layout/page-header";
@@ -13,7 +13,7 @@ import { buttonClass } from "@/components/ui/button";
 export const metadata: Metadata = { title: "Net" };
 
 export default async function OfficeNetPage({ params }: { params: Promise<{ id: string }> }) {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const net = await getNet(viewer, id);
@@ -30,7 +30,7 @@ export default async function OfficeNetPage({ params }: { params: Promise<{ id: 
       <PageHeader title={`Net ${net.scan_code}`} back={{ href: "/office/nets", label: "Nets" }} actions={<NetStatusBadge status={net.status} />} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid gap-4">
-          <NetSummary net={net} jobHref={(j) => `/office/jobs/${j}`} />
+          <NetSummary net={net} jobHref={viewer.isStaff ? (j) => `/office/jobs/${j}` : undefined} />
           <Card className="grid gap-3 p-4">
             <h2 className="text-[15px] font-bold">Certificate</h2>
             <CertUpload netId={net.id} />

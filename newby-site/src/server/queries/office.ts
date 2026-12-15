@@ -289,6 +289,7 @@ export async function listOfficeReports(viewer: Viewer, f: ReportFilter): Promis
 export interface PersonRow {
   id: string; full_name: string; email: string; phone: string | null; job_title: string | null; role: string; active: boolean;
   company_id: string; company_name: string; is_msw: boolean; last_seen_at: string | null; job_count: number; job_numbers: string[];
+  yard?: boolean;
 }
 
 export async function listPeople(viewer: Viewer, opts: { companyId?: string; q?: string } = {}): Promise<PersonRow[]> {

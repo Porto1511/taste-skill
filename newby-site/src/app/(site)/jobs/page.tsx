@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Binoculars, HardHat, Phone, Shield, Handshake, Receipt, Warning, ChatsCircle, Clock, GridFour, Package } from "@phosphor-icons/react/dist/ssr";
+import { Binoculars, HardHat, Phone, Shield, Handshake, Receipt, Warning, ChatsCircle, Clock, GridFour, Package, Warehouse } from "@phosphor-icons/react/dist/ssr";
 import { listPpe } from "@/server/queries/ppe";
 import { requireViewer } from "@/server/auth/viewer";
 import { listMyJobs } from "@/server/queries/site";
@@ -62,6 +62,9 @@ export default async function MyJobsPage() {
       <div className="mb-4"><PushToggle publicKey={config.vapid.publicKey ?? null} compact /></div>
       <h2 className="text-[20px] font-bold tracking-tight">Your jobs</h2>
       <p className="mb-4 text-[15px] text-muted">{jobs.length ? `You're on ${jobs.length} live job${jobs.length === 1 ? "" : "s"}. Tap one for drawings, RAMS and sign-offs.` : "Nothing allocated to you yet."}</p>
+      {viewer.runsYard && !viewer.isStaff && (
+        <ButtonLink href="/office/stock" variant="dark" className="mb-4 w-full"><Warehouse className="size-5" /> Run the yard</ButtonLink>
+      )}
       {viewer.canSiteVisit && !viewer.isStaff && (
         <ButtonLink href="/site-visits" variant="dark" className="mb-4 w-full"><Binoculars className="size-5" /> Site visits</ButtonLink>
       )}

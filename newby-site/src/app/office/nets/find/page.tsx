@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireStaff } from "@/server/auth/viewer";
+import { requireYard } from "@/server/auth/viewer";
 import { findNet } from "@/server/queries/nets";
 import { cleanScanCode } from "@/lib/nets";
 import { PageHeader } from "@/components/layout/page-header";
@@ -7,7 +7,7 @@ import { NetFinder } from "@/components/nets/net-finder";
 import { Alert } from "@/components/ui/form";
 
 export default async function OfficeFindNetPage({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const code = cleanScanCode((await searchParams).code ?? "").slice(0, 60);
   const net = code ? await findNet(viewer, code) : null;
   if (net) redirect(`/office/nets/${net.id}`);

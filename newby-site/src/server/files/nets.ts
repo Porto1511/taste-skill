@@ -18,7 +18,7 @@ const MAX_CERT = 15 * 1024 * 1024;
  * "Scan Code" column).  New tag numbers are added; known ones are updated.
  */
 export async function importNets(viewer: Viewer, file: { name: string; bytes: Buffer }) {
-  if (!viewer.isStaff) throw new UserError("Office only.", 403);
+  if (!viewer.runsYard) throw new UserError("Office or yard only.", 403);
   let rows: string[][];
   try { rows = readTable(file.name, file.bytes); } catch (e) { throw new UserError((e as Error).message, 422); }
   const headerAt = rows.findIndex((r) => headerIndex(r, "Scan Code", "Scan code / Inventory number", "Tag", "Tag number") >= 0);
@@ -68,7 +68,7 @@ export async function importNets(viewer: Viewer, file: { name: string; bytes: Bu
  * with serial 926519 (or tag number 926519).  Returns which net(s) it went on.
  */
 export async function attachNetCert(viewer: Viewer, file: { name: string; bytes: Buffer }, netId?: string) {
-  if (!viewer.isStaff) throw new UserError("Office only.", 403);
+  if (!viewer.runsYard) throw new UserError("Office or yard only.", 403);
   if (file.bytes.length > MAX_CERT) throw new UserError("That PDF is over 15 MB.", 422);
   if (file.bytes.subarray(0, 5).toString("latin1") !== "%PDF-") throw new UserError(`${file.name} isn't a PDF.`, 422);
   const key = file.name.replace(/\.pdf$/i, "").trim();

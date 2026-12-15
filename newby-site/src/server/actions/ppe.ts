@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { requireStaff } from "../auth/viewer";
+import { requireYard } from "../auth/viewer";
 import { withUser } from "../db";
 import { attempt, str } from "./helpers";
 import type { ActionState } from "@/lib/action-state";
@@ -17,7 +17,7 @@ const line = z.object({
 
 /** Issue PPE to one person. They get an alert and sign once they have it. */
 export async function issuePpeAction(_p: ActionState, f: FormData): Promise<ActionState> {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const userId = uuid.safeParse(str(f, "userId"));
   if (!userId.success) return { error: "Pick who it's for.", fieldErrors: { userId: "Pick who it's for" }, nonce: Date.now() };
   const items = f.getAll("item").map(String), sizes = f.getAll("size").map(String), qtys = f.getAll("quantity").map(String);
@@ -48,7 +48,7 @@ export async function issuePpeAction(_p: ActionState, f: FormData): Promise<Acti
 }
 
 export async function cancelPpeAction(f: FormData) {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const id = uuid.parse(str(f, "id"));
   await withUser(viewer.id, (tx) => tx.query("select public.cancel_ppe_issue($1)", [id]));
   refresh();

@@ -22,7 +22,7 @@ beforeAll(async () => { ({ driver: db, store } = await createSeededDb()); setDri
 
 const viewer = (key: string, extra: Partial<Viewer> = {}): Viewer => ({
   id: ids.user(key), fullName: key, email: "", role: "operative", jobTitle: null, companyId: "", companyName: "",
-  isMswEmployee: false, isStaff: false, isAdmin: false, keepsTimesheet: false, canSiteVisit: false, isBoss: false, unreadNotifications: 0, ...extra,
+  isMswEmployee: false, isStaff: false, isAdmin: false, keepsTimesheet: false, canSiteVisit: false, runsYard: false, isBoss: false, unreadNotifications: 0, ...extra,
 });
 const jobNumbers = async (k: string) => (await asUser(db, k).query<{ job_number: string }>("select job_number from jobs order by job_number")).map((r) => r.job_number);
 const photo = () => sharp({ create: { width: 800, height: 600, channels: 3, background: "#889" } }).jpeg().toBuffer();

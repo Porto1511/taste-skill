@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireStaff } from "@/server/auth/viewer";
+import { requireYard } from "@/server/auth/viewer";
 import { listNets, movableJobs, netCounts } from "@/server/queries/nets";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card } from "@/components/ui/card";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Nets" };
 const day = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "2-digit", timeZone: "Europe/London" }).format(new Date(iso));
 
 export default async function OfficeNetsPage({ searchParams }: { searchParams: Promise<{ status?: string; job?: string; q?: string; nocert?: string }> }) {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const sp = await searchParams;
   const [counts, nets, jobs] = await Promise.all([
     netCounts(viewer), listNets(viewer, { status: sp.status, jobId: sp.job, q: sp.q, noCert: sp.nocert === "1" }), movableJobs(viewer),
@@ -65,7 +65,7 @@ export default async function OfficeNetsPage({ searchParams }: { searchParams: P
                     <td className="px-3 py-2.5 font-mono">{n.serial ?? "-"}</td>
                     <td className="px-3 py-2.5">{n.size ?? "-"}</td>
                     <td className="px-3 py-2.5 text-muted">{n.manufacturer ?? "-"}</td>
-                    <td className="px-3 py-2.5">{n.status === "on_job" ? <Link href={`/office/jobs/${n.job_id}`} className="font-semibold">{n.job_number}</Link> : <NetStatusBadge status={n.status} />}</td>
+                    <td className="px-3 py-2.5">{n.status === "on_job" ? (viewer.isStaff ? <Link href={`/office/jobs/${n.job_id}`} className="font-semibold">{n.job_number}</Link> : <b>{n.job_number}</b>) : <NetStatusBadge status={n.status} />}</td>
                     <td className={cn("px-3 py-2.5", n.last_inspection === "fail" && "font-semibold text-danger")}>{n.last_inspected_at ? `${n.last_inspection === "fail" ? "Failed " : ""}${day(n.last_inspected_at)}` : <span className="text-subtle">-</span>}</td>
                     <td className="px-3 py-2.5">{n.has_cert ? <a href={`/api/nets/${n.id}/cert`} target="_blank" rel="noreferrer" className="font-semibold text-brand">PDF</a> : <span className="text-warn">None</span>}</td>
                   </tr>

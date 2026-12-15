@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { requireStaff, requireViewer } from "../auth/viewer";
+import { requireYard, requireViewer } from "../auth/viewer";
 import { withUser } from "../db";
 import { attempt, str } from "./helpers";
 import type { ActionState } from "@/lib/action-state";
@@ -52,7 +52,7 @@ export async function requestStockAction(_p: ActionState, f: FormData): Promise<
 
 /** Office: stock-take counts (count_<id>) or a delivery booked in (qty_<id>). */
 export async function officeStockAction(_p: ActionState, f: FormData): Promise<ActionState> {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const kind = str(f, "kind") === "count" ? "count" : "delivery";
   const changes: { item: string; qty: number }[] = [];
   for (const [k, v] of f.entries()) {
@@ -89,7 +89,7 @@ const item = z.object({
 
 /** Office: add an item to the list, or change its name / unit / low level / on-off. */
 export async function saveStockItemAction(_p: ActionState, f: FormData): Promise<ActionState> {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const parsed = item.safeParse({ name: str(f, "name"), unit: str(f, "unit") || "box", lowAt: str(f, "lowAt") || "0" });
   if (!parsed.success) return { error: parsed.error.issues[0].message, nonce: Date.now() };
   const id = str(f, "id");
@@ -113,7 +113,7 @@ export async function saveStockItemAction(_p: ActionState, f: FormData): Promise
 }
 
 export async function handleOrderAction(f: FormData) {
-  const viewer = await requireStaff();
+  const viewer = await requireYard();
   const id = uuid.parse(str(f, "id"));
   const status = z.enum(["ordered", "received", "cancelled"]).parse(str(f, "status"));
   await withUser(viewer.id, (tx) => tx.query("select public.handle_stock_order($1, $2)", [id, status]));
