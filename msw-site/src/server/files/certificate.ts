@@ -21,7 +21,7 @@ const grey = rgb(0.4, 0.4, 0.4);
 const red = rgb(0xd3 / 255, 0x11 / 255, 0x12 / 255);
 
 const clean = (s: string) =>
-  s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/×/g, "x")
+  s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/×/g, "x").replace(/…/g, "...")
     .replace(/[^\x20-\x7E -ÿ–—•]/g, "?");
 
 function wrap(text: string, font: PDFFont, size: number, max: number) {
@@ -379,75 +379,174 @@ export async function buildSiteVisitReport(v: SiteVisitDetail, photos: Buffer[])
   pdf.setTitle(`${v.job_number} site visit — ${ukDate(v.visit_date)}`);
   pdf.setAuthor(COMPANY.name);
   const f: Fonts = { reg: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
-  const fullW = W - 2 * M;
-  let p = pdf.addPage([W, H]);
-  letterhead(p, f);
+  const fullW = PW - 2 * M;
+  const green = rgb(0.08, 0.45, 0.2), amber = rgb(0.6, 0.36, 0);
+  let p = pdf.addPage([PW, PH]);
+  let pageNo = 1;
+  letterhead(p, f, PW - M - 85);
   let y = refTable(p, f, "SITE VISIT REPORT", [
     ["Our Ref No:", v.job_number], ["Contract Title", v.job_name ?? ""], ["Site Address", v.site_address],
     ["Visit", `${ukDate(v.visit_date)} · ${labelOf(VISIT_TYPES, v.visit_type)} · ${v.visited_by_name}`],
-  ]) - 10;
+  ], 85, 210) - 14;
   if (v.met_name || v.met_phone) { txt(p, `Met on site: ${[v.met_name, v.met_phone].filter(Boolean).join(", ")}`, M, y, 9.5, f.reg); y -= 16; }
-  const footerText = `MSW site visit report, ${ukDate(v.visit_date)}. Ref ${v.id.slice(0, 8)}. Internal — MSW office use.`;
+  y -= 4;
+  const foot = () => {
+    footer(p, f, `MSW site visit report, ${ukDate(v.visit_date)}. Ref ${v.id.slice(0, 8)}.`);
+    const t = `Page ${pageNo}`;
+    p.drawText(t, { x: PW - M - f.reg.widthOfTextAtSize(t, 7), y: 20, size: 7, font: f.reg, color: grey });
+  };
   const ensure = (space: number) => {
-    if (y - space > 40) return;
-    footer(p, f, footerText);
-    p = pdf.addPage([W, H]);
-    y = H - M;
+    if (y - space >= 44) return;
+    foot();
+    p = pdf.addPage([PW, PH]);
+    pageNo++;
+    txt(p, `${v.job_number} site visit - ${ukDate(v.visit_date)} (continued)`, M, PH - M, 9, f.reg, grey);
+    y = PH - M - 22;
   };
-  const heading = (t: string) => { ensure(40); y -= 8; txt(p, t.toUpperCase(), M, y, 10.5, f.bold, red); y -= 16; };
-  const line = (label: string, value: string, note?: string) => {
-    const noteLines = note ? wrap(note, f.reg, 9, fullW - 300) : [];
-    ensure(16 + noteLines.length * 12);
-    txt(p, label, M, y, 9.5, f.reg);
-    txt(p, value, M + 230, y, 9.5, f.bold);
-    noteLines.forEach((l, i) => txt(p, l, M + 300, y - i * 12, 9, f.reg, grey));
-    y -= Math.max(16, noteLines.length * 12 + 4);
-    p.drawLine({ start: { x: M, y: y + 6 }, end: { x: M + fullW, y: y + 6 }, thickness: 0.3, color: rgb(0.85, 0.85, 0.85) });
+  const heading = (t: string) => { ensure(44); y -= 10; txt(p, t.toUpperCase(), M, y, 10.5, f.bold, red); y -= 6; p.drawLine({ start: { x: M, y }, end: { x: M + fullW, y }, thickness: 0.6, color: red }); y -= 14; };
+  const paraLines = (text: string, x: number, w: number, size = 10, font = f.reg, color = black) => {
+    for (const ln of wrap(text, font, size, w)) { ensure(size + 4); txt(p, ln, x, y, size, font, color); y -= size + 3.5; }
   };
 
-  heading(`Outcome: ${labelOf(READY_OUTCOMES, v.ready)}`);
-  if (v.conditions) { ensure(30); y = para(p, `Conditions: ${v.conditions}`, M, y, fullW, 9.5, f.reg) - 4; }
-  line("Proposed start", v.proposed_start ? ukDate(v.proposed_start) : "—");
-  line("Men needed", v.men_needed ?? "—");
-  line("Plant needed", v.plant_needed ?? "—");
+  // --- Summary: the answer first. -------------------------------------------------
+  const counts = { ready: 0, part: 0, not_ready: 0 } as Record<string, number>;
+  for (const a of v.areas) counts[a.status] = (counts[a.status] ?? 0) + 1;
+  const open = v.blockers.filter((b) => !b.cleared_at);
+  const stops = open.filter((b) => b.severity === "stops").length;
+  const summary: [string, string][] = [
+    ["Proposed start", v.proposed_start ? ukDate(v.proposed_start) : "Not set"],
+    ["Men needed", v.men_needed || "-"],
+    ["Plant needed", v.plant_needed || "-"],
+  ];
+  if (v.areas.length) summary.push(["Areas", [counts.ready && `${counts.ready} ready`, counts.part && `${counts.part} part ready`, counts.not_ready && `${counts.not_ready} not ready`].filter(Boolean).join(", ")]);
+  summary.push(["Could stop or slow us", open.length ? `${open.length} open (${stops} would stop the start)` : "Nothing open"]);
+  if (v.actions.length) summary.push(["Actions", `${v.actions.length} agreed (listed below)`]);
+  const condLines = v.ready === "conditional" && v.conditions ? wrap(`If: ${v.conditions}`, f.reg, 10, fullW - 24) : [];
+  const boxH = 30 + condLines.length * 13.5 + summary.length * 15 + 10;
+  ensure(boxH + 10);
+  p.drawRectangle({ x: M, y: y - boxH, width: fullW, height: boxH, color: rgb(0.965, 0.965, 0.96), borderColor: rgb(0.8, 0.8, 0.8), borderWidth: 0.6 });
+  const outcomeColour = v.ready === "yes" ? green : v.ready === "conditional" ? amber : red;
+  let by = y - 22;
+  p.drawText(clean(`Outcome: ${labelOf(READY_OUTCOMES, v.ready)}`), { x: M + 12, y: by, size: 14, font: f.bold, color: outcomeColour });
+  by -= 18;
+  for (const ln of condLines) { txt(p, ln, M + 12, by, 10, f.reg); by -= 13.5; }
+  for (const [label, value] of summary) {
+    txt(p, label, M + 12, by, 9.5, f.reg, grey);
+    txt(p, fit(value, f.bold, 10, fullW - 160), M + 150, by, 10, f.bold);
+    by -= 15;
+  }
+  y -= boxH + 6;
 
-  if (v.areas.length) {
-    heading("What's ready — by floor / area");
-    for (const a of v.areas) line(a.name, labelOf(AREA_STATUS, a.status), [a.expected && `Expected: ${a.expected}`, a.note].filter(Boolean).join(" · "));
+  // --- Notes, in full (what was said or dictated on site). ------------------------
+  if (v.notes) {
+    heading("Notes");
+    for (const para of v.notes.split(/\n\s*\n/)) { paraLines(para.replace(/\n/g, " "), M, fullW); y -= 5; }
   }
-  for (const g of CHECKLIST) {
-    heading(g.title);
-    for (const i of g.items) { const c = v.checklist[i.key]; line(i.label, c?.answer ? labelOf(ANSWERS, c.answer) : "—", c?.note); }
+
+  // --- What could stop us, and the actions. --------------------------------------
+  if (v.blockers.length) {
+    heading("What could stop or slow us");
+    for (const b of v.blockers) {
+      ensure(30);
+      const tag = `${labelOf(BLOCKER_SEVERITY, b.severity)} · ${labelOf(BLOCKER_OWNERS, b.owner)} to sort${b.cleared_at ? ` · cleared ${ukDate(b.cleared_at)}` : ""}`;
+      txt(p, "•", M + 2, y, 10, f.bold, b.cleared_at ? grey : b.severity === "stops" ? red : amber);
+      paraLines(b.text, M + 14, fullW - 14, 10, f.bold, b.cleared_at ? grey : black);
+      txt(p, tag, M + 14, y, 8.5, f.reg, grey);
+      y -= 15;
+    }
   }
-  heading("Anything that might stop us");
-  if (!v.blockers.length) line("None recorded", "");
-  for (const b of v.blockers) line(b.text.slice(0, 60), `${labelOf(BLOCKER_SEVERITY, b.severity)} · ${labelOf(BLOCKER_OWNERS, b.owner)}`, b.cleared_at ? `Cleared ${ukDate(b.cleared_at)}` : b.text.length > 60 ? b.text : undefined);
   if (v.actions.length) {
     heading("Actions");
-    for (const a of v.actions) line(a.what.slice(0, 60), [a.who, a.by].filter(Boolean).join(" · by ") || "—", a.what.length > 60 ? a.what : undefined);
+    const cw = [fullW - 200, 120, 80];
+    ensure(40);
+    box(p, M, y - 16, fullW, 16);
+    ["What", "Who", "By"].forEach((h, i) => txt(p, h, M + 5 + cw.slice(0, i).reduce((s2, n) => s2 + n, 0), y - 11.5, 9, f.bold));
+    y -= 16;
+    for (const a of v.actions) {
+      const lines = wrap(a.what, f.reg, 9.5, cw[0] - 10);
+      const h = Math.max(18, lines.length * 12 + 6);
+      ensure(h + 4);
+      box(p, M, y - h, fullW, h);
+      lines.forEach((ln, i) => txt(p, ln, M + 5, y - 12.5 - i * 12, 9.5, f.reg));
+      txt(p, fit(a.who || "-", f.reg, 9.5, cw[1] - 10), M + 5 + cw[0], y - 12.5, 9.5, f.reg);
+      txt(p, fit(a.by || "-", f.reg, 9.5, cw[2] - 10), M + 5 + cw[0] + cw[1], y - 12.5, 9.5, f.reg);
+      y -= h;
+    }
+    y -= 6;
   }
-  if (v.notes) { heading("Notes"); ensure(40); y = para(p, v.notes, M, y, fullW, 9.5, f.reg) - 6; }
 
-  // Photos, two per row.
+  // --- Areas. --------------------------------------------------------------------
+  if (v.areas.length) {
+    heading("What's ready, by floor / area");
+    for (const a of v.areas) {
+      ensure(30);
+      const col = a.status === "ready" ? green : a.status === "part" ? amber : red;
+      txt(p, fit(a.name, f.bold, 10, 200), M, y, 10, f.bold);
+      p.drawText(clean(labelOf(AREA_STATUS, a.status)), { x: M + 210, y, size: 10, font: f.bold, color: col });
+      if (a.expected) txt(p, fit(`Expected: ${a.expected}`, f.reg, 9.5, fullW - 310), M + 310, y, 9.5, f.reg, grey);
+      y -= 14;
+      if (a.note) { paraLines(a.note, M + 10, fullW - 10, 9.5, f.reg, grey); }
+      y -= 3;
+    }
+  }
+
+  // --- Checklist: points worth reading in full; the rest grouped. ---------------
+  const notable: { label: string; answer: string; note: string; bad: boolean }[] = [];
+  const fine: string[] = [];
+  const notChecked: string[] = [];
+  for (const g of CHECKLIST) for (const i of g.items) {
+    const c = v.checklist[i.key];
+    if (!c?.answer && !c?.note) { notChecked.push(i.label); continue; }
+    const answer = c.answer ? labelOf(ANSWERS, c.answer) : "-";
+    if (c.note || c.answer === "no" || c.answer === "partial") notable.push({ label: i.label, answer, note: c.note, bad: c.answer === "no" || c.answer === "partial" });
+    else fine.push(`${i.label}: ${answer}`);
+  }
+  if (notable.length) {
+    heading("Points to note");
+    for (const n of notable) {
+      ensure(30);
+      txt(p, fit(n.label, f.bold, 10, fullW - 90), M, y, 10, f.bold);
+      p.drawText(clean(n.answer), { x: M + fullW - f.bold.widthOfTextAtSize(clean(n.answer), 10), y, size: 10, font: f.bold, color: n.bad ? red : black });
+      y -= 13.5;
+      if (n.note) paraLines(n.note, M + 10, fullW - 10, 9.5);
+      y -= 5;
+    }
+  }
+  if (fine.length) {
+    heading("Checked, nothing to add");
+    const colW = (fullW - 16) / 2;
+    for (let i = 0; i < fine.length; i += 2) {
+      ensure(14);
+      txt(p, fit(fine[i], f.reg, 9.5, colW), M, y, 9.5, f.reg);
+      if (fine[i + 1]) txt(p, fit(fine[i + 1], f.reg, 9.5, colW), M + colW + 16, y, 9.5, f.reg);
+      y -= 13;
+    }
+  }
+  if (notChecked.length) {
+    y -= 6;
+    ensure(26);
+    paraLines(`Not checked on this visit: ${notChecked.join(", ")}.`, M, fullW, 8.5, f.reg, grey);
+  }
+
+  // --- Photos, two per row. ------------------------------------------------------
   if (photos.length) {
-    heading("Photos");
-    const cellW = (fullW - 20) / 2, cellH = 200;
+    heading(`Photos (${photos.length})`);
+    const cellW = (fullW - 16) / 2, cellH = 180;
     for (let i = 0; i < photos.length; i++) {
       const col = i % 2;
       if (col === 0) ensure(cellH + 24);
       const img = await pdf.embedJpg(photos[i]);
-      const s = Math.min(cellW / img.width, cellH / img.height);
-      const x = M + col * (cellW + 20);
-      p.drawImage(img, { x, y: y - img.height * s, width: img.width * s, height: img.height * s });
+      const sc = Math.min(cellW / img.width, cellH / img.height);
+      const x = M + col * (cellW + 16);
+      p.drawImage(img, { x, y: y - img.height * sc, width: img.width * sc, height: img.height * sc });
       const cap = v.photos[i]?.caption;
-      if (cap) txt(p, cap.slice(0, 80), x, y - cellH - 12, 8.5, f.reg, grey);
-      if (col === 1 || i === photos.length - 1) y -= cellH + 24;
+      txt(p, fit(`Photo ${i + 1}${cap ? ` - ${cap}` : ""}`, f.reg, 8.5, cellW), x, y - cellH - 12, 8.5, f.reg, grey);
+      if (col === 1 || i === photos.length - 1) y -= cellH + 26;
     }
   }
-  footer(p, f, footerText);
+  foot();
   return Buffer.from(await pdf.save());
 }
-
 
 /** A variation: what the client asked for, who's doing it, signed by the operative then the client. No prices. */
 export async function buildVariationSheet(v: VariationDetail, signatures: { client: Buffer; operative: Buffer }, photos: Buffer[]): Promise<Buffer> {
