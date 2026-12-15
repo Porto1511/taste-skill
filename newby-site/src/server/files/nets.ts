@@ -63,6 +63,11 @@ export async function importNets(viewer: Viewer, file: { name: string; bytes: Bu
   });
 }
 
+/** "926505 - Copy.pdf" or "926505 (1).pdf" -> "926505". */
+export function certKey(fileName: string) {
+  return fileName.replace(/\.pdf$/i, "").replace(/\s*(-\s*copy(\s*\(\d+\))?|\(\d+\))\s*$/i, "").trim();
+}
+
 /**
  * One certificate PDF.  Matched by its file name: "926519.pdf" goes on the net
  * with serial 926519 (or tag number 926519).  Returns which net(s) it went on.
@@ -71,12 +76,17 @@ export async function attachNetCert(viewer: Viewer, file: { name: string; bytes:
   if (!viewer.runsYard) throw new UserError("Office or yard only.", 403);
   if (file.bytes.length > MAX_CERT) throw new UserError("That PDF is over 15 MB.", 422);
   if (file.bytes.subarray(0, 5).toString("latin1") !== "%PDF-") throw new UserError(`${file.name} isn't a PDF.`, 422);
-  const key = file.name.replace(/\.pdf$/i, "").trim();
-  const targets = await withUser(viewer.id, async (tx) => (await tx.query<{ id: string; scan_code: string; cert_path: string | null }>(
-    netId ? "select id, scan_code, cert_path from nets where id = $1"
-      : `select id, scan_code, cert_path from nets
-         where lower(serial) = lower($1) or replace(scan_code, ' ', '') = replace($1, ' ', '') or lower(inventory_no) = lower($1)`,
-    [netId ?? key])).rows);
+  const key = certKey(file.name);
+  const targets = await withUser(viewer.id, async (tx) => {
+    const q = (sql: string) => tx.query<{ id: string; scan_code: string; cert_path: string | null }>(sql, [netId ?? key]);
+    if (netId) return (await q("select id, scan_code, cert_path from nets where id = $1")).rows;
+    const exact = (await q(`select id, scan_code, cert_path from nets
+       where lower(serial) = lower($1) or replace(scan_code, ' ', '') = replace($1, ' ', '') or lower(inventory_no) = lower($1)`)).rows;
+    if (exact.length) return exact;
+    // Serials like "A000241" are often sent as "000241.pdf": match without the letters in front.
+    return (await q(`select id, scan_code, cert_path from nets
+       where $1 ~ '^[0-9]{4,}$' and regexp_replace(lower(serial), '^[a-z]+', '') = $1`)).rows;
+  });
   if (!targets.length) return { matched: [] as string[], file: file.name };
   const store = getFileStore();
   const matched: string[] = [];
