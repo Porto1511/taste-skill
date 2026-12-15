@@ -63,4 +63,24 @@ test.describe("office: nets and yard stock", () => {
       await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
     }
   });
+  test("a new net that isn't on ON!Track is added by hand; its cert then matches by serial", async ({ page }) => {
+    await signIn(page, "billy.newby@newby.example");
+    await page.goto("/office/nets/find");
+    await page.getByPlaceholder("Or type the number on the tag").fill("519438");
+    await page.getByRole("button", { name: "Find the net" }).click();
+    await expect(page.getByText("New net? Add it")).toBeVisible();
+    await page.getByLabel(/Tag number/).fill("");
+    await page.getByLabel(/Serial number/).fill("519438");
+    await page.getByLabel("Size").fill("6 x 15");
+    await page.getByRole("button", { name: "Add the net" }).click();
+    await expect(page.getByText("Net added to the register")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Net 519438" })).toBeVisible();
+    await page.goto("/office/nets");
+    const pdf = await PDFDocument.create(); pdf.addPage([200, 200]);
+    await page.getByLabel("Choose certificate PDFs").setInputFiles([{ name: "519438.pdf", mimeType: "application/pdf", buffer: Buffer.from(await pdf.save()) }]);
+    await expect(page.getByText("1 certificate matched")).toBeVisible();
+    await page.getByLabel(/Serial number/).fill("519438");
+    await page.getByRole("button", { name: "Add the net" }).click();
+    await expect(page.getByText("Net 519438 is already on the register.")).toBeVisible();
+  });
 });

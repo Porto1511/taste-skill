@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Alert } from "@/components/ui/form";
 import { requireYard } from "@/server/auth/viewer";
 import { getNet, movableJobs, netHistory } from "@/server/queries/nets";
 import { setNetStatusAction } from "@/server/actions/nets";
@@ -12,9 +13,10 @@ import { buttonClass } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Net" };
 
-export default async function OfficeNetPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function OfficeNetPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ added?: string }> }) {
   const viewer = await requireYard();
   const { id } = await params;
+  const { added } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const net = await getNet(viewer, id);
   if (!net) notFound();
@@ -28,6 +30,7 @@ export default async function OfficeNetPage({ params }: { params: Promise<{ id: 
   return (
     <div className="grid max-w-5xl gap-6">
       <PageHeader title={`Net ${net.scan_code}`} back={{ href: "/office/nets", label: "Nets" }} actions={<NetStatusBadge status={net.status} />} />
+      {added && <Alert tone="ok">Net added to the register, in the yard. Upload its certificate below.</Alert>}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid gap-4">
           <NetSummary net={net} jobHref={viewer.isStaff ? (j) => `/office/jobs/${j}` : undefined} />

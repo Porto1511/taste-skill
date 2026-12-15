@@ -83,3 +83,36 @@ export async function setNetStatusAction(f: FormData) {
   });
   refresh();
 }
+
+const addNet = z.object({
+  tag: z.string().trim().max(60),
+  serial: z.string().trim().max(60),
+  size: z.string().trim().max(30),
+  make: z.string().trim().max(80),
+});
+
+/**
+ * Add one net by hand (a new net, or one that isn't on ON!Track).  The tag
+ * number is what gets scanned; with no tag yet, the serial number is used.
+ */
+export async function addNetAction(_p: ActionState, f: FormData): Promise<ActionState> {
+  const viewer = await requireYard();
+  const p = addNet.safeParse({ tag: str(f, "tag") ?? "", serial: str(f, "serial") ?? "", size: str(f, "size") ?? "", make: str(f, "make") ?? "" });
+  if (!p.success) return { error: "Check the boxes: something's too long.", nonce: Date.now() };
+  const tag = cleanScanCode(p.data.tag) || p.data.serial;
+  if (!tag) return { error: "Put the tag number or the serial number.", fieldErrors: { tag: "Tag or serial needed" }, nonce: Date.now() };
+  let id = "";
+  const res = await attempt("nets.add", async () => {
+    if (await findNet(viewer, tag)) return { error: `Net ${tag} is already on the register.`, nonce: Date.now() };
+    id = await withUser(viewer.id, async (tx) => {
+      const row = (await tx.query<{ id: string }>(
+        "insert into nets (scan_code, serial, size, manufacturer) values ($1, $2, $3, $4) returning id",
+        [tag, p.data.serial || null, p.data.size.replace(/\s*[xX×]\s*/, "x") || null, p.data.make || null])).rows[0];
+      await tx.query("select app.net_event($1, 'added', null, null, null)", [row.id]);
+      return row.id;
+    });
+    return { ok: true };
+  });
+  if (res.error) return res;
+  redirect(`/office/nets/${id}?added=1`);
+}

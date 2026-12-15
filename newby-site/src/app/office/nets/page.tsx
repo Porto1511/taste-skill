@@ -7,13 +7,14 @@ import { Card } from "@/components/ui/card";
 import { NetFinder } from "@/components/nets/net-finder";
 import { CertUpload, NetImport } from "@/components/nets/net-uploads";
 import { NetStatusBadge } from "@/components/nets/net-details";
+import { AddNetForm } from "@/components/nets/add-net";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Nets" };
 
 const day = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "2-digit", timeZone: "Europe/London" }).format(new Date(iso));
 
-export default async function OfficeNetsPage({ searchParams }: { searchParams: Promise<{ status?: string; job?: string; q?: string; nocert?: string }> }) {
+export default async function OfficeNetsPage({ searchParams }: { searchParams: Promise<{ status?: string; job?: string; q?: string; nocert?: string; add?: string }> }) {
   const viewer = await requireYard();
   const sp = await searchParams;
   const [counts, nets, jobs] = await Promise.all([
@@ -78,6 +79,7 @@ export default async function OfficeNetsPage({ searchParams }: { searchParams: P
         </div>
         <div className="grid gap-4 xl:sticky xl:top-20">
           <Card className="grid gap-3 p-4"><h2 className="text-[15px] font-bold">Find a net</h2><NetFinder base="/office/nets" /></Card>
+          <Card id="add" className="grid gap-3 p-4"><h2 className="text-[15px] font-bold">Add a net</h2><AddNetForm tag={sp.add?.slice(0, 60)} /></Card>
           <Card className="grid gap-3 p-4"><h2 className="text-[15px] font-bold">Test certificates</h2><CertUpload /></Card>
           <Card className="grid gap-3 p-4"><h2 className="text-[15px] font-bold">Net list</h2><NetImport /></Card>
         </div>
